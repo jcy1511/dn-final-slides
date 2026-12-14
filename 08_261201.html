@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>08강 · Ch 5.3 셀룰러 기초, 이동성 관리 & 1G~5G 진화 | 데이터네트워크</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --border: #e2e8f0;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --secondary: #7c3aed;
+    --secondary-soft: #f5f3ff;
+    --success: #059669;
+    --success-soft: #ecfdf5;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --shadow: 0 6px 24px rgba(15, 23, 42, 0.07);
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #334155;
+    --primary: #60a5fa;
+    --primary-soft: rgba(59, 130, 246, 0.16);
+    --secondary: #a78bfa;
+    --secondary-soft: rgba(139, 92, 246, 0.16);
+    --success: #34d399;
+    --success-soft: rgba(16, 185, 129, 0.16);
+    --amber: #fbbf24;
+    --amber-soft: rgba(245, 158, 11, 0.16);
+    --danger: #f87171;
+    --danger-soft: rgba(239, 68, 68, 0.16);
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: background 0.25s, color 0.25s;
+  }
+
+  /* Top Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .topbar-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 10px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .lec-badge {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--primary);
+    background: var(--primary-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .lec-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover { opacity: 0.92; color: #fff; }
+  .btn-success {
+    background: var(--success-soft);
+    border-color: var(--success);
+    color: var(--success);
+  }
+  .btn-success.done {
+    background: var(--success);
+    color: #fff;
+  }
+  .progress-bar-wrap {
+    width: 100%;
+    height: 4px;
+    background: var(--surface-2);
+  }
+  #progressFill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    transition: width 0.3s ease;
+  }
+
+  /* Slide Stage */
+  main {
+    flex: 1;
+    width: 100%;
+    max-width: 1040px;
+    margin: 24px auto 90px;
+    padding: 0 18px;
+  }
+  .slide {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px 34px;
+    box-shadow: var(--shadow);
+    animation: fadeIn 0.22s ease;
+  }
+  .slide.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .slide-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--primary);
+    background: var(--primary-soft);
+    padding: 4px 11px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .slide h1 {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    margin-bottom: 10px;
+  }
+  .slide h2 {
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+    line-height: 1.35;
+  }
+  .slide h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+  .lead {
+    color: var(--text-muted);
+    font-size: 15px;
+    margin-bottom: 18px;
+  }
+
+  /* Reusable Content Blocks */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin: 16px 0;
+  }
+  .card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .card-primary { background: var(--primary-soft); border-color: rgba(37, 99, 235, 0.25); }
+  .card-secondary { background: var(--secondary-soft); border-color: rgba(124, 58, 237, 0.25); }
+  .card-success { background: var(--success-soft); border-color: rgba(5, 150, 105, 0.25); }
+  .card-amber { background: var(--amber-soft); border-color: rgba(217, 119, 6, 0.28); }
+  .card-danger { background: var(--danger-soft); border-color: rgba(220, 38, 38, 0.25); }
+
+  .summary-30s {
+    background: linear-gradient(135deg, var(--primary-soft), var(--secondary-soft));
+    border: 1px solid rgba(37, 99, 235, 0.25);
+    border-radius: 16px;
+    padding: 20px 22px;
+    margin: 18px 0;
+  }
+  .summary-30s h3 {
+    color: var(--primary);
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+  .summary-30s ul {
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 14.5px;
+  }
+
+  .analogy-box {
+    background: var(--success-soft);
+    border-left: 4px solid var(--success);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-size: 14.5px;
+  }
+  .analogy-box .box-title {
+    font-weight: 800;
+    color: var(--success);
+    margin-bottom: 4px;
+    font-size: 13.5px;
+  }
+
+  .prof-box {
+    background: var(--amber-soft);
+    border: 1px solid rgba(217, 119, 6, 0.32);
+    border-left: 5px solid var(--amber);
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin: 16px 0;
+    font-size: 14.5px;
+  }
+  .prof-box .prof-head {
+    font-weight: 800;
+    color: var(--amber);
+    margin-bottom: 5px;
+    font-size: 13.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .qa-box {
+    background: var(--secondary-soft);
+    border: 1px solid rgba(124, 58, 237, 0.28);
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  .qa-box .qa-q {
+    font-weight: 800;
+    color: var(--secondary);
+    margin-bottom: 5px;
+  }
+
+  .formula {
+    background: var(--surface-2);
+    border: 1px dashed var(--primary);
+    border-radius: 12px;
+    padding: 14px 18px;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 700;
+    margin: 14px 0;
+    color: var(--text);
+  }
+
+  .term-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin: 14px 0;
+  }
+  .term-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .term-item strong {
+    display: block;
+    color: var(--primary);
+    font-size: 14px;
+    margin-bottom: 3px;
+  }
+  .term-item span {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  /* TOC Grid */
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .toc-btn {
+    text-align: left;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 13px;
+    cursor: pointer;
+    color: var(--text);
+    transition: all 0.15s;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+  }
+  .toc-btn:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    transform: translateY(-1px);
+  }
+  .toc-num {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .toc-text { font-size: 13px; font-weight: 600; line-height: 1.35; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; margin: 14px 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    min-width: 540px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--surface-2);
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  /* SVG Box */
+  .svg-wrap {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin: 14px 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+  .svg-wrap svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .svg-caption {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+
+  /* Interactive Widgets */
+  .widget-box {
+    background: var(--surface-2);
+    border: 2px solid rgba(37, 99, 235, 0.28);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin: 16px 0;
+  }
+  .widget-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .widget-title {
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .slider-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 10px 0;
+  }
+  .slider-row label {
+    font-size: 13.5px;
+    font-weight: 700;
+    min-width: 135px;
+  }
+  .slider-row input[type="range"] {
+    flex: 1;
+    min-width: 160px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .pill-danger { background: var(--danger-soft); color: var(--danger); }
+  .pill-success { background: var(--success-soft); color: var(--success); }
+  .pill-amber { background: var(--amber-soft); color: var(--amber); }
+
+  .metric-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .metric-row {
+    display: grid;
+    grid-template-columns: 165px 1fr 56px;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .bar-track {
+    height: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.2s ease;
+  }
+
+  .seg-group {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .seg-btn.active {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  /* Generation Tabs */
+  .gen-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 16px;
+  }
+  .gen-tab {
+    flex: 1;
+    min-width: 90px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .gen-tab.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+  }
+  .gen-panel { display: none; }
+  .gen-panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+  /* Quiz Cards */
+  .quiz-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .quiz-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .quiz-q {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    padding: 15px 18px;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .quiz-q:hover { background: var(--primary-soft); }
+  .quiz-a {
+    display: none;
+    padding: 14px 18px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 14px;
+  }
+  .quiz-card.open .quiz-a { display: block; }
+  .quiz-card.open .quiz-chevron { transform: rotate(180deg); }
+  .quiz-chevron { transition: transform 0.2s; font-size: 12px; color: var(--text-muted); }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 90;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 10px 16px;
+  }
+  .bottom-nav-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .dots-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .dot-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .dot-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .dot-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .slide-counter {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-left: 6px;
+    white-space: nowrap;
+  }
+
+  ul.clean-list {
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14.5px;
+  }
+
+  @media (max-width: 760px) {
+    .slide { padding: 22px 18px; }
+    .slide h1 { font-size: 22px; }
+    .slide h2 { font-size: 19px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .metric-row { grid-template-columns: 125px 1fr 48px; font-size: 12px; }
+    .dot-btn { width: 24px; height: 24px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-left">
+      <a class="btn" href="index.html">🏠 전체 목차</a>
+      <span class="lec-badge">08강 · 2026-12-01</span>
+      <span class="lec-title">Ch 5.3 셀룰러 기초, 이동성 관리 &amp; 1G~5G</span>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn" href="07_261124.html">← 07강</a>
+      <a class="btn" href="09_261203.html">09강 →</a>
+      <button class="btn btn-success" id="completeBtn" type="button">✓ 학습 완료</button>
+      <button class="btn" id="themeBtn" type="button" title="라이트/다크 모드 전환">🌙</button>
+    </div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div id="progressFill"></div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ==================== SLIDE 1 ==================== -->
+  <section class="slide active" data-title="커버 & 오늘의 큰 그림">
+    <span class="slide-kicker">08회차 · Ch 5.3 Cellular Telephony</span>
+    <h1>셀룰러 네트워크 기초, 이동성 관리 &amp; 1G~5G 진화</h1>
+    <p class="lead">
+      📅 강의일: <strong>2026-12-01</strong> &nbsp;|&nbsp;
+      ⏱️ 재생시간: <strong>73분 52초 (4432s)</strong> &nbsp;|&nbsp;
+      📖 범위: <strong>Ch 5.3.1 Operation 심화 + 1G~5G 세대별 개관</strong>
+    </p>
+
+    <div class="summary-30s">
+      <h3>⏱️ 오늘 배울 큰 그림 30초 (노베이스 핵심 4줄)</h3>
+      <ul>
+        <li><strong>왜 전국을 벌집(Cell)으로 쪼갤까?</strong> 거대한 타워 1개 대신 작은 셀마다 기지국(BS)을 세워야 한정된 주파수를 멀리 떨어진 곳에서 <strong>재사용(Frequency Reuse)</strong>하고 더 많은 사람이 동시에 통화할 수 있습니다.</li>
+        <li><strong>셀을 작게 쪼개면 무조건 좋을까?</strong> Small Cell로 쪼개면 내 속도는 빨라지지만, 조금만 걸어도 기지국을 바꾸는 <strong>핸드오프(Handoff)</strong>와 기지국 비용이 폭증하는 <strong>트레이드오프</strong>가 생깁니다.</li>
+        <li><strong>걸어가면서도 전화가 안 끊기는 비결:</strong> 통화 중엔 <strong>Handoff + Hysteresis(+10 dB)</strong>로 핑퐁을 막고, 대기 중엔 여러 셀을 <strong>Location Area(LA)</strong>로 묶어 배터리를 아끼며 착신 시 <strong>Paging</strong>으로 찾습니다.</li>
+        <li><strong>1G → 5G 한눈에 보기:</strong> 아날로그 음성(1G) → 디지털 음성(2G) → 음성+데이터 이원화(3G) → All-IP 패킷망·VoLTE(4G) → 버티컬 도메인·5G 코어(5G)로 진화했습니다.</li>
+      </ul>
+    </div>
+
+    <div class="card card-amber" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:16px;">
+      <div>
+        <strong>📢 기말고사 공지 (강의 말미 안내):</strong> <strong>12월 15일(화)</strong> 실시 · 범위: <strong>중간고사 이후 전체 + NS-3 실습 + 기존 퀴즈</strong>
+      </div>
+      <span class="pill pill-amber">시험 필독</span>
+    </div>
+
+    <h3>🗺️ 오늘의 슬라이드 목차 (클릭하여 바로 이동)</h3>
+    <div class="toc-grid" id="tocGrid"></div>
+  </section>
+
+  <!-- ==================== SLIDE 2 ==================== -->
+  <section class="slide" data-title="셀룰러 구조 & Wireless vs Mobile">
+    <span class="slide-kicker">1.1 도입 &amp; 망 구조 [00:03 ~ 08:14]</span>
+    <h2>셀룰러(Cellular) 망 구조와 Wireless vs Mobile</h2>
+    <p class="lead">거대한 송신탑 하나로 전국을 덮지 않고, 작은 구역(Cell)마다 기지국을 두어 뒷단을 유선망으로 잇습니다.</p>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 820 230" width="820" height="230" role="img" aria-label="셀룰러 망 기본 구조도">
+        <defs>
+          <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,1 L9,5 L0,9 z" fill="var(--primary)"/>
+          </marker>
+        </defs>
+        <!-- Cell Hexagons -->
+        <polygon points="105,40 165,40 195,95 165,150 105,150 75,95" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>
+        <polygon points="165,150 225,150 255,200 225,222 165,222 135,200" fill="var(--secondary-soft)" stroke="var(--secondary)" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="135" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary)">Cell (구역)</text>
+
+        <!-- MS / UE -->
+        <rect x="26" y="74" width="66" height="44" rx="8" fill="var(--surface)" stroke="var(--text)" stroke-width="2"/>
+        <text x="59" y="93" text-anchor="middle" font-size="12" font-weight="800" fill="var(--text)">📱 MS/UE</text>
+        <text x="59" y="109" text-anchor="middle" font-size="10" fill="var(--text-muted)">단말기</text>
+
+        <!-- Wireless wave -->
+        <path d="M96,96 Q112,82 128,96" fill="none" stroke="var(--danger)" stroke-width="2.5" stroke-dasharray="4 3"/>
+        <text x="112" y="132" text-anchor="middle" font-size="11" font-weight="800" fill="var(--danger)">무선 (Last Hop)</text>
+
+        <!-- BS -->
+        <rect x="135" y="72" width="78" height="48" rx="10" fill="var(--surface)" stroke="var(--primary)" stroke-width="2.2"/>
+        <text x="174" y="93" text-anchor="middle" font-size="12" font-weight="800" fill="var(--primary)">📡 BS</text>
+        <text x="174" y="109" text-anchor="middle" font-size="10" fill="var(--text-muted)">기지국(Gateway)</text>
+
+        <!-- Wired Backhaul BS -> MSC -->
+        <line x1="215" y1="96" x2="365" y2="96" stroke="var(--primary)" stroke-width="3" marker-end="url(#arrBlue)" marker-start="url(#arrBlue)"/>
+        <rect x="236" y="65" width="110" height="22" rx="6" fill="var(--success-soft)"/>
+        <text x="291" y="80" text-anchor="middle" font-size="11" font-weight="800" fill="var(--success)">유선 백홀 (광케이블)</text>
+
+        <!-- MSC -->
+        <rect x="372" y="64" width="150" height="64" rx="12" fill="var(--surface)" stroke="var(--secondary)" stroke-width="2.2"/>
+        <text x="447" y="91" text-anchor="middle" font-size="13" font-weight="800" fill="var(--secondary)">🏢 MSC</text>
+        <text x="447" y="109" text-anchor="middle" font-size="11" fill="var(--text-muted)">이동 교환기 (경로 결정)</text>
+
+        <!-- MSC -> PSTN -->
+        <line x1="524" y1="96" x2="625" y2="96" stroke="var(--primary)" stroke-width="3" marker-end="url(#arrBlue)" marker-start="url(#arrBlue)"/>
+        <text x="574" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-muted)">유선 연결</text>
+
+        <!-- PSTN -->
+        <rect x="632" y="60" width="164" height="72" rx="14" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2.2"/>
+        <text x="714" y="88" text-anchor="middle" font-size="13" font-weight="800" fill="var(--amber)">☎️ PSTN</text>
+        <text x="714" y="106" text-anchor="middle" font-size="11" fill="var(--text)">기존 유선 전화망</text>
+        <text x="714" y="121" text-anchor="middle" font-size="10" fill="var(--text-muted)">(Circuit Switching)</text>
+
+        <!-- Bottom note -->
+        <text x="520" y="185" text-anchor="middle" font-size="12" fill="var(--text-muted)">※ 1G·2G 기본 구조 (3G·4G부터 코어 망이 패킷/All-IP 구조로 진화)</text>
+      </svg>
+      <div class="svg-caption">단말↔기지국 마지막 1홉(Last hop)만 무선이고, 기지국 뒷단은 기본적으로 유선망(특수 환경만 무선 백홀)입니다.</div>
+    </div>
+
+    <div class="term-grid">
+      <div class="term-item">
+        <strong>Cell Phone (셀 폰)</strong>
+        <span>"핸드폰"은 콩글리시! 셀 단위 이동전화를 뜻하는 영어권 공식 명칭입니다.</span>
+      </div>
+      <div class="term-item">
+        <strong>MS vs UE (단말)</strong>
+        <span>교재(Forouzan)는 <b>MS</b>(Mobile Station), 3GPP 표준은 <b>UE</b>(User Equipment)라 부릅니다.</span>
+      </div>
+      <div class="term-item">
+        <strong>BS (Base Station)</strong>
+        <span>유선과 무선 사이를 잇는 <b>게이트웨이(Gateway)</b> 역할의 기지국입니다.</span>
+      </div>
+      <div class="term-item">
+        <strong>MSC &amp; PSTN</strong>
+        <span><b>MSC</b>는 기지국 신호를 어디로 보낼지 정하는 교환기, <b>PSTN</b>은 기존 유선 서킷 전화망입니다.</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>📞 Wireless (무선) ≠ Mobile (이동성)</h3>
+        <ul class="clean-list">
+          <li><strong>Stationary phone:</strong> 벽에 꽂힌 일반 유선 전화.</li>
+          <li><strong>집 안 무선전화기:</strong> 선이 없어 <strong>Wireless</strong>지만 집 밖을 나가면 끊기므로 <strong>Mobile이 아님</strong>.</li>
+          <li><strong>셀룰러 폰:</strong> 선도 없고, 걸어가거나 차를 타도 통화가 유지되는 <strong>이동성(Mobility)</strong>이 핵심!</li>
+        </ul>
+      </div>
+      <div class="prof-box" style="margin:0;">
+        <div class="prof-head">💬 교수님 한마디</div>
+        "셀룰러 망이라고 해서 처음부터 끝까지 다 무선인 게 아닙니다. <strong>단말과 기지국 사이만 무선</strong>이고 뒷단은 유선이에요. 그리고 집에서 쓰는 무선 전화기는 Wireless지만 Mobile이 아닙니다. 뒤에서 배울 모든 기술은 바로 이 <strong>이동성(Mobility)</strong>을 어떻게 관리할 것인가에 대한 고민입니다."
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 3 ==================== -->
+  <section class="slide" data-title="주파수 분할 & 정육각형 셀">
+    <span class="slide-kicker">1.2 주파수 할당 &amp; 셀 모델링 [08:14 ~ 14:56]</span>
+    <h2>주파수 경매와 왜 '정육각형(Hexagonal)' 셀일까?</h2>
+
+    <div class="analogy-box">
+      <div class="box-title">💡 노베이스 비유: 도로 차선 쪼개기 (주파수 채널)</div>
+      통신사는 국가 주파수 경매에서 일정 폭의 도로(예: <strong>10 MHz</strong>)를 사옵니다. 1G·2G 음성 통화는 차선 폭이 넓을 필요가 없으므로 <strong>100 kHz</strong>짜리 작은 차선(<strong>Channel</strong>)으로 쪼갠 뒤, 기지국마다 묶음(F<sub>1</sub>, F<sub>2</sub>, F<sub>3</sub>…)으로 나눠 줍니다. 한 셀에 채널 10개를 주면 <strong>최대 10명이 동시 통화</strong>할 수 있습니다.
+    </div>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 820 205" width="820" height="205" role="img" aria-label="원형, 사각형, 정육각형 셀 모델 비교">
+        <!-- Circle -->
+        <g transform="translate(30, 15)">
+          <rect x="0" y="0" width="230" height="175" rx="12" fill="var(--surface)" stroke="var(--border)"/>
+          <text x="115" y="24" text-anchor="middle" font-size="13" font-weight="800" fill="var(--danger)">① 원형 (Circle)</text>
+          <circle cx="80" cy="82" r="32" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>
+          <circle cx="144" cy="82" r="32" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>
+          <circle cx="112" cy="136" r="32" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>
+          <circle cx="112" cy="100" r="6" fill="var(--danger)"/>
+          <text x="115" y="166" text-anchor="middle" font-size="11" font-weight="700" fill="var(--danger)">빈 공간(Gap) 발생! (음영지역)</text>
+        </g>
+
+        <!-- Square -->
+        <g transform="translate(295, 15)">
+          <rect x="0" y="0" width="230" height="175" rx="12" fill="var(--surface)" stroke="var(--border)"/>
+          <text x="115" y="24" text-anchor="middle" font-size="13" font-weight="800" fill="var(--amber)">② 사각형 (Rectangular)</text>
+          <rect x="55" y="48" width="60" height="60" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2"/>
+          <rect x="115" y="48" width="60" height="60" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2"/>
+          <circle cx="85" cy="78" r="3.5" fill="var(--text)"/>
+          <line x1="85" y1="78" x2="115" y2="78" stroke="var(--success)" stroke-width="2"/>
+          <line x1="85" y1="78" x2="115" y2="48" stroke="var(--danger)" stroke-width="2" stroke-dasharray="3 2"/>
+          <text x="115" y="132" text-anchor="middle" font-size="11" fill="var(--text-muted)">빈틈은 없지만</text>
+          <text x="115" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber)">꼭짓점 거리(√2r) ≠ 변 거리(r)</text>
+        </g>
+
+        <!-- Hexagon -->
+        <g transform="translate(560, 15)">
+          <rect x="0" y="0" width="230" height="175" rx="12" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2"/>
+          <text x="115" y="24" text-anchor="middle" font-size="13" font-weight="800" fill="var(--success)">③ 정육각형 (Hexagonal) ★표준</text>
+          <polygon points="100,54 130,54 145,80 130,106 100,106 85,80" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2.2"/>
+          <polygon points="130,54 160,54 175,80 160,106 130,106 145,80" fill="var(--surface)" stroke="var(--success)" stroke-width="1.5" opacity="0.8"/>
+          <polygon points="70,80 85,80 100,106 85,132 55,132 40,106" fill="var(--surface)" stroke="var(--success)" stroke-width="1.5" opacity="0.8"/>
+          <polygon points="100,106 130,106 145,132 130,158 100,158 85,132" fill="var(--surface)" stroke="var(--success)" stroke-width="1.5" opacity="0.8"/>
+          <circle cx="115" cy="80" r="3.5" fill="var(--primary)"/>
+          <text x="115" y="168" text-anchor="middle" font-size="11" font-weight="800" fill="var(--success)">빈틈없음 + 원에 근사 + 6개 인접</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>모델 형태</th><th>장점</th><th>단점 / 채택 여부</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>원형 (Circle)</strong></td>
+            <td>전방향 방사 안테나의 이상적 전파 모양에 가장 부합</td>
+            <td>여러 셀을 붙일 때 반드시 <strong>빈 공간(Gap)</strong> 발생</td>
+          </tr>
+          <tr>
+            <td><strong>사각형 (Rectangular)</strong></td>
+            <td>빈틈없이 딱 맞물려 그리기 매우 쉬움</td>
+            <td>중심~꼭짓점 거리와 중심~변 거리가 크게 달라 비현실적</td>
+          </tr>
+          <tr>
+            <td><strong>정육각형 (Hexagonal)</strong></td>
+            <td>빈틈없이 맞물리며(주변 6개 인접) 원에 비교적 근사</td>
+            <td>8·12·16각형보다 그리기 쉬워 <strong>표준 모델로 채택</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="qa-box">
+      <div class="qa-q">🙋 학생 Q&amp;A: 현실 환경에서도 정육각형 셀이 실제로 적용되나요?</div>
+      <div><strong>교수님 답변:</strong> 현실에서는 건물·산 등 장애물 때문에 전파 영역이 불규칙합니다. 정육각형은 현실 그 자체가 아니라 좌표 설정과 수식 유도를 쉽게 하기 위한 <strong>근사(Approximation) 모델</strong>입니다. 실제 정밀 망 설계에서는 비정형 기하학이나 그래프 기반 관계를 쓰기도 합니다.</div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 4 ==================== -->
+  <section class="slide" data-title="Small Cell & 트레이드오프 시뮬레이터">
+    <span class="slide-kicker">1.3 셀 크기 조절 [14:56 ~ 21:11]</span>
+    <h2>Cell Splitting, Small Cell &amp; Cell Sectoring</h2>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>🏙️ 왜 셀을 작게 쪼갤까? (Cell Splitting)</h3>
+        <ul class="clean-list">
+          <li>같은 대역폭을 <strong>100명</strong>이 나누면 1/100, 셀을 쪼개 <strong>10명</strong>만 들어가면 사용자당 속도가 10배!</li>
+          <li><strong>논밭/시골</strong>은 큰 셀을 듬성듬성, <strong>강남역 도심</strong>은 건물마다 촘촘히 배치.</li>
+          <li><strong>계층:</strong> Macro → Micro → Pico → <strong>Femto</strong>(집 안 Wi-Fi 수준).</li>
+          <li><strong>4G·5G 고주파:</strong> 고주파는 멀리 못 가 커버리지가 작아지므로 <strong>Small Cell이 필수</strong>!</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🍕 Cell Sectoring (안테나 방향 분할)</h3>
+        <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:8px;">셀을 쪼개는 대신 기지국에 지향성 안테나 3개를 달아 <strong>120°씩</strong> 쏘면 마치 셀 3개를 둔 것처럼 용량이 늘어납니다.</p>
+        <svg viewBox="0 0 260 110" width="260" height="110" style="display:block; margin:0 auto;" role="img" aria-label="120도 셀 섹터링">
+          <circle cx="130" cy="55" r="46" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+          <path d="M130,55 L130,9 A46,46 0 0,1 170,78 Z" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.8"/>
+          <path d="M130,55 L170,78 A46,46 0 0,1 90,78 Z" fill="var(--secondary-soft)" stroke="var(--secondary)" stroke-width="1.8"/>
+          <path d="M130,55 L90,78 A46,46 0 0,1 130,9 Z" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.8"/>
+          <circle cx="130" cy="55" r="5" fill="var(--text)"/>
+          <text x="150" y="48" font-size="10" font-weight="800" fill="var(--primary)">120°</text>
+          <text x="130" y="88" text-anchor="middle" font-size="10" font-weight="800" fill="var(--secondary)">120°</text>
+          <text x="108" y="48" text-anchor="middle" font-size="10" font-weight="800" fill="var(--success)">120°</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE WIDGET 1 -->
+    <div class="widget-box">
+      <div class="widget-header">
+        <div class="widget-title">🎛️ 인터랙티브 위젯 ①: Small Cell 트레이드오프 시뮬레이터</div>
+        <span class="pill" id="cellStagePill">Macro Cell (반경 ~10 km)</span>
+      </div>
+      <div class="slider-row">
+        <label for="cellRadiusSlider">셀 크기 단계 조절:</label>
+        <input type="range" id="cellRadiusSlider" min="0" max="100" value="15">
+        <span style="font-size:12px; color:var(--text-muted); font-weight:700;">Macro ◄────► Femto</span>
+      </div>
+
+      <div class="grid-2" style="align-items:center; margin:10px 0 0;">
+        <div class="svg-wrap" style="margin:0; padding:10px;">
+          <svg id="cellSplitSvg" viewBox="0 0 280 180" width="280" height="180" role="img" aria-label="셀 분할 시각화"></svg>
+          <div class="svg-caption" id="cellSvgDesc">넓은 영역을 기지국 1개가 커버 (시골/교외형)</div>
+        </div>
+        <div class="metric-list" style="margin-top:0;">
+          <div class="metric-row">
+            <span>📡 주파수 재사용률</span>
+            <div class="bar-track"><div class="bar-fill" id="barReuse" style="background:var(--primary); width:20%;"></div></div>
+            <span id="valReuse">20%</span>
+          </div>
+          <div class="metric-row">
+            <span>🚀 총 용량 / 속도</span>
+            <div class="bar-track"><div class="bar-fill" id="barCap" style="background:var(--success); width:22%;"></div></div>
+            <span id="valCap">22%</span>
+          </div>
+          <div class="metric-row">
+            <span>🔋 송신 출력 효율</span>
+            <div class="bar-track"><div class="bar-fill" id="barEff" style="background:var(--secondary); width:25%;"></div></div>
+            <span id="valEff">25%</span>
+          </div>
+          <div class="metric-row">
+            <span>💰 기지국 구축 비용</span>
+            <div class="bar-track"><div class="bar-fill" id="barCost" style="background:var(--amber); width:18%;"></div></div>
+            <span id="valCost">18%</span>
+          </div>
+          <div class="metric-row">
+            <span>🔄 핸드오프·시그널링</span>
+            <div class="bar-track"><div class="bar-fill" id="barHandoff" style="background:var(--danger); width:15%;"></div></div>
+            <span id="valHandoff">15%</span>
+          </div>
+          <p id="cellTradeoffNote" style="font-size:12.5px; color:var(--text-muted); margin-top:4px;"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="prof-box">
+      <div class="prof-head">💬 교수님 한마디 (시험 단골 질문!)</div>
+      "셀을 줄일수록 데이터 레이트가 높아진다면 <strong>무한소로 줄이면 되지 않을까? 무엇이 안 좋아질까?</strong>" → 셀이 너무 작으면 조금만 이동해도 기지국을 계속 바꿔야 하므로 <strong>핸드오프(Handoff) 부하가 폭증</strong>하고, 연결 변경 메시지를 빈번히 보내느라 <strong>단말 배터리 소모가 커집니다</strong>. (가까워져서 링크 송신 출력은 줄지만, 이동 시 시그널링 배터리가 급증하는 절충안 <strong>Trade-off</strong>!)
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 5 ==================== -->
+  <section class="slide" data-title="Frequency Reuse, Cluster & FFR">
+    <span class="slide-kicker">1.4~1.5 주파수 재사용 &amp; Cell Edge 간섭 [21:11 ~ 36:07]</span>
+    <h2>Frequency Reuse (<em>N</em>), Cluster &amp; Cell Edge 간섭 (FFR)</h2>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>🐝 Cluster와 Reuse Factor (N)</h3>
+        <ul class="clean-list">
+          <li>인접 셀끼리 같은 주파수를 쓰면 <strong>간섭(Interference)</strong> 발생 → 서로 다른 대역(F<sub>1</sub>~F<sub>7</sub>) 할당.</li>
+          <li>전파는 멀어지면 감쇠하므로 충분히 떨어진 <strong>Co-channel distance</strong> 이상에서는 같은 주파수 재사용(<strong>Frequency Reuse</strong>)!</li>
+          <li><strong>Cluster:</strong> 서로 다른 주파수를 쓰는 인접 셀 묶음 (<strong>N = 4, 7, 13, 19, 21</strong> 등).</li>
+          <li>인접 클러스터의 <strong>동일 위상</strong> 셀끼리 같은 주파수를 써 일정한 이격 거리를 유지.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🎨 그래프 색칠하기 &amp; 현대 망</h3>
+        <ul class="clean-list">
+          <li>인접 노드끼리 다른 색을 칠하는 <strong>Graph Coloring</strong> 알고리즘과 동일한 문제 (Wi-Fi 채널 배치도 같음).</li>
+          <li>현대 셀룰러 망은 경계 간섭을 정교하게 제어해 <strong>Frequency Reuse를 거의 1에 가깝게</strong> 운영합니다.</li>
+          <li><strong>발신(Transmitting) vs 착신(Receiving):</strong> 발신은 유선 PSTN 서킷 절차와 비슷하지만, 착신은 이동 단말을 찾는 <strong>Paging</strong>이 추가됩니다.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 820 235" width="820" height="235" role="img" aria-label="7셀 클러스터와 FFR 셀 경계 간섭 도식">
+        <!-- Left: N=7 Cluster -->
+        <g transform="translate(15, 10)">
+          <rect x="0" y="0" width="335" height="215" rx="12" fill="var(--surface)" stroke="var(--border)"/>
+          <text x="167" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="var(--primary)">Cluster (N = 7) &amp; Co-channel 재사용</text>
+          <!-- Center F1 -->
+          <polygon points="105,90 129,90 141,111 129,132 105,132 93,111" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="2.2"/>
+          <text x="117" y="115" text-anchor="middle" font-size="11" font-weight="800" fill="var(--danger)">F1</text>
+          <!-- Surrounding F2..F7 -->
+          <polygon points="105,48 129,48 141,69 129,90 105,90 93,69" fill="var(--primary-soft)" stroke="var(--primary)"/>
+          <text x="117" y="73" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary)">F2</text>
+          <polygon points="141,69 165,69 177,90 165,111 141,111 129,90" fill="var(--success-soft)" stroke="var(--success)"/>
+          <text x="153" y="94" text-anchor="middle" font-size="11" font-weight="700" fill="var(--success)">F3</text>
+          <polygon points="141,111 165,111 177,132 165,153 141,153 129,132" fill="var(--amber-soft)" stroke="var(--amber)"/>
+          <text x="153" y="136" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber)">F4</text>
+          <polygon points="105,132 129,132 141,153 129,174 105,174 93,153" fill="var(--secondary-soft)" stroke="var(--secondary)"/>
+          <text x="117" y="157" text-anchor="middle" font-size="11" font-weight="700" fill="var(--secondary)">F5</text>
+          <polygon points="69,111 93,111 105,132 93,153 69,153 57,132" fill="var(--surface-2)" stroke="var(--text-muted)"/>
+          <text x="81" y="136" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">F6</text>
+          <polygon points="69,69 93,69 105,90 93,111 69,111 57,90" fill="var(--surface-2)" stroke="var(--text-muted)"/>
+          <text x="81" y="94" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">F7</text>
+
+          <!-- Distant Reuse F1 -->
+          <polygon points="249,69 273,69 285,90 273,111 249,111 237,90" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="2.2"/>
+          <text x="261" y="94" text-anchor="middle" font-size="11" font-weight="800" fill="var(--danger)">F1</text>
+          <line x1="138" y1="108" x2="238" y2="92" stroke="var(--danger)" stroke-width="2" stroke-dasharray="4 3"/>
+          <text x="195" y="64" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--danger)">Co-channel 거리</text>
+          <text x="167" y="198" text-anchor="middle" font-size="11" fill="var(--text-muted)">충분히 떨어진 셀에서 F1 재사용 (간섭 최소화)</text>
+        </g>
+
+        <!-- Right: Cell Edge & FFR -->
+        <g transform="translate(368, 10)">
+          <rect x="0" y="0" width="437" height="215" rx="12" fill="var(--surface)" stroke="var(--border)"/>
+          <text x="218" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="var(--secondary)">Cell Edge 간섭과 FFR (Fractional Frequency Reuse)</text>
+
+          <!-- BS1 Outer & Inner -->
+          <circle cx="120" cy="115" r="76" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.8" stroke-dasharray="5 3"/>
+          <circle cx="120" cy="115" r="44" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>
+          <text x="120" y="94" text-anchor="middle" font-size="11" font-weight="800" fill="var(--primary)">📡 BS1</text>
+          <text x="120" y="110" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary)">내부: F1</text>
+          <circle cx="103" cy="134" r="5" fill="var(--success)"/>
+          <text x="103" y="150" text-anchor="middle" font-size="10" font-weight="800" fill="var(--success)">단말 A (간섭↓)</text>
+
+          <!-- BS2 Outer & Inner -->
+          <circle cx="316" cy="115" r="76" fill="var(--secondary-soft)" stroke="var(--secondary)" stroke-width="1.8" stroke-dasharray="5 3"/>
+          <circle cx="316" cy="115" r="44" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>
+          <text x="316" y="94" text-anchor="middle" font-size="11" font-weight="800" fill="var(--primary)">📡 BS2</text>
+          <text x="316" y="110" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary)">내부: F1</text>
+
+          <!-- Edge Labels & Terminal B -->
+          <text x="178" y="82" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--amber)">경계: F2</text>
+          <text x="258" y="82" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--secondary)">경계: F3</text>
+          <circle cx="218" cy="115" r="7" fill="var(--danger)"/>
+          <text x="218" y="138" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--danger)">단말 B (Cell Edge)</text>
+          <text x="218" y="153" text-anchor="middle" font-size="10" fill="var(--danger)">양쪽 신호 혼재 → 분리 필수!</text>
+
+          <text x="218" y="202" text-anchor="middle" font-size="11" fill="var(--text-muted)">중심부는 모두 F1 100% 재사용, 경계만 F2/F3로 분리하는 기법 = FFR</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 6 ==================== -->
+  <section class="slide" data-title="Mobility Management & Hard vs Soft Handoff">
+    <span class="slide-kicker">1.6 이동성 관리 [36:07 ~ 43:23]</span>
+    <h2>이동성 관리(Mobility) &amp; Hard vs Soft Handoff</h2>
+
+    <div class="analogy-box">
+      <div class="box-title">💬 교수님 비유 ①: 카카오톡 서버와 위치 등록</div>
+      우리가 집에 있든 학교에 있든 카톡 메시지가 바로 도착하는 이유는, 네트워크 연결이 바뀔 때마다 단말이 <strong>카톡 서버 DB에 현재 위치를 등록</strong>하기 때문입니다. 셀룰러 망도 똑같습니다! 단, GPS 위도·경도가 아니라 <strong>"어느 기지국(셀) 아래에 있는가"</strong>를 관리합니다.
+    </div>
+
+    <div class="grid-2">
+      <div class="card card-primary">
+        <h3>① Location Management (위치 관리)</h3>
+        <p style="font-size:14px;"><strong>통화 중이 아닐 때(대기 중)</strong>에도 전화가 걸려오면 받을 수 있도록, 이동할 때 내 위치를 망에 등록해 두는 관리.</p>
+      </div>
+      <div class="card card-secondary">
+        <h3>② Handoff Management (핸드오프)</h3>
+        <p style="font-size:14px;"><strong>통화 중</strong> 셀 경계를 넘을 때 통화가 끊기지 않고 다음 기지국으로 자연스럽게 넘기는 관리. (유럽 표준에서는 <strong>Handover</strong>)</p>
+      </div>
+    </div>
+
+    <div class="analogy-box" style="background:var(--amber-soft); border-left-color:var(--amber);">
+      <div class="box-title" style="color:var(--amber);">🌉 교수님 비유 ②: 구름다리(Skybridge) 건너기</div>
+      구름다리 손잡이를 옮겨 잡을 때 <strong>한쪽 손을 먼저 놓고 다음 걸 잡다가 떨어질 위험이 있는 방식(Hard)</strong> vs <strong>한쪽을 잡은 채 다음 걸 먼저 잡고 이전 손을 놓는 안전한 방식(Soft)</strong>의 차이입니다!
+    </div>
+
+    <div class="grid-2">
+      <div class="card card-danger">
+        <h3>⚡ Hard Handoff</h3>
+        <span class="pill pill-danger" style="margin-bottom:8px;">Break-before-Make (강의 중 Make-after-Break)</span>
+        <ul class="clean-list">
+          <li>기존 1번 기지국 연결을 <strong>먼저 끊고(Break)</strong>, 2번 기지국에 새로 연결(Make).</li>
+          <li><strong>적용 예:</strong> 1G <strong>FDMA</strong> (단일 안테나로 서로 다른 두 주파수를 동시 수신 불가), Wi-Fi 기본 동작.</li>
+          <li><strong>단점:</strong> 찰나의 끊김(Call Drop) 위험 존재.</li>
+        </ul>
+      </div>
+      <div class="card card-success">
+        <h3>🤝 Soft Handoff</h3>
+        <span class="pill pill-success" style="margin-bottom:8px;">Make-before-Break</span>
+        <ul class="clean-list">
+          <li>1번 연결을 유지한 채 2번 연결을 <strong>먼저 만들고(Make)</strong>, 안정화되면 1번을 끊음(Break).</li>
+          <li><strong>적용 예:</strong> 2G <strong>CDMA</strong> (물리적 주파수가 아니라 논리적 <strong>코드(Code)</strong> 단위라 2~3개 기지국 신호 동시 수신 가능).</li>
+          <li><strong>장점:</strong> 통화 끊김을 획기적으로 감소!</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 7 ==================== -->
+  <section class="slide" data-title="Handoff & Hysteresis 시뮬레이터 + Roaming">
+    <span class="slide-kicker">1.6 Ping-Pong, Hysteresis &amp; Roaming [43:23 ~ 49:09]</span>
+    <h2>Ping-Pong 방지(Hysteresis) 시뮬레이터 &amp; Roaming</h2>
+
+    <!-- INTERACTIVE WIDGET 2 -->
+    <div class="widget-box">
+      <div class="widget-header">
+        <div class="widget-title">📈 인터랙티브 위젯 ②: Hard vs Soft Handoff &amp; Hysteresis 시뮬레이터</div>
+        <div class="seg-group" role="group" aria-label="핸드오프 모드 선택">
+          <button type="button" class="seg-btn active" id="modeHardBtn">Hard (Break-before-Make)</button>
+          <button type="button" class="seg-btn" id="modeSoftBtn">Soft (Make-before-Break)</button>
+        </div>
+      </div>
+
+      <div class="slider-row">
+        <label for="posSlider">🚶 단말 위치 (BS1 → BS2):</label>
+        <input type="range" id="posSlider" min="0" max="100" value="25">
+        <span class="pill" id="posValPill">25%</span>
+      </div>
+      <div class="slider-row">
+        <label for="hystSlider">🛡️ Hysteresis 마진:</label>
+        <input type="range" id="hystSlider" min="0" max="15" step="1" value="10">
+        <span class="pill pill-amber" id="hystValPill">+10 dB</span>
+        <button type="button" class="btn btn-primary" id="pingPongDemoBtn">▶ 경계 서성임(Ping-Pong) 데모</button>
+        <button type="button" class="btn" id="resetHoBtn">↺ 초기화</button>
+      </div>
+
+      <div class="svg-wrap" style="margin:10px 0;">
+        <svg id="hoSvg" viewBox="0 0 760 230" width="760" height="230" role="img" aria-label="BS1 BS2 신호 세기와 Hysteresis 그래프"></svg>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; font-size:13.5px;">
+        <div>
+          <strong>현재 연결 상태:</strong> <span id="hoStatusBadge" class="pill">BS1 연결 중</span>
+        </div>
+        <div>
+          <strong>신호 세기:</strong> BS1 <code id="bs1Db">-50 dBm</code> / BS2 <code id="bs2Db">-85 dBm</code>
+        </div>
+        <div>
+          <strong>누적 핸드오프 횟수:</strong> <span id="hoCountPill" class="pill pill-danger">0 회</span>
+        </div>
+      </div>
+      <p id="hoExplain" style="font-size:13px; color:var(--text-muted); margin-top:8px;"></p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card card-primary">
+        <h3>✈️ Roaming (로밍) vs Handoff</h3>
+        <ul class="clean-list">
+          <li><strong>Handoff:</strong> <strong>동일 사업자 망 내부</strong> 이동 (예: SKT 기지국 A → SKT 기지국 B).</li>
+          <li><strong>Roaming:</strong> 해외여행·타사 망처럼 <strong>사업자가 바뀌는 경우</strong>.</li>
+          <li>전파 신호뿐 아니라 <strong>사업자 간 과금(Billing) 정산·계약</strong> 이슈가 추가됩니다.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🗄️ 보충 개념: HLR &amp; VLR (로밍·위치 DB)</h3>
+        <ul class="clean-list">
+          <li><strong>HLR (Home Location Register):</strong> 내가 원래 가입한 본사(홈 망) DB. 가입자 정보·현재 어느 망에 있는지 기록.</li>
+          <li><strong>VLR (Visitor Location Register):</strong> 방문한 지역/타사 망에 임시로 등록되는 방문자 DB. 로밍 시 HLR과 연동해 착신·과금을 처리합니다.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 8 ==================== -->
+  <section class="slide" data-title="Location Area(LA) & Paging">
+    <span class="slide-kicker">1.7 위치 관리 &amp; 호출 [49:09 ~ 54:53]</span>
+    <h2>배터리를 살리는 지혜: Location Area (LA) &amp; Paging</h2>
+
+    <div class="card card-danger" style="margin-bottom:14px;">
+      <h3>⚠️ Naive 방식(매 셀마다 위치 등록)의 치명적 문제</h3>
+      <p style="font-size:14px;">사람이 24시간 중 실제로 통화하는 시간은 겨우 몇 분뿐입니다. 그런데 대기 상태로 걸어 다닐 때마다 <code>C1 → C2 → C3</code> 매 셀마다 DB에 위치 업데이트를 보내면 <strong>단말 배터리가 엄청나게 빨리 소모</strong>됩니다!</p>
+    </div>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 820 215" width="820" height="215" role="img" aria-label="Location Area와 Paging 동작 도식">
+        <!-- LA 1 -->
+        <rect x="20" y="24" width="350" height="145" rx="16" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="195" y="46" text-anchor="middle" font-size="13" font-weight="800" fill="var(--primary)">Location Area 1 (LA 1: C1 ~ C5)</text>
+        <g font-size="11" font-weight="700" text-anchor="middle">
+          <circle cx="65" cy="100" r="24" fill="var(--surface)" stroke="var(--primary)"/><text x="65" y="104" fill="var(--text)">C1</text>
+          <circle cx="130" cy="100" r="24" fill="var(--surface)" stroke="var(--primary)"/><text x="130" y="104" fill="var(--text)">C2</text>
+          <circle cx="195" cy="100" r="24" fill="var(--surface)" stroke="var(--primary)"/><text x="195" y="104" fill="var(--text)">C3</text>
+          <circle cx="260" cy="100" r="24" fill="var(--surface)" stroke="var(--primary)"/><text x="260" y="104" fill="var(--text)">C4</text>
+          <circle cx="325" cy="100" r="24" fill="var(--surface)" stroke="var(--primary)"/><text x="325" y="104" fill="var(--text)">C5</text>
+        </g>
+        <path d="M89,100 L106,100 M154,100 L171,100 M219,100 L236,100" stroke="var(--success)" stroke-width="2.5"/>
+        <text x="195" y="152" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--success)">같은 LA 안 이동: 위치 등록 X (배터리 절약!)</text>
+
+        <!-- Boundary crossing -->
+        <path d="M350,100 L460,100" stroke="var(--danger)" stroke-width="3" stroke-dasharray="4 2"/>
+        <rect x="358" y="64" width="98" height="26" rx="7" fill="var(--danger)"/>
+        <text x="407" y="81" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Location Update!</text>
+
+        <!-- LA 2 -->
+        <rect x="450" y="24" width="350" height="145" rx="16" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="625" y="46" text-anchor="middle" font-size="13" font-weight="800" fill="var(--amber)">Location Area 2 (LA 2: C6 ~ C10)</text>
+        <g font-size="11" font-weight="700" text-anchor="middle">
+          <circle cx="495" cy="100" r="24" fill="var(--surface)" stroke="var(--amber)"/><text x="495" y="104" fill="var(--text)">C6</text>
+          <circle cx="560" cy="100" r="24" fill="var(--surface)" stroke="var(--amber)"/><text x="560" y="104" fill="var(--text)">C7</text>
+          <circle cx="625" cy="100" r="24" fill="var(--surface)" stroke="var(--amber)" stroke-width="2.5"/><text x="625" y="104" fill="var(--danger)">C8📱</text>
+          <circle cx="690" cy="100" r="24" fill="var(--surface)" stroke="var(--amber)"/><text x="690" y="104" fill="var(--text)">C9</text>
+          <circle cx="755" cy="100" r="24" fill="var(--surface)" stroke="var(--amber)"/><text x="755" y="104" fill="var(--text)">C10</text>
+        </g>
+        <text x="625" y="152" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--amber)">📞 착신 시: LA 2 전체(C6~C10)에 일제히 Paging!</text>
+
+        <text x="410" y="198" text-anchor="middle" font-size="12" fill="var(--text-muted)">5개 셀을 1개 LA로 묶으면 등록 횟수가 1/5로 줄어드는 대신, 전화 올 때 5개 셀 모두에 호출(Paging)을 뿌립니다.</text>
+      </svg>
+    </div>
+
+    <div class="analogy-box">
+      <div class="box-title">📟 Paging(페이징) 어원: 옛날 '삐삐(Pager)'</div>
+      망은 단말이 <code>LA 2</code>에 있다는 것만 알지 <code>C6~C10</code> 중 정확히 어디 있는지 모릅니다. 그래서 전화가 오면 LA 2의 모든 셀에 <em>"너 어디 있어?"</em> 하고 일제히 호출 메시지를 뿌려 응답을 받는데, 이게 바로 <strong>Paging</strong>입니다.
+    </div>
+
+    <div class="qa-box">
+      <div class="qa-q">🙋 학생 Q&amp;A: 단말은 LA가 바뀌었거나 새 기지국이 있다는 걸 어떻게 아나요? 늦게 받으면요?</div>
+      <div><strong>교수님 답변:</strong> Wi-Fi 공유기가 1초에 한 번씩 자신의 SSID를 담아 방송하듯, 셀룰러 기지국도 자신의 네트워크 ID와 LA 정보를 담은 <strong>비콘(Beacon)</strong> 신호를 주기적으로 브로드캐스트합니다. 단말이 이를 해석해 인지하며, 늦게 받으면 핸드오버도 그만큼 늦어집니다. 해외여행에서 폰을 껐다 켤 때 현지 통신사 목록이 뜨는 것도 같은 원리입니다!</div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 9 ==================== -->
+  <section class="slide" data-title="LA 크기 최적화 & Weighted Sum">
+    <span class="slide-kicker">1.7 비용 최적화 [54:53 ~ 59:00]</span>
+    <h2>Location Area 크기 최적화 &amp; Weighted Sum</h2>
+
+    <div class="formula">
+      Total Cost = w<sub>1</sub> · C<sub>update</sub>(LA) &nbsp;+&nbsp; w<sub>2</sub> · C<sub>paging</sub>(LA)
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>⚖️ LA 크기에 따른 트레이드오프</h3>
+        <ul class="clean-list">
+          <li><strong>LA를 크게 잡으면 (예: 5셀 → 50셀):</strong> LA 경계를 덜 넘으므로 <strong>Update 비용 ↓</strong>, 하지만 전화 올 때 50개 셀을 다 불러야 하므로 <strong>Paging 비용 ↑</strong>.</li>
+          <li><strong>LA를 작게 잡으면:</strong> Paging 비용 ↓, 하지만 경계를 자주 넘어 <strong>Update 비용 ↑</strong>.</li>
+        </ul>
+      </div>
+      <div class="card card-success">
+        <h3>🔋 핵심 시험 포인트: 왜 w<sub>1</sub> &gt; w<sub>2</sub> 인가?</h3>
+        <ul class="clean-list">
+          <li><strong>Paging (C<sub>paging</sub>):</strong> 유선 전원이 상시 꽂힌 <strong>네트워크(기지국)</strong>가 수행 → 배터리 부담 적음.</li>
+          <li><strong>Location Update (C<sub>update</sub>):</strong> <strong>배터리로 버티는 단말</strong>이 직접 전파를 송신 → 단말 수명에 직결!</li>
+          <li>따라서 단말 배터리를 아끼려면 <strong>w<sub>1</sub> (Update 가중치)을 더 크게</strong> 설정합니다!</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- BONUS MINI INTERACTIVE WIDGET 3 -->
+    <div class="widget-box">
+      <div class="widget-header">
+        <div class="widget-title">🧮 미니 실험실: LA 크기 &amp; 가중치(w₁, w₂) 최적화 체험</div>
+        <span class="pill pill-success" id="laOptPill">현재 최적 LA 크기: 14셀</span>
+      </div>
+      <div class="slider-row">
+        <label for="laSizeSlider">LA당 셀 개수 (K):</label>
+        <input type="range" id="laSizeSlider" min="1" max="50" value="10">
+        <span class="pill" id="laSizeVal">10 셀</span>
+      </div>
+      <div class="slider-row">
+        <label for="w1Slider">Update 가중치 (w₁):</label>
+        <input type="range" id="w1Slider" min="1" max="10" value="7">
+        <span class="pill pill-amber" id="w1Val">w₁ = 7 (단말 배터리 중시)</span>
+      </div>
+      <div class="metric-list">
+        <div class="metric-row">
+          <span>📤 Update 비용 (w₁·Cᵤ)</span>
+          <div class="bar-track"><div class="bar-fill" id="barUpd" style="background:var(--danger); width:40%;"></div></div>
+          <span id="valUpd">40</span>
+        </div>
+        <div class="metric-row">
+          <span>📣 Paging 비용 (w₂·Cₚ)</span>
+          <div class="bar-track"><div class="bar-fill" id="barPag" style="background:var(--primary); width:20%;"></div></div>
+          <span id="valPag">20</span>
+        </div>
+        <div class="metric-row">
+          <span>📊 총 비용 (Total)</span>
+          <div class="bar-track"><div class="bar-fill" id="barTot" style="background:var(--success); width:55%;"></div></div>
+          <span id="valTot">60</span>
+        </div>
+      </div>
+      <p style="font-size:12.5px; color:var(--text-muted); margin-top:8px;">💡 w₁(배터리 가중치)을 높일수록 단말의 등록 횟수를 줄이기 위해 <strong>최적 LA 크기가 더 커지는 것</strong>을 확인해 보세요!</p>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 10 ==================== -->
+  <section class="slide" data-title="1G ~ 5G 세대별 진화 스토리">
+    <span class="slide-kicker">1.8 이동통신 진화 개관 [60:31 ~ 73:00]</span>
+    <h2>1G → 5G 이동통신 세대별 진화 (클릭하여 탐색)</h2>
+    <p class="lead">각 세대 버튼을 눌러 핵심 기술, 코어 망 변화, 교수님 비유와 정정 포인트를 확인하세요.</p>
+
+    <div class="gen-tabs" role="tablist">
+      <button type="button" class="gen-tab active" data-gen="1g">1G<br><small>아날로그</small></button>
+      <button type="button" class="gen-tab" data-gen="2g">2G<br><small>디지털 음성</small></button>
+      <button type="button" class="gen-tab" data-gen="3g">3G<br><small>음성+데이터</small></button>
+      <button type="button" class="gen-tab" data-gen="4g">4G LTE<br><small>All-IP·VoLTE</small></button>
+      <button type="button" class="gen-tab" data-gen="5g">5G<br><small>버티컬·SA</small></button>
+    </div>
+
+    <div class="gen-panel active" id="gen-1g">
+      <div class="card card-amber">
+        <h3>🚗 1G — 아날로그 음성 전용 ("회장님 폰")</h3>
+        <ul class="clean-list">
+          <li>들고 다닐 수 없을 만큼 무거워 자동차에 싣고 다니던 일명 <strong>"회장님 폰"</strong>.</li>
+          <li><strong>아날로그(Analog)</strong> 신호 기반의 <strong>100% Voice(음성)</strong> 전용 서비스, <strong>Circuit Switching</strong> 망.</li>
+          <li>다중 접속 방식: <strong>FDMA</strong> (예: AMPS).</li>
+        </ul>
+      </div>
+      <div class="prof-box">
+        <div class="prof-head">💬 교수님 한마디 (⚠️ 판서 말실수 정정!)</div>
+        교수님이 1G 설명 중 잠깐 "TDMA"라고 말실수하셨으나, 곧바로 <em>"어 이거 잘못 썼네"</em>라며 2G 유럽이 TDMA라고 정정하셨습니다. <strong>1G(AMPS)는 FDMA</strong>가 정답입니다!
+      </div>
+    </div>
+
+    <div class="gen-panel" id="gen-2g">
+      <div class="card card-primary">
+        <h3>🔐 2G — 디지털(0과 1) 전환 &amp; CDMA 세계 최초 상용화</h3>
+        <ul class="clean-list">
+          <li>80년대 말~90년대 초 등장. 디지털화로 아날로그의 지직거림 감소(음질↑), <strong>암호화(Encryption)</strong>로 보안성 강화, 용량 증대 달성. 주력 서비스는 여전히 <strong>Voice</strong>.</li>
+          <li><strong>유럽 (GSM):</strong> 시간 슬롯을 나누는 <strong>TDMA</strong> 채택.</li>
+          <li><strong>미국/한국 (IS-95):</strong> 미국 <strong>퀄컴(Qualcomm)</strong> 원천 기술인 <strong>CDMA</strong>를 한국(삼성·KT·ETRI 등)이 세계 최초 상용화! 코드 변조 덕분에 <strong>Soft Handoff</strong>를 지원해 통화 끊김이 적고 용량 우위 확보.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="gen-panel" id="gen-3g">
+      <div class="card card-secondary">
+        <h3>📱 3G — 스마트폰 시대(아이폰 3GS) &amp; 망 이원화</h3>
+        <ul class="clean-list">
+          <li>스티브 잡스의 <strong>아이폰(3GS)</strong>과 함께 스마트폰 시대 개막. 2G의 수십 kbps에서 벗어나 <strong>수백 kbps</strong> 속도로 웹 브라우징 가능 (<strong>W-CDMA</strong> 계열).</li>
+          <li><strong>코어 망 이원화:</strong> 데이터 전송에 서킷 스위칭을 쓰면 너무 비효율적이라, 기존 <strong>Circuit Switching 망(음성용)</strong>에 <strong>Packet Switching 망(데이터용)</strong>을 하나 더 붙여 두 망을 병행 운영!</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="gen-panel" id="gen-4g">
+      <div class="card card-success">
+        <h3>⚡ 4G LTE — 데이터 중심, OFDM &amp; All-IP (VoLTE)</h3>
+        <ul class="clean-list">
+          <li>스마트폰 주 용도가 전화에서 <strong>데이터</strong>로 역전! CDMA는 초고속 데이터에 불리해 직교 서브캐리어로 병렬 전송하는 <strong>OFDM</strong> 채택.</li>
+          <li><strong>All-IP (Packet 단일화):</strong> 서킷 망이 사라지고 패킷 망만 남음. 음성 통화는 페이스타임·인터넷 전화처럼 패킷 망 위에서 <strong>VoLTE (Voice over LTE)</strong>로 처리.</li>
+        </ul>
+      </div>
+      <div class="prof-box">
+        <div class="prof-head">💬 교수님 한마디 (LTE 초기 3G Fallback)</div>
+        "LTE 초기엔 VoLTE 품질이 불안정해서, 데이터는 <code>LTE</code>로 쓰다가 전화만 걸면 화면이 <code>3G</code>로 떨어졌습니다(<strong>3G Fallback / CS Fallback</strong>). 그건 통신사가 속인 페이크가 아니라 정상적인 표준 연동이었어요!"
+      </div>
+    </div>
+
+    <div class="gen-panel" id="gen-5g">
+      <div class="card card-primary">
+        <h3>🚁 5G — 버티컬 도메인 &amp; NSA → 5G 코어(SA) 전환</h3>
+        <ul class="clean-list">
+          <li>무선 접속은 여전히 <strong>OFDM</strong> 기반. 스마트폰 고속 데이터뿐 아니라 <strong>드론·IoT·자율주행 차량</strong> 등 타 산업과 연동하는 <strong>버티컬 도메인(Vertical Domain)</strong> 확장을 지향.</li>
+          <li><strong>NSA → SA 과도기:</strong> 2019년 상용화 이후 기지국은 5G지만 뒷단 코어는 LTE 망을 공유하는 구조(NSA)를 쓰다가, 최근(SKT 약 2년 전~, LGU+ 올해 말~) <strong>5G 코어 네트워크(SA)</strong> 구축 진행 중.</li>
+        </ul>
+      </div>
+      <div class="prof-box">
+        <div class="prof-head">💬 교수님 한마디 ("가짜 5G" 언론 표현의 실체)</div>
+        "언론에서 자극적으로 <strong>'가짜 5G'</strong>라고 부르던 건 기지국만 5G이고 뒷단 코어는 기존 LTE 코어를 함께 쓰는 <strong>과도기(NSA) 연동 구조</strong>를 말한 것입니다. LTE 초기에 3G Fallback을 거친 것과 비슷한 진화 과정이죠."
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 11 ==================== -->
+  <section class="slide" data-title="1G~5G 비교표 & 기말고사 공지">
+    <span class="slide-kicker">총정리 &amp; 시험 공지 [73:00 ~ 73:20]</span>
+    <h2>1G ~ 5G 한눈에 비교표 &amp; 기말고사 공지</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>세대</th>
+            <th>신호</th>
+            <th>다중 접속 / 핵심 기술</th>
+            <th>주력 서비스</th>
+            <th>코어 망 스위칭 구조</th>
+            <th>강의 강조 포인트</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1G</strong></td>
+            <td>아날로그</td>
+            <td><strong>FDMA</strong> <small>(TDMA 말실수 정정)</small></td>
+            <td>Voice (100%)</td>
+            <td>Circuit Switching</td>
+            <td>차에 싣는 "회장님 폰"</td>
+          </tr>
+          <tr>
+            <td><strong>2G</strong></td>
+            <td>디지털</td>
+            <td><strong>TDMA</strong>(유럽) / <strong>CDMA</strong>(한·미)</td>
+            <td>Voice (디지털)</td>
+            <td>Circuit Switching</td>
+            <td>잡음↓·암호화·용량↑, CDMA <strong>Soft Handoff</strong></td>
+          </tr>
+          <tr>
+            <td><strong>3G</strong></td>
+            <td>디지털</td>
+            <td><strong>W-CDMA</strong> 계열</td>
+            <td>Voice + Data</td>
+            <td><strong>Circuit + Packet 이원화</strong></td>
+            <td>아이폰 3GS, 수백 kbps 웹 서핑</td>
+          </tr>
+          <tr>
+            <td><strong>4G</strong></td>
+            <td>디지털</td>
+            <td><strong>OFDM</strong> (서브캐리어 병렬)</td>
+            <td><strong>Data 위주</strong> + Voice</td>
+            <td><strong>All-IP (Packet 단일화)</strong></td>
+            <td><strong>VoLTE</strong> 도입, 초기 음성 <strong>3G Fallback</strong></td>
+          </tr>
+          <tr>
+            <td><strong>5G</strong></td>
+            <td>디지털</td>
+            <td><strong>OFDM</strong> 기반</td>
+            <td>Data + <strong>버티컬 도메인</strong></td>
+            <td>Packet (NSA → <strong>5G 코어</strong>)</td>
+            <td>드론·IoT·차량, 초기 LTE 코어 연동</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card card-amber" style="margin-top:18px;">
+      <h3>📢 종강 및 기말고사 핵심 공지</h3>
+      <ul class="clean-list">
+        <li><strong>종강 예정:</strong> 약 2회 수업 더 진행 후 다음 주 화요일경 종강 예정 (다음 시간에는 <code>5.3.2</code> 세부 스펙 + 5G 최신 기술 자료 진행).</li>
+        <li><strong>기말고사 일시:</strong> <strong>2026년 12월 15일 (화요일)</strong></li>
+        <li><strong>기말고사 범위:</strong> <strong>중간고사 이후 범위 전체 + NS-3 실습 항목 + 기존 퀴즈(Quiz) 내용 포함</strong></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 12 ==================== -->
+  <section class="slide" data-title="⏱️ 30초 복습 퀴즈">
+    <span class="slide-kicker">Self-Check · 4문항</span>
+    <h2>⏱️ 30초 복습 퀴즈 (클릭하여 정답 확인)</h2>
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+      <p class="lead" style="margin:0;">각 문항을 클릭하면 정답과 노베이스 해설이 펼쳐집니다.</p>
+      <button type="button" class="btn" id="toggleAllQuizBtn">📂 전체 정답 펼치기</button>
+    </div>
+
+    <div class="quiz-list">
+      <div class="quiz-card">
+        <button type="button" class="quiz-q">
+          <span>Q1. 셀 크기 축소(Cell Splitting / Small Cell) 시 개별 사용자의 데이터 레이트는 증가하지만, 셀을 무한정 작게 만들 수 없는 주된 이유 두 가지는 무엇인가?</span>
+          <span class="quiz-chevron">▼</span>
+        </button>
+        <div class="quiz-a">
+          <p><strong>정답:</strong> ① 단말 이동 시 <strong>핸드오프(Handoff) 발생 빈도 및 시그널링 부하가 급증</strong>하고, ② 빈번한 연결 변경 메시지 전송으로 인해 <strong>단말의 배터리(에너지) 소모가 커지기 때문</strong>입니다.</p>
+          <p style="color:var(--text-muted); margin-top:6px;">💡 <em>보너스:</em> 기지국을 촘촘히 세워야 하므로 구축·유지 비용도 크게 올라갑니다.</p>
+        </div>
+      </div>
+
+      <div class="quiz-card">
+        <button type="button" class="quiz-q">
+          <span>Q2. 통화 중 두 셀의 경계에서 단말이 서성일 때 발생하기 쉬운 '핑퐁(Ping-Pong) 현상'이란 무엇이며, 이를 방지하기 위해 적용하는 대표적인 기준은?</span>
+          <span class="quiz-chevron">▼</span>
+        </button>
+        <div class="quiz-a">
+          <p><strong>정답:</strong> 두 기지국 신호 세기의 교차점(Crossover point)에서 즉시 핸드오프를 수행할 경우, 기존 기지국과 신규 기지국을 번갈아 계속 재연결하는 현상입니다. 이를 막기 위해 신규 기지국 신호가 기존 기지국보다 일정 임계치(<strong>Hysteresis, 예: +10 dB</strong>) 이상 충분히 강해졌을 때만 핸드오프를 트리거합니다.</p>
+        </div>
+      </div>
+
+      <div class="quiz-card">
+        <button type="button" class="quiz-q">
+          <span>Q3. Location Area(LA) 기반 위치 관리에서 Total Cost = w₁·Update Cost + w₂·Paging Cost일 때, w₁과 w₂ 중 어느 가중치를 더 크게 두어야 하며 그 이유는?</span>
+          <span class="quiz-chevron">▼</span>
+        </button>
+        <div class="quiz-a">
+          <p><strong>정답:</strong> <strong>w₁ (Location Update Cost 가중치)</strong>를 더 크게 두어야 합니다.</p>
+          <p style="color:var(--text-muted); margin-top:6px;">💡 <em>이유:</em> Paging은 상시 유선 전원을 공급받는 네트워크(기지국)가 부담하지만, Location Update는 <strong>배터리로 동작하는 단말이 직접 전파를 송신</strong>해야 하므로 단말 에너지 수명에 직접적인 영향을 미치기 때문입니다.</p>
+        </div>
+      </div>
+
+      <div class="quiz-card">
+        <button type="button" class="quiz-q">
+          <span>Q4. 2G CDMA가 1G FDMA(또는 2G TDMA) 대비 통화 끊김을 줄이는 데 유리했던 핸드오프 방식의 차이와, 4G LTE 초기 통화 시 폰 화면이 3G로 바뀌던 이유를 각각 설명하시오.</span>
+          <span class="quiz-chevron">▼</span>
+        </button>
+        <div class="quiz-a">
+          <p><strong>정답:</strong> ① CDMA는 논리적인 코드(Code) 단위로 통신해 동시에 여러 기지국과 연결하는 <strong>Soft Handoff (Make-before-Break)</strong>가 가능하여(FDMA 등은 Hard Handoff) 통화 끊김이 적습니다.<br>
+          ② 4G LTE 초기에는 All-IP 패킷 망 위에서 음성을 처리하는 <strong>VoLTE</strong> 품질이 불완전하여, 데이터는 LTE로 쓰되 음성 통화 시 기존 3G 서킷 망으로 연동하는 <strong>3G Fallback (CS Fallback)</strong> 표준 방식을 사용했기 때문입니다.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-primary" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-top:20px;">
+      <div>
+        <strong>🎉 08강 핵심 개념과 시뮬레이터를 모두 마쳤습니다!</strong>
+        <div style="font-size:13px; color:var(--text-muted);">학습 완료를 체크하면 전체 목차 페이지의 진도율에 자동 반영됩니다.</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-success" id="completeBtnBottom">🎉 이 회차 학습 완료 표시</button>
+        <a class="btn btn-primary" href="09_261203.html">다음 회차: 09강 →</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="bottom-nav" aria-label="슬라이드 네비게이션">
+  <div class="bottom-nav-inner">
+    <button type="button" class="btn" id="prevBtn">← 이전</button>
+    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:center;">
+      <div class="dots-wrap" id="dotsWrap"></div>
+      <span class="slide-counter" id="slideCounter">1 / 12</span>
+    </div>
+    <button type="button" class="btn btn-primary" id="nextBtn">다음 →</button>
+  </div>
+</nav>
+
+<script>
+(function () {
+  'use strict';
+
+  const LEC_ID = '08';
+  const THEME_KEY = 'dn_final_theme_v1';
+  const COMPLETED_KEY = 'dn_final_completed_v1';
+
+  /* ==================== 1. Theme & Completion Sync ==================== */
+  const themeBtn = document.getElementById('themeBtn');
+  const completeBtn = document.getElementById('completeBtn');
+  const completeBtnBottom = document.getElementById('completeBtnBottom');
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    themeBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+  }
+
+  let savedTheme = 'light';
+  try {
+    savedTheme = localStorage.getItem(THEME_KEY) || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  } catch (e) {}
+  applyTheme(savedTheme);
+
+  themeBtn.addEventListener('click', function () {
+    const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  });
+
+  function loadCompletedMap() {
+    try {
+      const raw = localStorage.getItem(COMPLETED_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function renderCompletedUI() {
+    const map = loadCompletedMap();
+    const isDone = Boolean(map[LEC_ID]);
+    [completeBtn, completeBtnBottom].forEach(function (btn) {
+      if (!btn) return;
+      btn.classList.toggle('done', isDone);
+      btn.textContent = isDone ? '✓ 학습 완료됨' : (btn === completeBtnBottom ? '🎉 이 회차 학습 완료 표시' : '✓ 학습 완료');
+    });
+  }
+
+  function toggleCompleted() {
+    const map = loadCompletedMap();
+    map[LEC_ID] = !map[LEC_ID];
+    try { localStorage.setItem(COMPLETED_KEY, JSON.stringify(map)); } catch (e) {}
+    renderCompletedUI();
+  }
+
+  completeBtn.addEventListener('click', toggleCompleted);
+  if (completeBtnBottom) completeBtnBottom.addEventListener('click', toggleCompleted);
+  renderCompletedUI();
+
+  /* ==================== 2. Slide Navigation & TOC ==================== */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const totalSlides = slides.length;
+  let currentIdx = 0;
+
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const dotsWrap = document.getElementById('dotsWrap');
+  const slideCounter = document.getElementById('slideCounter');
+  const progressFill = document.getElementById('progressFill');
+  const tocGrid = document.getElementById('tocGrid');
+
+  slides.forEach(function (s, idx) {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'dot-btn';
+    dot.textContent = String(idx + 1);
+    dot.title = (idx + 1) + '장: ' + (s.getAttribute('data-title') || '');
+    dot.addEventListener('click', function () { goToSlide(idx); });
+    dotsWrap.appendChild(dot);
+
+    if (tocGrid) {
+      const tbtn = document.createElement('button');
+      tbtn.type = 'button';
+      tbtn.className = 'toc-btn';
+      tbtn.innerHTML = '<span class="toc-num">' + (idx + 1) + '</span><span class="toc-text">' + (s.getAttribute('data-title') || '') + '</span>';
+      tbtn.addEventListener('click', function () { goToSlide(idx); });
+      tocGrid.appendChild(tbtn);
+    }
+  });
+
+  function goToSlide(idx) {
+    if (idx < 0) idx = 0;
+    if (idx >= totalSlides) idx = totalSlides - 1;
+    currentIdx = idx;
+    slides.forEach(function (s, i) {
+      s.classList.toggle('active', i === currentIdx);
+    });
+    const dots = dotsWrap.querySelectorAll('.dot-btn');
+    dots.forEach(function (d, i) {
+      d.classList.toggle('active', i === currentIdx);
+    });
+    slideCounter.textContent = (currentIdx + 1) + ' / ' + totalSlides;
+    progressFill.style.width = (((currentIdx + 1) / totalSlides) * 100).toFixed(1) + '%';
+    prevBtn.disabled = currentIdx === 0;
+    nextBtn.disabled = currentIdx === totalSlides - 1;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  prevBtn.addEventListener('click', function () { goToSlide(currentIdx - 1); });
+  nextBtn.addEventListener('click', function () { goToSlide(currentIdx + 1); });
+
+  document.addEventListener('keydown', function (e) {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+      e.preventDefault();
+      goToSlide(currentIdx + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      goToSlide(currentIdx - 1);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      goToSlide(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      goToSlide(totalSlides - 1);
+    }
+  });
+
+  goToSlide(0);
+
+  /* ==================== 3. Widget 1: Small Cell Trade-off ==================== */
+  const cellRadiusSlider = document.getElementById('cellRadiusSlider');
+  const cellStagePill = document.getElementById('cellStagePill');
+  const cellSplitSvg = document.getElementById('cellSplitSvg');
+  const cellSvgDesc = document.getElementById('cellSvgDesc');
+  const cellTradeoffNote = document.getElementById('cellTradeoffNote');
+
+  function hexPoints(cx, cy, r) {
+    const pts = [];
+    for (let i = 0; i < 6; i++) {
+      const ang = (Math.PI / 180) * (60 * i - 30);
+      pts.push((cx + r * Math.cos(ang)).toFixed(1) + ',' + (cy + r * Math.sin(ang)).toFixed(1));
+    }
+    return pts.join(' ');
+  }
+
+  function updateSmallCellWidget() {
+    const v = Number(cellRadiusSlider.value); // 0 (Macro) -> 100 (Femto)
+    let stageName = '';
+    let desc = '';
+    let rings = 0;
+    let hexR = 66;
+
+    if (v < 25) {
+      stageName = 'Macro Cell (반경 ~수 km)';
+      desc = '넓은 영역을 거대 기지국 1개가 커버 (논밭·시골·교외형)';
+      rings = 0;
+      hexR = 66;
+    } else if (v < 55) {
+      stageName = 'Micro Cell (반경 ~수백 m)';
+      desc = '도심 거리에 기지국을 7개로 분할 배치 (Cell Splitting 시작)';
+      rings = 1;
+      hexR = 30;
+    } else if (v < 82) {
+      stageName = 'Pico Cell (반경 ~수십 m)';
+      desc = '강남역·쇼핑몰·지하철 등 밀집 구역에 촘촘히 배치';
+      rings = 2;
+      hexR = 18;
+    } else {
+      stageName = 'Femto Cell (반경 ~10 m)';
+      desc = '집 안 Wi-Fi 수준 초소형 셀 (실내·고주파 5G 초고속)';
+      rings = 3;
+      hexR = 12;
+    }
+
+    cellStagePill.textContent = stageName;
+    cellSvgDesc.textContent = desc;
+
+    const reuse = Math.round(15 + v * 0.83);
+    const cap = Math.round(18 + v * 0.80);
+    const eff = Math.round(20 + v * 0.76);
+    const cost = Math.round(12 + v * 0.86);
+    const ho = Math.round(10 + v * 0.88);
+
+    document.getElementById('barReuse').style.width = reuse + '%';
+    document.getElementById('valReuse').textContent = reuse + '%';
+    document.getElementById('barCap').style.width = cap + '%';
+    document.getElementById('valCap').textContent = cap + '%';
+    document.getElementById('barEff').style.width = eff + '%';
+    document.getElementById('valEff').textContent = eff + '%';
+    document.getElementById('barCost').style.width = cost + '%';
+    document.getElementById('valCost').textContent = cost + '%';
+    document.getElementById('barHandoff').style.width = ho + '%';
+    document.getElementById('valHandoff').textContent = ho + '%';
+
+    if (v >= 75) {
+      cellTradeoffNote.innerHTML = '⚠️ <strong>주의:</strong> 셀이 극단적으로 작아지면 기지국과 가까워 송신 출력 효율은 높지만, 이동 시 <strong>핸드오프 시그널링이 폭증해 단말 배터리가 급감</strong>합니다!';
+    } else if (v >= 35) {
+      cellTradeoffNote.innerHTML = '⚖️ <strong>절충 구간:</strong> 도심 밀집 지역에서 용량과 핸드오프 부하의 균형을 맞추는 영역입니다.';
+    } else {
+      cellTradeoffNote.innerHTML = '🌾 <strong>광역 커버:</strong> 기지국 비용과 핸드오프는 적지만, 사용자가 몰리면 1인당 속도가 크게 떨어집니다.';
+    }
+
+    // Draw hexagonal cells
+    const cx0 = 140;
+    const cy0 = 90;
+    const colors = ['var(--primary-soft)', 'var(--success-soft)', 'var(--secondary-soft)', 'var(--amber-soft)'];
+    let svgHtml = '';
+    let count = 0;
+    for (let q = -rings; q <= rings; q++) {
+      for (let r = -rings; r <= rings; r++) {
+        if (Math.abs(q + r) > rings) continue;
+        const x = cx0 + hexR * Math.sqrt(3) * (q + r / 2);
+        const y = cy0 + hexR * 1.5 * r;
+        const fill = colors[Math.abs(q * 3 + r * 5) % colors.length];
+        svgHtml += '<polygon points="' + hexPoints(x, y, hexR - 1) + '" fill="' + fill + '" stroke="var(--primary)" stroke-width="1.3"/>';
+        svgHtml += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (rings >= 3 ? 2 : 3) + '" fill="var(--primary)"/>';
+        count++;
+      }
+    }
+    svgHtml += '<text x="10" y="18" font-size="11" font-weight="800" fill="var(--text-muted)">기지국 수: ' + count + '개</text>';
+    cellSplitSvg.innerHTML = svgHtml;
+  }
+
+  cellRadiusSlider.addEventListener('input', updateSmallCellWidget);
+  updateSmallCellWidget();
+
+  /* ==================== 4. Widget 2: Handoff & Hysteresis Simulator ==================== */
+  const posSlider = document.getElementById('posSlider');
+  const hystSlider = document.getElementById('hystSlider');
+  const posValPill = document.getElementById('posValPill');
+  const hystValPill = document.getElementById('hystValPill');
+  const modeHardBtn = document.getElementById('modeHardBtn');
+  const modeSoftBtn = document.getElementById('modeSoftBtn');
+  const pingPongDemoBtn = document.getElementById('pingPongDemoBtn');
+  const resetHoBtn = document.getElementById('resetHoBtn');
+  const hoSvg = document.getElementById('hoSvg');
+  const hoStatusBadge = document.getElementById('hoStatusBadge');
+  const bs1DbEl = document.getElementById('bs1Db');
+  const bs2DbEl = document.getElementById('bs2Db');
+  const hoCountPill = document.getElementById('hoCountPill');
+  const hoExplain = document.getElementById('hoExplain');
+
+  let hoMode = 'hard'; // 'hard' | 'soft'
+  let servingBS = 'BS1'; // 'BS1' | 'BS2'
+  let hoCount = 0;
+  let demoTimer = null;
+
+  function calcSignals(pos) {
+    // pos: 0..100, Crossover at pos = 50 (-70 dBm)
+    // BS1: -40 dBm at 0 -> -100 dBm at 100 (slope -0.6 dB / %)
+    // BS2: -100 dBm at 0 -> -40 dBm at 100 (slope +0.6 dB / %)
+    const s1 = -40 - 0.6 * pos;
+    const s2 = -100 + 0.6 * pos;
+    return { s1: s1, s2: s2 };
+  }
+
+  function updateHandoffSim(posOverride) {
+    if (typeof posOverride === 'number') {
+      posSlider.value = String(posOverride);
+    }
+    const pos = Number(posSlider.value);
+    const hyst = Number(hystSlider.value);
+    posValPill.textContent = pos + '%';
+    hystValPill.textContent = '+' + hyst + ' dB';
+
+    const sig = calcSignals(pos);
+    bs1DbEl.textContent = sig.s1.toFixed(1) + ' dBm';
+    bs2DbEl.textContent = sig.s2.toFixed(1) + ' dBm';
+
+    // Determine handoff transition with hysteresis
+    let transitionHappened = false;
+    if (servingBS === 'BS1' && sig.s2 >= sig.s1 + hyst) {
+      servingBS = 'BS2';
+      hoCount++;
+      transitionHappened = true;
+    } else if (servingBS === 'BS2' && sig.s1 >= sig.s2 + hyst) {
+      servingBS = 'BS1';
+      hoCount++;
+      transitionHappened = true;
+    }
+
+    // Soft handoff active set zone (when both signals are within 8 dB near boundary)
+    const inSoftZone = hoMode === 'soft' && Math.abs(sig.s1 - sig.s2) <= Math.max(8, hyst);
+    // Hard handoff brief break visual indicator right at trigger
+    const atHardBreak = hoMode === 'hard' && transitionHappened;
+
+    hoCountPill.textContent = hoCount + ' 회';
+
+    if (atHardBreak) {
+      hoStatusBadge.className = 'pill pill-danger';
+      hoStatusBadge.textContent = '⚡ Break-before-Make 전환! → ' + servingBS;
+    } else if (inSoftZone) {
+      hoStatusBadge.className = 'pill pill-success';
+      hoStatusBadge.textContent = '🤝 BS1 + BS2 동시 연결 (Soft Handoff 구간 · 주 연결: ' + servingBS + ')';
+    } else {
+      hoStatusBadge.className = 'pill';
+      hoStatusBadge.textContent = servingBS + ' 연결 유지 중';
+    }
+
+    if (hyst === 0) {
+      hoExplain.innerHTML = '🚨 <strong>Hysteresis = 0 dB:</strong> 교차점(50%)을 살짝만 넘나들어도 즉시 전환되어 <strong>핑퐁(Ping-Pong) 현상</strong>이 폭증합니다! 데모 버튼을 눌러 확인해 보세요.';
+    } else if (hoMode === 'soft') {
+      hoExplain.innerHTML = '🤝 <strong>Soft Handoff (CDMA):</strong> 경계 구간에서 두 기지국 신호를 코드 단위로 동시 수신(Make-before-Break)하므로 통화 끊김이 거의 없으며, +' + hyst + ' dB 마진으로 핑퐁을 방지합니다.';
+    } else {
+      hoExplain.innerHTML = '🛡️ <strong>Hard Handoff + Hysteresis (+' + hyst + ' dB):</strong> 교차점(50%)에서 바로 바꾸지 않고 신규 기지국이 기존보다 <strong>+' + hyst + ' dB</strong> 이상 강해질 때(BS1→BS2 기준 ' + Math.min(100, Math.round(50 + (hyst / 1.2))) + '% 지점) 전환합니다.';
+    }
+
+    // Render SVG Graph
+    const padL = 62, padR = 30, padT = 24, padB = 38;
+    const W = 760, H = 230;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    function xOf(p) { return padL + (p / 100) * plotW; }
+    function yOf(db) { return padT + ((-40 - db) / 60) * plotH; }
+
+    const trigPosRight = Math.min(100, 50 + hyst / 1.2);
+    const trigPosLeft = Math.max(0, 50 - hyst / 1.2);
+    const ux = xOf(pos);
+    const uy1 = yOf(sig.s1);
+    const uy2 = yOf(sig.s2);
+
+    let svg = '';
+    // Grid & Axes
+    svg += '<line x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (H - padB) + '" stroke="var(--border)" stroke-width="1.5"/>';
+    svg += '<line x1="' + padL + '" y1="' + (H - padB) + '" x2="' + (W - padR) + '" y2="' + (H - padB) + '" stroke="var(--border)" stroke-width="1.5"/>';
+
+    [-40, -60, -70, -80, -100].forEach(function (db) {
+      const y = yOf(db);
+      svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="var(--border)" stroke-dasharray="3 3" opacity="0.7"/>';
+      svg += '<text x="' + (padL - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="10.5" fill="var(--text-muted)">' + db + ' dBm</text>';
+    });
+
+    // Hysteresis zone shading
+    if (hyst > 0) {
+      const hx1 = xOf(trigPosLeft);
+      const hx2 = xOf(trigPosRight);
+      svg += '<rect x="' + hx1 + '" y="' + padT + '" width="' + (hx2 - hx1) + '" height="' + plotH + '" fill="var(--amber-soft)" opacity="0.65"/>';
+      svg += '<text x="' + xOf(50) + '" y="' + (padT + 14) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--amber)">Hysteresis 구간 (±' + hyst + ' dB)</text>';
+    }
+
+    // Soft Handoff Active Set Zone
+    if (hoMode === 'soft') {
+      const sx1 = xOf(Math.max(0, 50 - Math.max(8, hyst) / 1.2));
+      const sx2 = xOf(Math.min(100, 50 + Math.max(8, hyst) / 1.2));
+      svg += '<rect x="' + sx1 + '" y="' + (H - padB - 20) + '" width="' + (sx2 - sx1) + '" height="18" rx="4" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1"/>';
+      svg += '<text x="' + xOf(50) + '" y="' + (H - padB - 7) + '" text-anchor="middle" font-size="10" font-weight="800" fill="var(--success)">Soft Handoff 동시 연결 영역</text>';
+    }
+
+    // Crossover vertical line
+    svg += '<line x1="' + xOf(50) + '" y1="' + padT + '" x2="' + xOf(50) + '" y2="' + (H - padB) + '" stroke="var(--text-muted)" stroke-dasharray="4 4"/>';
+    svg += '<text x="' + xOf(50) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text-muted)">교차점 (50%)</text>';
+
+    // BS1 & BS2 Signal Curves
+    svg += '<line x1="' + xOf(0) + '" y1="' + yOf(-40) + '" x2="' + xOf(100) + '" y2="' + yOf(-100) + '" stroke="var(--primary)" stroke-width="3"/>';
+    svg += '<line x1="' + xOf(0) + '" y1="' + yOf(-100) + '" x2="' + xOf(100) + '" y2="' + yOf(-40) + '" stroke="var(--secondary)" stroke-width="3"/>';
+
+    svg += '<text x="' + (padL + 10) + '" y="' + (padT + 14) + '" font-size="12" font-weight="800" fill="var(--primary)">📡 BS1 신호</text>';
+    svg += '<text x="' + (W - padR - 10) + '" y="' + (padT + 14) + '" text-anchor="end" font-size="12" font-weight="800" fill="var(--secondary)">📡 BS2 신호</text>';
+
+    // Trigger point marker (BS1 -> BS2)
+    if (hyst > 0) {
+      const tx = xOf(trigPosRight);
+      const tSig = calcSignals(trigPosRight);
+      svg += '<line x1="' + tx + '" y1="' + yOf(tSig.s2) + '" x2="' + tx + '" y2="' + yOf(tSig.s1) + '" stroke="var(--danger)" stroke-width="2.5"/>';
+      svg += '<circle cx="' + tx + '" cy="' + yOf(tSig.s2) + '" r="4.5" fill="var(--danger)"/>';
+      svg += '<text x="' + (tx + 6) + '" y="' + (yOf(tSig.s2) - 4) + '" font-size="10.5" font-weight="800" fill="var(--danger)">BS2 전환점 (+' + hyst + ' dB)</text>';
+    }
+
+    // Current User Position Line & Dot
+    svg += '<line x1="' + ux + '" y1="' + padT + '" x2="' + ux + '" y2="' + (H - padB) + '" stroke="var(--text)" stroke-width="1.5" stroke-dasharray="2 2"/>';
+    svg += '<circle cx="' + ux + '" cy="' + uy1 + '" r="' + (servingBS === 'BS1' || inSoftZone ? 6.5 : 4) + '" fill="var(--primary)" stroke="#fff" stroke-width="2"/>';
+    svg += '<circle cx="' + ux + '" cy="' + uy2 + '" r="' + (servingBS === 'BS2' || inSoftZone ? 6.5 : 4) + '" fill="var(--secondary)" stroke="#fff" stroke-width="2"/>';
+
+    // X-axis ends
+    svg += '<text x="' + padL + '" y="' + (H - 12) + '" text-anchor="start" font-size="11" font-weight="800" fill="var(--primary)">BS1 중심 (0%)</text>';
+    svg += '<text x="' + (W - padR) + '" y="' + (H - 12) + '" text-anchor="end" font-size="11" font-weight="800" fill="var(--secondary)">BS2 중심 (100%)</text>';
+
+    hoSvg.innerHTML = svg;
+  }
+
+  function stopDemo() {
+    if (demoTimer) {
+      clearInterval(demoTimer);
+      demoTimer = null;
+      pingPongDemoBtn.textContent = '▶ 경계 서성임(Ping-Pong) 데모';
+    }
+  }
+
+  posSlider.addEventListener('input', function () { stopDemo(); updateHandoffSim(); });
+  hystSlider.addEventListener('input', function () { updateHandoffSim(); });
+
+  modeHardBtn.addEventListener('click', function () {
+    hoMode = 'hard';
+    modeHardBtn.classList.add('active');
+    modeSoftBtn.classList.remove('active');
+    updateHandoffSim();
+  });
+
+  modeSoftBtn.addEventListener('click', function () {
+    hoMode = 'soft';
+    modeSoftBtn.classList.add('active');
+    modeHardBtn.classList.remove('active');
+    updateHandoffSim();
+  });
+
+  resetHoBtn.addEventListener('click', function () {
+    stopDemo();
+    servingBS = 'BS1';
+    hoCount = 0;
+    updateHandoffSim(25);
+  });
+
+  pingPongDemoBtn.addEventListener('click', function () {
+    if (demoTimer) {
+      stopDemo();
+      return;
+    }
+    const path = [44, 53, 46, 54, 47, 53, 45, 55, 48, 52, 68];
+    let step = 0;
+    servingBS = 'BS1';
+    hoCount = 0;
+    pingPongDemoBtn.textContent = '⏹ 데모 정지';
+    updateHandoffSim(path[0]);
+    demoTimer = setInterval(function () {
+      step++;
+      if (step >= path.length) {
+        stopDemo();
+        return;
+      }
+      updateHandoffSim(path[step]);
+    }, 450);
+  });
+
+  updateHandoffSim(25);
+
+  /* ==================== 5. Widget 3: LA Cost Optimizer ==================== */
+  const laSizeSlider = document.getElementById('laSizeSlider');
+  const w1Slider = document.getElementById('w1Slider');
+  const laSizeVal = document.getElementById('laSizeVal');
+  const w1Val = document.getElementById('w1Val');
+  const laOptPill = document.getElementById('laOptPill');
+
+  function updateLaWidget() {
+    const k = Number(laSizeSlider.value); // 1..50
+    const w1 = Number(w1Slider.value);    // 1..10
+    const w2 = 1;                         // fixed network paging weight = 1
+    laSizeVal.textContent = k + ' 셀';
+    w1Val.textContent = 'w₁ = ' + w1 + (w1 >= 5 ? ' (단말 배터리 중시)' : ' (네트워크 비중↑)');
+
+    // Model: C_update(k) = 100 / k, C_paging(k) = 3 * k
+    const updCost = (w1 * (100 / k));
+    const pagCost = (w2 * (3 * k));
+    const totCost = updCost + pagCost;
+
+    // Optimal k*: d/dk (100*w1/k + 3*k) = 0 => k* = sqrt(100*w1 / 3)
+    const optK = Math.max(1, Math.min(50, Math.round(Math.sqrt((100 * w1) / 3))));
+    laOptPill.textContent = '현재 최적 LA 크기: 약 ' + optK + '셀';
+
+    const maxRef = 350;
+    document.getElementById('barUpd').style.width = Math.min(100, (updCost / maxRef) * 100).toFixed(1) + '%';
+    document.getElementById('valUpd').textContent = Math.round(updCost);
+    document.getElementById('barPag').style.width = Math.min(100, (pagCost / maxRef) * 100).toFixed(1) + '%';
+    document.getElementById('valPag').textContent = Math.round(pagCost);
+    document.getElementById('barTot').style.width = Math.min(100, (totCost / maxRef) * 100).toFixed(1) + '%';
+    document.getElementById('valTot').textContent = Math.round(totCost);
+  }
+
+  laSizeSlider.addEventListener('input', updateLaWidget);
+  w1Slider.addEventListener('input', updateLaWidget);
+  updateLaWidget();
+
+  /* ==================== 6. 1G~5G Tabs ==================== */
+  const genTabs = Array.from(document.querySelectorAll('.gen-tab'));
+  const genPanels = Array.from(document.querySelectorAll('.gen-panel'));
+
+  genTabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      const target = tab.getAttribute('data-gen');
+      genTabs.forEach(function (t) { t.classList.toggle('active', t === tab); });
+      genPanels.forEach(function (p) { p.classList.toggle('active', p.id === 'gen-' + target); });
+    });
+  });
+
+  /* ==================== 7. Quiz Accordion ==================== */
+  const quizCards = Array.from(document.querySelectorAll('.quiz-card'));
+  const toggleAllQuizBtn = document.getElementById('toggleAllQuizBtn');
+  let allQuizOpen = false;
+
+  quizCards.forEach(function (card) {
+    const qBtn = card.querySelector('.quiz-q');
+    qBtn.addEventListener('click', function () {
+      card.classList.toggle('open');
+    });
+  });
+
+  toggleAllQuizBtn.addEventListener('click', function () {
+    allQuizOpen = !allQuizOpen;
+    quizCards.forEach(function (c) { c.classList.toggle('open', allQuizOpen); });
+    toggleAllQuizBtn.textContent = allQuizOpen ? '📁 전체 정답 접기' : '📂 전체 정답 펼치기';
+  });
+
+})();
+</script>
+</body>
+</html>

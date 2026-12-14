@@ -1,0 +1,1970 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>02강 · Ch 3.4 주소 체계·ARP 및 Ch 4.1 유선 LAN(이더넷)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --secondary: #7c3aed;
+      --secondary-soft: #f5f3ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.07);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --secondary: #a78bfa;
+      --secondary-soft: rgba(139, 92, 246, 0.16);
+      --success: #34d399;
+      --success-soft: rgba(16, 185, 129, 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover { opacity: 0.92; color: #ffffff; }
+    .btn-success {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+    .btn-done-active {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+    .btn-done-active:hover { color: #ffffff; opacity: 0.92; }
+    .badge-lec {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .lec-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      transition: width 0.25s ease;
+    }
+
+    /* Main Stage */
+    .stage {
+      flex: 1;
+      width: 100%;
+      max-width: 1040px;
+      margin: 22px auto 96px;
+      padding: 0 16px;
+    }
+    .slide {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 32px 34px;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.22s ease;
+    }
+    .slide.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-size: 1.85rem;
+      line-height: 1.3;
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      font-size: 1.48rem;
+      line-height: 1.35;
+      margin-bottom: 14px;
+      letter-spacing: -0.015em;
+    }
+    h3 {
+      font-size: 1.08rem;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    p { margin-bottom: 10px; color: var(--text); }
+    .muted { color: var(--text-muted); font-size: 0.92rem; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: var(--secondary);
+    }
+
+    /* Boxes */
+    .big-picture {
+      background: linear-gradient(135deg, var(--primary-soft), var(--secondary-soft));
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--primary);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 18px 0;
+    }
+    .big-picture-title {
+      font-weight: 800;
+      font-size: 1.02rem;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .prof-box {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber);
+      border-left: 5px solid var(--amber);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin: 14px 0;
+    }
+    .prof-box .box-head {
+      font-weight: 800;
+      color: var(--amber);
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .analogy-box {
+      background: var(--secondary-soft);
+      border: 1px solid var(--secondary);
+      border-left: 5px solid var(--secondary);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin: 14px 0;
+    }
+    .analogy-box .box-head {
+      font-weight: 800;
+      color: var(--secondary);
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+    }
+    .skip-box {
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 11px 15px;
+      margin: 12px 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+    .qa-box {
+      background: var(--success-soft);
+      border: 1px solid var(--success);
+      border-left: 5px solid var(--success);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin: 12px 0;
+    }
+    .qa-box .box-head {
+      font-weight: 800;
+      color: var(--success);
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+    }
+    .formula {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 700;
+      overflow-x: auto;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 4px;
+      font-size: 0.92em;
+    }
+    .frac .num { border-bottom: 2px solid var(--text); padding: 0 6px 2px; }
+    .frac .den { padding: 2px 6px 0; }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 14px 0;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+    .card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card.accent-blue { border-top: 4px solid var(--primary); }
+    .card.accent-purple { border-top: 4px solid var(--secondary); }
+    .card.accent-green { border-top: 4px solid var(--success); }
+    .card.accent-amber { border-top: 4px solid var(--amber); }
+    .card.accent-red { border-top: 4px solid var(--danger); }
+
+    .term-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .term-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .term-item strong { color: var(--primary); display: block; margin-bottom: 4px; }
+
+    ul.clean-list {
+      padding-left: 20px;
+      margin: 8px 0 12px;
+    }
+    ul.clean-list li { margin-bottom: 6px; }
+
+    /* TOC */
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .toc-btn {
+      text-align: left;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: all 0.15s;
+    }
+    .toc-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      transform: translateY(-1px);
+    }
+    .toc-num {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .toc-label { font-size: 0.88rem; font-weight: 600; line-height: 1.35; }
+    .toc-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--secondary);
+      margin-top: 2px;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin: 14px 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-2);
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* SVG Container */
+    .svg-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin: 14px 0;
+      overflow-x: auto;
+    }
+    .svg-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .svg-caption {
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Interactive Widget Shell */
+    .widget-box {
+      background: var(--surface-2);
+      border: 2px solid var(--primary);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 14px 0;
+    }
+    .widget-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .widget-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pill-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .pill-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Widget 1: ARP */
+    .arp-status-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-top: 12px;
+    }
+    .packet-viewer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .pkt-field {
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+    }
+    .pkt-l2 { background: var(--amber-soft); border-color: var(--amber); color: var(--text); }
+    .pkt-l3 { background: var(--primary-soft); border-color: var(--primary); color: var(--text); }
+    .pkt-arp { background: var(--danger-soft); border-color: var(--danger); color: var(--text); }
+
+    /* Widget 2: Frame Calculator */
+    .calc-input-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .calc-input-row input[type="number"] {
+      width: 120px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 2px solid var(--primary);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .calc-input-row input[type="range"] {
+      flex: 1;
+      min-width: 180px;
+      accent-color: var(--primary);
+    }
+    .frame-bar {
+      display: flex;
+      width: 100%;
+      min-height: 54px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      margin: 14px 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .fb-seg {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 6px;
+      text-align: center;
+      color: #ffffff;
+      overflow: hidden;
+      transition: flex 0.2s ease;
+    }
+    .fb-dest { background: #2563eb; }
+    .fb-src { background: #3b82f6; }
+    .fb-type { background: #7c3aed; }
+    .fb-data { background: #059669; }
+    .fb-pad { background: #d97706; }
+    .fb-crc { background: #475569; }
+    .calc-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--text-muted); }
+    .stat-val { font-size: 1.15rem; font-weight: 800; color: var(--text); margin-top: 2px; }
+
+    /* Quiz */
+    .quiz-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .quiz-q {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 15px 18px;
+      font-size: 0.97rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .quiz-q:hover { background: var(--primary-soft); }
+    .quiz-a {
+      display: none;
+      padding: 0 18px 16px;
+      border-top: 1px dashed var(--border);
+      padding-top: 12px;
+      background: var(--surface);
+    }
+    .quiz-card.open .quiz-a { display: block; }
+    .quiz-card.open .quiz-chevron { transform: rotate(180deg); }
+    .quiz-chevron { transition: transform 0.2s; font-size: 0.85rem; color: var(--primary); }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      z-index: 90;
+      padding: 10px 16px;
+    }
+    .bottom-nav-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .dot-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .slide-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .slide-dot:hover { border-color: var(--primary); color: var(--primary); }
+    .slide-dot.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .page-counter {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-left: 6px;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 768px) {
+      .slide { padding: 22px 18px; }
+      h1 { font-size: 1.45rem; }
+      h2 { font-size: 1.25rem; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .lec-title { font-size: 0.86rem; }
+      .slide-dot { width: 24px; height: 24px; font-size: 0.72rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="index.html" class="btn">🏠 전체 목차</a>
+        <span class="badge-lec">02강 · 2026-11-05</span>
+        <span class="lec-title">Ch 3.4 주소 체계·ARP &amp; Ch 4.1 이더넷</span>
+      </div>
+      <div class="header-right">
+        <a href="01_261103.html" class="btn">← 01강</a>
+        <a href="03_261110.html" class="btn">03강 →</a>
+        <button id="doneToggleBtn" class="btn" type="button">✓ 학습 완료</button>
+        <button id="themeToggleBtn" class="btn" type="button" aria-label="테마 전환">🌙</button>
+      </div>
+    </div>
+    <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+  </header>
+
+  <!-- Slide Stage -->
+  <main class="stage">
+
+    <!-- ==================== SLIDE 1 ==================== -->
+    <section class="slide active" data-title="커버 &amp; 오늘 배울 큰 그림">
+      <div class="slide-kicker">📚 02회차 강의 · 2026-11-05 · 재생시간 75분 45초 (4545초)</div>
+      <h1>Ch 3.4 주소 체계·ARP &amp; Ch 4.1 유선 LAN(이더넷)</h1>
+      <p class="muted">다룬 범위: Ch 3.4 (Link-Layer Addressing &amp; ARP) 복습·Q&amp;A ~ Ch 4.1 (Ethernet) · <em>다음 강의: Ch 6 예정</em></p>
+
+      <div class="big-picture">
+        <div class="big-picture-title">⏱️ 오늘 배울 큰 그림 30초</div>
+        <p><strong>1. 두 가지 주소의 역할 분담:</strong> 택배를 보낼 때 최종 수령인 주소(<strong>IP, L3</strong>)는 끝까지 안 바뀌지만, 중간 물류센터로 넘길 때마다 다음 기사님 이름표(<strong>MAC, L2</strong>)는 매 구간(Hop)마다 갈아 끼웁니다.</p>
+        <p><strong>2. 이름 → IP → MAC 자동 변환:</strong> 브라우저에 <code>www.korea.kr</code>을 치면 <strong>DNS</strong>로 IP를 찾고, 다음 홉의 MAC 주소는 링크에 소리쳐 묻는 <strong>ARP</strong>(홉마다 수행!)로 알아낸 뒤 <strong>캐싱</strong>해 재사용합니다.</p>
+        <p><strong>3. 유선 LAN의 제왕, 이더넷(Ethernet):</strong> IEEE <code>802.3</code>("팔공이 점 삼") 프레임은 충돌 감지(CSMA/CD) 때문에 <strong>64~1518B</strong> 규칙을 지키며, 10M→100M→1G→10G로 빨라지면서 결국 <strong>Switch 기반 Full-Duplex</strong>로 충돌 자체를 없애버렸습니다!</p>
+      </div>
+
+      <h3>🗺️ 오늘의 슬라이드 목차 (클릭하면 바로 이동!)</h3>
+      <div class="toc-grid">
+        <button class="toc-btn" type="button" onclick="goSlide(1)"><span class="toc-num">2</span><div><div class="toc-label">L3(IP) vs L2(MAC) &amp; "Physical Address"의 진짜 의미</div></div></button>
+        <button class="toc-btn" type="button" onclick="goSlide(2)"><span class="toc-num">3</span><div><div class="toc-label">IPv4/6 &amp; 48/64비트 MAC 고갈 이슈 + 학생 Q&amp;A</div></div></button>
+        <button class="toc-btn" type="button" onclick="goSlide(3)"><span class="toc-num">4</span><div><div class="toc-label">인터페이스(NetDevice)별 할당 &amp; NS-3 서브넷 마스크</div></div></button>
+        <button class="toc-btn" type="button" onclick="goSlide(4)"><span class="toc-num">5</span><div><div class="toc-label">주소 유형 &amp; 웹 접속 파이프라인 (DNS → ARP → 캐싱)</div></div></button>
+        <button class="toc-btn" type="button" onclick="goSlide(5)"><span class="toc-num">6</span><div><div class="toc-label">Per-Hop ARP 동작 스텝 시뮬레이터</div><span class="toc-tag">🎮 인터랙티브 위젯 1</span></div></button>
+        <button class="toc-btn" type="button" onclick="goSlide(6)"><span class="toc-num">7</span><div><div class="toc-label">Ch 4.1 이더넷 도입: "봉고차" 비유 &amp; IEEE 802("팔공이")</div></div></button>
+        <button class="toc-btn" type="button" onclick="goSlide(7)"><span class="toc-num">8</span><div><div class="toc-label">Standard Ethernet 7-필드 프레임, 1500B 피크 &amp; 비트 순서</div></div></button>
+        <button class="toc-btn" type="button" onclick="goSlide(8)"><span class="toc-num">9</span><div><div class="toc-label">Ethernet 64~1518B 프레임 &amp; Padding 실시간 계산기</div><span class="toc-tag">🧮 인터랙티브 위젯 2</span></div></button>
+        <button class="toc-btn" type="button" onclick="goSlide(9)"><span class="toc-num">10</span><div><div class="toc-label">IEEE 하위 호환성 철학 &amp; Fast Ethernet 거리 축소</div></div></button>
+        <button class="toc-btn" type="button" onclick="goSlide(10)"><span class="toc-num">11</span><div><div class="toc-label">Bus/Dummy Hub vs Switch 충돌 도메인 &amp; Automotive Ethernet</div><span class="toc-tag">⚡ 인터랙티브 위젯 3</span></div></button>
+        <button class="toc-btn" type="button" onclick="goSlide(11)"><span class="toc-num">12</span><div><div class="toc-label">⏱️ 30초 복습 퀴즈 (Q1~Q4) &amp; 학습 완료</div><span class="toc-tag">✅ 최종 점검</span></div></button>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2 ==================== -->
+    <section class="slide" data-title="L3(IP) vs L2(MAC) 주소">
+      <div class="slide-kicker">1.1 Ch 3.4 복습 · [00:04]~[06:30]</div>
+      <h2>L3(IP) 주소 vs L2(MAC) 주소: 역할과 구조의 결정적 차이</h2>
+
+      <div class="svg-box">
+        <svg viewBox="0 0 860 220" role="img" aria-label="L3 종단간 불변 vs L2 홉마다 변경 다이어그램">
+          <defs>
+            <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb" />
+            </marker>
+            <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#d97706" />
+            </marker>
+          </defs>
+          <!-- End-to-End L3 Arc -->
+          <path d="M 75 52 Q 430 4 785 52" fill="none" stroke="#2563eb" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#arrowBlue)" />
+          <rect x="275" y="10" width="310" height="28" rx="14" fill="var(--primary-soft)" stroke="#2563eb" stroke-width="1.5" />
+          <text x="430" y="29" text-anchor="middle" font-size="13" font-weight="700" fill="var(--primary)">L3 (IP): 종단간(End-to-End) Src=A, Dst=B 불변!</text>
+
+          <!-- Nodes -->
+          <rect x="30" y="65" width="90" height="52" rx="10" fill="var(--primary-soft)" stroke="#2563eb" stroke-width="2" />
+          <text x="75" y="88" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">발신지 A</text>
+          <text x="75" y="106" text-anchor="middle" font-size="11" fill="var(--text-muted)">End Host</text>
+
+          <circle cx="290" cy="91" r="28" fill="var(--secondary-soft)" stroke="#7c3aed" stroke-width="2" />
+          <text x="290" y="96" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">R1</text>
+
+          <circle cx="550" cy="91" r="28" fill="var(--secondary-soft)" stroke="#7c3aed" stroke-width="2" />
+          <text x="550" y="96" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">R2</text>
+
+          <rect x="740" y="65" width="90" height="52" rx="10" fill="var(--success-soft)" stroke="#059669" stroke-width="2" />
+          <text x="785" y="88" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">목적지 B</text>
+          <text x="785" y="106" text-anchor="middle" font-size="11" fill="var(--text-muted)">End Host</text>
+
+          <!-- Links -->
+          <line x1="120" y1="91" x2="258" y2="91" stroke="#d97706" stroke-width="3" marker-end="url(#arrowAmber)" />
+          <line x1="318" y1="91" x2="518" y2="91" stroke="#d97706" stroke-width="3" marker-end="url(#arrowAmber)" />
+          <line x1="578" y1="91" x2="736" y2="91" stroke="#d97706" stroke-width="3" marker-end="url(#arrowAmber)" />
+
+          <!-- Hop boxes -->
+          <rect x="130" y="138" width="125" height="62" rx="8" fill="var(--amber-soft)" stroke="#d97706" stroke-width="1.5" />
+          <text x="192" y="158" text-anchor="middle" font-size="12" font-weight="800" fill="var(--amber)">Hop 1 (L2 교체)</text>
+          <text x="192" y="175" text-anchor="middle" font-size="11" fill="var(--text)">L2: A → R1</text>
+          <text x="192" y="191" text-anchor="middle" font-size="11" fill="var(--primary)">L3: A → B</text>
+
+          <rect x="357" y="138" width="125" height="62" rx="8" fill="var(--amber-soft)" stroke="#d97706" stroke-width="1.5" />
+          <text x="420" y="158" text-anchor="middle" font-size="12" font-weight="800" fill="var(--amber)">Hop 2 (L2 교체)</text>
+          <text x="420" y="175" text-anchor="middle" font-size="11" fill="var(--text)">L2: R1 → R2</text>
+          <text x="420" y="191" text-anchor="middle" font-size="11" fill="var(--primary)">L3: A → B</text>
+
+          <rect x="595" y="138" width="130" height="62" rx="8" fill="var(--amber-soft)" stroke="#d97706" stroke-width="1.5" />
+          <text x="660" y="158" text-anchor="middle" font-size="12" font-weight="800" fill="var(--amber)">Hop 3 (L2 교체)</text>
+          <text x="660" y="175" text-anchor="middle" font-size="11" fill="var(--text)">L2: R2 → B</text>
+          <text x="660" y="191" text-anchor="middle" font-size="11" fill="var(--primary)">L3: A → B</text>
+        </svg>
+        <div class="svg-caption">※ 참고: 헤더 안에서 Source가 먼저 오느냐 Destination이 먼저 오느냐는 프로토콜 특성에 따라 다릅니다.</div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>구분</th><th>L3 주소 (IPv4)</th><th>L2 주소 (MAC)</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>별칭 / 구조</strong></td>
+              <td><strong>Logical Address</strong> · <strong>계층적(Hierarchical)</strong><br /><code>Network ID</code> + <code>Host ID</code> (학교/집/사업자 바뀌면 변경)</td>
+              <td><strong>Physical / Hardware Address</strong> · <strong>평면적(Flat)</strong><br />계층 관리 없이 제조사가 칩 생산 시 영구 고정</td>
+            </tr>
+            <tr>
+              <td><strong>비트 길이</strong></td>
+              <td><strong>32비트</strong> (2<sup>32</sup> ≈ 40억 개, IPv6는 128비트)</td>
+              <td><strong>48비트</strong> (2<sup>48</sup> ≈ 281조 개, 확장 64비트)</td>
+            </tr>
+            <tr>
+              <td><strong>유효 범위</strong></td>
+              <td><strong>종단간(End-to-End)</strong> 경로상 불변</td>
+              <td><strong>단일 링크(1-Hop)</strong> 내 송수신, 매 홉마다 교체</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="prof-box">
+        <div class="box-head">💬 교수님 직강 포인트 — 왜 MAC을 "Physical Address"라고 부를까?</div>
+        <p style="margin-bottom:6px;"><strong>L1(Physical Layer)에 주소가 존재한다는 뜻이 절대 아닙니다!</strong> 물리 계층에는 주소 개념 자체가 없습니다. 단지 네트워크 카드(하드웨어 칩)에 <strong>물리적으로 고정되어 변하지 않는다</strong>는 의미에서 논리 주소(Logical Address, IP)와 대비해 Physical / Hardware Address라 부르는 것입니다.</p>
+        <p style="margin-bottom:0;"><strong>📌 실생활 예시 (KT MAC 필터링):</strong> 통신사가 초기에 가입자 PC의 MAC 주소를 등록해 두고, 이후 PC를 교체해 MAC이 바뀌면 비정상 접근으로 판단해 인터넷을 차단(Block)했다가 고객센터에 전화해 재등록해야 풀리는 경우가 있습니다.</p>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3 ==================== -->
+    <section class="slide" data-title="주소 고갈 이슈 & 학생 Q&A">
+      <div class="slide-kicker">1.1 주소 공간 크기 &amp; 학생 Q&amp;A · [06:30]~[12:10]</div>
+      <h2>주소는 얼마나 많고, 언제 고갈될까? (32b vs 48b vs 64b)</h2>
+
+      <div class="grid-2">
+        <div class="card accent-blue">
+          <h3>🌐 IPv4 (32비트)의 고갈과 해결</h3>
+          <ul class="clean-list">
+            <li>총 개수: <strong>2<sup>32</sup> ≈ 약 40억 개</strong></li>
+            <li>사람 수가 아니라 스마트폰·노트북·IoT 등 <strong>디바이스마다</strong> 필요하므로 수백억 대 기기에 턱없이 부족!</li>
+            <li><strong>해결책 ①</strong>: 주소 공간을 대폭 늘린 <strong>IPv6 (128비트)</strong> 도입</li>
+            <li><strong>해결책 ②</strong>: 가정 내 <strong>공유기</strong>를 사용해 공인 IP 1개를 여러 기기가 공유</li>
+          </ul>
+        </div>
+        <div class="card accent-purple">
+          <h3>🔧 MAC (48비트)과 64비트 확장</h3>
+          <ul class="clean-list">
+            <li>총 개수: <strong>2<sup>48</sup> ≈ 수백 조 개 (약 281조 개)</strong></li>
+            <li>MAC은 같은 링크(1-Hop) 안에서만 안 겹치면 충돌하지 않아 이론상 재사용도 가능해 보이지만, <strong>IEEE 가이드라인은 재사용 비권장!</strong></li>
+            <li>하드웨어 폐기(예: 20년 주기) 시 MAC도 함께 버려지므로 수백 년 뒤 고갈에 대비해 <strong>64비트 MAC</strong> 공간도 정의되어 있음.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="qa-box">
+        <div class="box-head">🙋‍♂️ 학생 Q&amp;A 1 — 제조사가 MAC 주소를 사서 쓰나요? [10:27]</div>
+        <p style="margin-bottom:0;"><strong>A.</strong> 네! 앞자리 <strong>제조사 식별 코드(OUI)</strong>는 IEEE 같은 표준 기구에서 허가·할당(라이선스 등)을 받고, 뒷자리 비트는 제조사가 중복되지 않게 자율적으로 채워 넣습니다.</p>
+      </div>
+
+      <div class="qa-box">
+        <div class="box-head">🙋‍♀️ 학생 Q&amp;A 2 — 48비트와 64비트 MAC이 섞여 쓰이면 호환은 어떻게 하나요? [11:15]</div>
+        <p style="margin-bottom:0;"><strong>A.</strong> <strong>IPv4(32비트)와 IPv6(128비트)</strong>를 연동할 때 남는 <code>128 - 32 = 96비트</code>를 규정된 비트로 채워 매핑하듯, <strong>48비트 MAC을 64비트 포맷으로 확장·호환</strong>시키는 규칙을 만들어 함께 연동합니다.</p>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4 ==================== -->
+    <section class="slide" data-title="인터페이스별 할당 & NS-3 서브넷 마스크">
+      <div class="slide-kicker">1.2 인터페이스 할당 &amp; NS-3 실습 · [12:10]~[29:15]</div>
+      <h2>주소는 노드가 아니라 "인터페이스(<code>NetDevice</code>)"에 할당된다!</h2>
+
+      <div class="svg-box">
+        <svg viewBox="0 0 860 230" role="img" aria-label="라우터 R1 3개 인터페이스 및 NS-3 n1 멀티 인터페이스 구조">
+          <!-- Left: Router R1 -->
+          <rect x="18" y="14" width="380" height="202" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
+          <text x="208" y="38" text-anchor="middle" font-size="13" font-weight="800" fill="var(--primary)">Figure 3.40: 라우터 R1은 IP 3개, MAC 3개!</text>
+          <circle cx="208" cy="135" r="34" fill="var(--secondary-soft)" stroke="#7c3aed" stroke-width="2.2" />
+          <text x="208" y="140" text-anchor="middle" font-size="15" font-weight="800" fill="var(--text)">R1</text>
+
+          <!-- Top port -->
+          <line x1="208" y1="101" x2="208" y2="62" stroke="#059669" stroke-width="3" />
+          <rect x="150" y="48" width="116" height="24" rx="6" fill="var(--success-soft)" stroke="#059669" />
+          <text x="208" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">위쪽: N3, L3</text>
+
+          <!-- Left port -->
+          <line x1="174" y1="135" x2="118" y2="135" stroke="#2563eb" stroke-width="3" />
+          <rect x="30" y="122" width="90" height="26" rx="6" fill="var(--primary-soft)" stroke="#2563eb" />
+          <text x="75" y="139" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">왼쪽: N2, L2</text>
+
+          <!-- Right port -->
+          <line x1="242" y1="135" x2="298" y2="135" stroke="#d97706" stroke-width="3" />
+          <rect x="296" y="122" width="90" height="26" rx="6" fill="var(--amber-soft)" stroke="#d97706" />
+          <text x="341" y="139" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">오른쪽: N4, L4</text>
+          <text x="208" y="198" text-anchor="middle" font-size="11.5" fill="var(--text-muted)">3개의 네트워크 포트(카드) → 주소도 각각 3개씩!</text>
+
+          <!-- Right: NS-3 Topology -->
+          <rect x="422" y="14" width="420" height="202" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
+          <text x="632" y="38" text-anchor="middle" font-size="13" font-weight="800" fill="var(--secondary)">NS-3 실습: address.Assign(NetDevice)</text>
+
+          <!-- n0 -->
+          <rect x="444" y="88" width="66" height="44" rx="8" fill="var(--primary-soft)" stroke="#2563eb" stroke-width="2" />
+          <text x="477" y="114" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">n0</text>
+          <text x="477" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary)">10.1.1.1</text>
+
+          <!-- p2p link -->
+          <line x1="510" y1="110" x2="586" y2="110" stroke="#2563eb" stroke-width="3" />
+          <text x="548" y="99" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--primary)">P2P</text>
+          <text x="548" y="85" text-anchor="middle" font-size="10" fill="var(--text-muted)">10.1.1.0</text>
+
+          <!-- n1 (dual interface) -->
+          <rect x="586" y="82" width="76" height="56" rx="10" fill="var(--amber-soft)" stroke="#d97706" stroke-width="2.5" />
+          <text x="624" y="108" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">n1</text>
+          <text x="624" y="125" text-anchor="middle" font-size="10" font-weight="700" fill="var(--amber)">IP 2개!</text>
+          <text x="582" y="156" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--primary)">10.1.1.2</text>
+          <text x="668" y="156" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--success)">10.1.2.1</text>
+
+          <!-- csma bus -->
+          <line x1="662" y1="110" x2="818" y2="110" stroke="#059669" stroke-width="3.5" />
+          <text x="742" y="99" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--success)">CSMA (10.1.2.0)</text>
+          <rect x="752" y="132" width="66" height="36" rx="7" fill="var(--success-soft)" stroke="#059669" stroke-width="1.5" />
+          <text x="785" y="155" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">n2, n3...</text>
+          <line x1="785" y1="110" x2="785" y2="132" stroke="#059669" stroke-width="2" />
+          <text x="632" y="198" text-anchor="middle" font-size="11.5" fill="var(--text-muted)">인자는 Nodes가 아니라 NetDevice! (.0은 미할당 → .1부터 시작)</text>
+        </svg>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>비율 (Net : Host)</th><th>서브넷 마스크</th><th>네트워크당 호스트 수</th><th>네트워크 개수</th><th>적합 환경</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong><code>24 : 8</code></strong></td>
+              <td><code>255.255.255.0</code><br /><span class="muted">(255 = 이진수 11111111, 1이 8개 × 3 = 24비트)</span></td>
+              <td>2<sup>8</sup> (약 250여 개, <code>.0</code> 미사용)</td>
+              <td>2<sup>24</sup>개 (많음)</td>
+              <td>소규모 네트워크 (NS-3 실습 <code>10.1.1.0</code>)</td>
+            </tr>
+            <tr>
+              <td><strong><code>8 : 24</code></strong></td>
+              <td><code>255.0.0.0</code><br /><span class="muted">(<code>16:16</code>이면 <code>255.255.0.0</code>)</span></td>
+              <td>2<sup>24</sup>개 (매우 큼)</td>
+              <td>2<sup>8</sup> = 256개 (적음)</td>
+              <td>대규모 사업자망 (예: KT망)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="prof-box">
+        <div class="box-head">💬 교수님 직강 포인트 &amp; 학생 Q&amp;A [28:35]</div>
+        <p style="margin-bottom:6px;"><strong>실습 디버깅 핵심:</strong> NS-3 코드는 단순히 돌려보고 끝내는 것이 아니라, <strong>출력된 IP(<code>10.1.1.x</code>, <code>10.1.2.x</code>)가 왜 그 노드·인터페이스에 찍혔는지</strong> 해석할 수 있어야 합니다. <code>Assign</code> 순서를 바꾸면 결과 IP도 바뀝니다!</p>
+        <p style="margin-bottom:0;"><strong>학생 Q&amp;A:</strong> 일반 PC는 보통 유선 LAN 인터페이스가 1개지만, <strong>스마트폰(5G + LTE)</strong>이나 <strong>NIC를 2개 꽂은 PC</strong>는 인터페이스가 2개이므로 주소도 2개 가집니다.</p>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5 ==================== -->
+    <section class="slide" data-title="주소 유형 & 웹 접속 (DNS → ARP → 캐싱)">
+      <div class="slide-kicker">1.3 주소 유형 &amp; 웹 접속 흐름 · [29:18]~[45:55]</div>
+      <h2>브라우저에 주소를 치면 벌어지는 일: DNS → ARP → 캐싱</h2>
+
+      <div class="term-grid">
+        <div class="term-item">
+          <strong>Unicast (1 : 1)</strong>
+          특정 수신자 1명에게만 1대1로 전송.
+        </div>
+        <div class="term-item">
+          <strong>Multicast (1 : 가입 그룹)</strong>
+          특정 그룹에 가입한 여러 수신자에게 동시 전송.
+        </div>
+        <div class="term-item">
+          <strong>Broadcast (1 : 전체)</strong>
+          <code>FF:FF:FF:FF:FF:FF</code> (48비트 전부 1) · <strong>재난문자</strong>처럼 링크 내 모두가 수신! <span class="muted">(유니/멀티 구분 비트는 4장 참조)</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card accent-blue">
+          <h3>1단계: L5 이름 → DNS → L3 IP</h3>
+          <ul class="clean-list">
+            <li><code>www.korea.kr</code>은 주소가 아니라 <strong>이름</strong> → <strong>DNS(Domain Name Service)</strong>에 물어 IP 획득.</li>
+            <li><strong>분산 DB 설계:</strong> 수십억 기기가 서버 1대에 몰리면 <strong>수강신청 서버</strong>처럼 마비 → 계층적 분산 DB로 <strong>Scalability</strong> 확보.</li>
+            <li><strong>2004년 KT DNS 장애 (카톡 화재 비유):</strong> KT 상단 DNS 고장으로 전국 마비. 단, 로컬 DNS 복제본을 자체 운영하던 학교·회사는 우회 가능!</li>
+          </ul>
+        </div>
+        <div class="card accent-amber">
+          <h3>2단계: L3 IP → ARP → L2 MAC + 캐싱</h3>
+          <ul class="clean-list">
+            <li><strong>ARP (Address Resolution Protocol):</strong> 다음 홉 IP는 아는데 MAC을 모를 때 링크 전체에 <strong>브로드캐스트</strong> 질의 → 해당 호스트만 응답.</li>
+            <li>기능상 L3와 L2를 이어주는 <strong>2.5계층 성격</strong> <em>(교재 슬라이드 13에는 네트워크 계층으로 표기)</em>.</li>
+            <li><strong>캐싱(Caching) 필수:</strong> 매 패킷마다 물으면 지연·부하 폭발 → <strong>ARP Cache</strong>에 일정 시간(예: 3600초) 저장.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="analogy-box">
+        <div class="box-head">🛠️ 실생활 팁 &amp; 학생 Q&amp;A (DNS 설정 방식) [44:25]</div>
+        <p style="margin-bottom:6px;"><strong>Windows 네트워크 진단:</strong> 인터넷이 꼬였을 때 '네트워크 진단'을 돌리면 <strong>ARP 캐시를 지우고(refresh)</strong> 새로 받아 문제를 해결합니다.</p>
+        <p style="margin-bottom:0;"><strong>Q. DNS 서버 주소는 하드웨어에 저장돼 있나요?</strong> → 아니요! <strong>소프트웨어 설정 값</strong>입니다. 예전엔 전산실이 알려준 학교 로컬 DNS IP(<code>163.15x...</code>)를 수동 입력했지만, 요즘은 AP 등에 접속하면 자동 세팅됩니다.</p>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6 (WIDGET 1) ==================== -->
+    <section class="slide" data-title="[위젯 1] Per-Hop ARP 스텝 시뮬레이터">
+      <div class="slide-kicker">🎮 인터랙티브 위젯 1 · 학생 Q&amp;A [42:26]</div>
+      <h2>Per-Hop ARP 동작 스텝 시뮬레이터</h2>
+      <p class="muted"><strong>학생 Q&amp;A 핵심:</strong> "ARP로 최종 목적지까지 모든 MAC을 한 번에 받아오나요?" → <strong>아니다! ARP는 홉마다(Per-Hop) 수행한다!</strong> (중간 라우터 IP는 DNS가 아니라 라우팅 테이블에서 알며 추후 학습)</p>
+
+      <div class="widget-box">
+        <div class="widget-header">
+          <div class="widget-title">📡 단계별 ARP &amp; 프레임 전송 추적 (<span id="arpStepLabel">Step 0 / 5</span>)</div>
+          <div class="controls-row">
+            <button id="arpPrevBtn" class="pill-btn" type="button">← 이전 단계</button>
+            <button id="arpNextBtn" class="pill-btn active" type="button">다음 단계 →</button>
+            <button id="arpAutoBtn" class="pill-btn" type="button">▶ 자동 재생</button>
+            <button id="arpResetBtn" class="pill-btn" type="button">↺ 초기화</button>
+          </div>
+        </div>
+
+        <div class="svg-box" style="margin: 8px 0;">
+          <svg viewBox="0 0 860 205" role="img" aria-label="Per-Hop ARP 인터랙티브 시뮬레이션">
+            <!-- Link backgrounds -->
+            <rect id="arpLink1Bg" x="25" y="25" width="375" height="150" rx="12" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.55" />
+            <text x="212" y="45" text-anchor="middle" font-size="12" font-weight="800" fill="var(--primary)">Link 1 (브로드캐스트 도메인 1)</text>
+
+            <rect id="arpLink2Bg" x="455" y="25" width="380" height="150" rx="12" fill="var(--secondary-soft)" stroke="var(--secondary)" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.25" />
+            <text x="645" y="45" text-anchor="middle" font-size="12" font-weight="800" fill="var(--secondary)">Link 2 (브로드캐스트 도메인 2)</text>
+
+            <!-- Wire lines -->
+            <line x1="115" y1="108" x2="365" y2="108" stroke="var(--border)" stroke-width="4" />
+            <line x1="215" y1="108" x2="215" y2="152" stroke="var(--border)" stroke-width="2.5" />
+            <line x1="465" y1="108" x2="735" y2="108" stroke="var(--border)" stroke-width="4" />
+
+            <!-- Nodes -->
+            <!-- Host A -->
+            <rect id="nodeA" x="42" y="82" width="76" height="52" rx="10" fill="var(--surface)" stroke="#2563eb" stroke-width="2.5" />
+            <text x="80" y="104" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">Host A</text>
+            <text x="80" y="122" text-anchor="middle" font-size="10" fill="var(--text-muted)">MAC: A_L1</text>
+
+            <!-- Other Host X on Link 1 -->
+            <rect id="nodeX" x="178" y="142" width="74" height="32" rx="7" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
+            <text x="215" y="162" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-muted)">Host X (무시)</text>
+
+            <!-- Router R1 -->
+            <rect id="nodeR1" x="365" y="76" width="100" height="64" rx="12" fill="var(--surface)" stroke="#7c3aed" stroke-width="2.5" />
+            <text x="415" y="98" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">Router R1</text>
+            <text x="415" y="115" text-anchor="middle" font-size="9.5" fill="var(--primary)">좌: R1_L2</text>
+            <text x="415" y="129" text-anchor="middle" font-size="9.5" fill="var(--secondary)">우: R1_L4</text>
+
+            <!-- Router R2 / B -->
+            <rect id="nodeR2" x="735" y="82" width="84" height="52" rx="10" fill="var(--surface)" stroke="#059669" stroke-width="2.5" />
+            <text x="777" y="104" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">R2 (→ B)</text>
+            <text x="777" y="122" text-anchor="middle" font-size="10" fill="var(--text-muted)">MAC: R2_L5</text>
+
+            <!-- Dynamic animated signal line -->
+            <line id="arpSignal1" x1="118" y1="108" x2="365" y2="108" stroke="#dc2626" stroke-width="5" stroke-dasharray="8 5" opacity="0" />
+            <line id="arpSignalX" x1="215" y1="108" x2="215" y2="142" stroke="#dc2626" stroke-width="4" stroke-dasharray="5 4" opacity="0" />
+            <line id="arpSignal2" x1="465" y1="108" x2="735" y2="108" stroke="#059669" stroke-width="5" stroke-dasharray="8 5" opacity="0" />
+
+            <!-- Moving Badge -->
+            <g id="arpBadge" transform="translate(175, 62)">
+              <rect x="0" y="0" width="140" height="28" rx="14" fill="#2563eb" />
+              <text id="arpBadgeText" x="70" y="18" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffffff">DNS → IP 획득</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="arp-status-card">
+          <h3 id="arpTitle" style="margin-bottom:4px;">Step 0: 브라우저에 www.korea.kr 입력 → DNS로 B의 IP 획득</h3>
+          <p id="arpDesc" style="margin-bottom:8px;">Host A는 DNS를 통해 최종 목적지 B의 IP 주소를 얻었고, 라우팅 테이블을 보고 첫 번째 관문인 라우터 R1의 IP로 보내야 함을 압니다. 하지만 아직 R1의 MAC 주소를 모릅니다!</p>
+          <div class="packet-viewer" id="arpPacketView"></div>
+        </div>
+
+        <div class="grid-2" style="margin-top:10px; margin-bottom:0;">
+          <div class="stat-card">
+            <div class="stat-label">📋 Host A의 ARP Cache</div>
+            <div id="arpCacheA" style="font-size:0.86rem; font-weight:700; margin-top:4px; color:var(--text-muted);">(비어 있음)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">📋 Router R1의 ARP Cache</div>
+            <div id="arpCacheR1" style="font-size:0.86rem; font-weight:700; margin-top:4px; color:var(--text-muted);">(비어 있음)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 7 ==================== -->
+    <section class="slide" data-title="Ch 4.1 이더넷 도입 & IEEE 802">
+      <div class="slide-kicker">1.4 Ch 4.1 유선 LAN (이더넷) 도입 · [46:01]~[52:10]</div>
+      <h2>LAN vs 이더넷("봉고차" 비유) &amp; IEEE 802("팔공이") 표준</h2>
+
+      <div class="analogy-box">
+        <div class="box-head">🚐 교수님 비유 — "봉고차"와 이더넷(Ethernet)</div>
+        <p style="margin-bottom:0;"><strong>LAN(Local Area Network)</strong>은 근거리 통신망이라는 <strong>일반 명사</strong>이고, <strong>Ethernet</strong>은 Xerox PARC(3Com 언급)에서 개발해 대히트를 친 <strong>상표명(고유 명사)</strong>입니다. 우리가 승합차를 브랜드명인 <strong>'봉고차'</strong>로 통칭하듯, 이더넷이 워낙 보편화되어 유선 LAN과 거의 같은 뜻으로 쓰입니다.</p>
+      </div>
+
+      <div class="svg-box">
+        <svg viewBox="0 0 860 220" role="img" aria-label="표준화 기구 IEEE vs IETF vs 3GPP 계층 스코프 비교">
+          <!-- OSI 5-layer stack -->
+          <rect x="40" y="20" width="200" height="32" rx="6" fill="var(--primary-soft)" stroke="#2563eb" stroke-width="1.5" />
+          <text x="140" y="41" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text)">L5 · Application (응용)</text>
+
+          <rect x="40" y="58" width="200" height="32" rx="6" fill="var(--primary-soft)" stroke="#2563eb" stroke-width="1.5" />
+          <text x="140" y="79" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text)">L4 · Transport (전송)</text>
+
+          <rect x="40" y="96" width="200" height="32" rx="6" fill="var(--primary-soft)" stroke="#2563eb" stroke-width="1.5" />
+          <text x="140" y="117" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text)">L3 · Network (IP/라우팅)</text>
+
+          <rect x="40" y="134" width="200" height="34" rx="6" fill="var(--amber-soft)" stroke="#d97706" stroke-width="2" />
+          <text x="140" y="155" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--text)">L2 · Data Link (LLC + MAC)</text>
+
+          <rect x="40" y="174" width="200" height="32" rx="6" fill="var(--amber-soft)" stroke="#d97706" stroke-width="2" />
+          <text x="140" y="195" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--text)">L1 · Physical (물리)</text>
+
+          <!-- IETF bracket -->
+          <rect x="268" y="20" width="265" height="108" rx="10" fill="var(--surface)" stroke="#2563eb" stroke-width="2" />
+          <text x="400" y="52" text-anchor="middle" font-size="15" font-weight="800" fill="#2563eb">IETF</text>
+          <text x="400" y="76" text-anchor="middle" font-size="12" fill="var(--text)">인터넷 프로토콜 (L3 ~ L5)</text>
+          <text x="400" y="98" text-anchor="middle" font-size="11.5" fill="var(--text-muted)">IP, TCP/UDP, HTTP, DNS 등 담당</text>
+
+          <!-- IEEE bracket -->
+          <rect x="268" y="134" width="265" height="72" rx="10" fill="var(--amber-soft)" stroke="#d97706" stroke-width="2" />
+          <text x="400" y="159" text-anchor="middle" font-size="15" font-weight="800" fill="var(--amber)">IEEE 802 ("팔공이")</text>
+          <text x="400" y="180" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">802.3 (유선 이더넷) · 802.11 (Wi-Fi)</text>
+          <text x="400" y="197" text-anchor="middle" font-size="11" fill="var(--text-muted)">LAN의 L1 + L2(MAC + LLC) 담당</text>
+
+          <!-- 3GPP box -->
+          <rect x="558" y="20" width="265" height="186" rx="10" fill="var(--secondary-soft)" stroke="#7c3aed" stroke-width="2" />
+          <text x="690" y="68" text-anchor="middle" font-size="15" font-weight="800" fill="var(--secondary)">3GPP (이동통신망)</text>
+          <text x="690" y="98" text-anchor="middle" font-size="12" fill="var(--text)">4G LTE / 5G 표준 담당</text>
+          <text x="690" y="126" text-anchor="middle" font-size="11.5" fill="var(--text-muted)">L1~L5가 자체 프로토콜과</text>
+          <text x="690" y="145" text-anchor="middle" font-size="11.5" fill="var(--text-muted)">인터넷 연동이 섞여 있음</text>
+        </svg>
+      </div>
+
+      <div class="prof-box">
+        <div class="box-head">💬 교수님 한마디 — 발음 주의 &amp; 4장 진도 안내</div>
+        <ul class="clean-list" style="margin-bottom:0;">
+          <li><strong>발음 주의:</strong> <code>IEEE 802</code>는 "팔백이"가 아니라 <strong>"팔공이 (eight-oh-two)"</strong>라고 읽습니다! <em>(1980년 2월에 시작해 802라는 설이 있으나 큰 의미는 없음)</em></li>
+          <li><strong>이더넷 4세대 진화 (10배씩 고속화):</strong> Standard(<strong>10 Mbps</strong>) → Fast(<strong>100 Mbps</strong>) → Gigabit(<strong>1 Gbps</strong>) → 10-Gigabit(<strong>10 Gbps</strong>, <code>802.3ae</code>).</li>
+          <li><strong>진도 안내:</strong> 4장은 유선 LAN(이더넷)과 무선 LAN(Wi-Fi)을 다루며, <em>블루투스는 비중이 작아 생략하고 4장 이후 Ch 6으로 진행 예정</em>입니다.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 8 ==================== -->
+    <section class="slide" data-title="Standard Ethernet 7-필드 프레임 & 1500B 피크">
+      <div class="slide-kicker">1.5 Standard Ethernet 프레임 구조 · [52:10]~[60:55]</div>
+      <h2>7-필드 프레임, 64~1518B 규칙, 1500B 피크 &amp; 비트 순서</h2>
+      <p>이더넷의 기본 서비스는 <strong>Connectionless &amp; Unreliable</strong>(연결 설정 없이 frame-by-frame 전송, 기본적으로 ACK 없음)입니다.</p>
+
+      <div class="svg-box">
+        <svg viewBox="0 0 860 155" role="img" aria-label="Ethernet 7-필드 프레임 구조">
+          <!-- Brackets -->
+          <line x1="18" y1="24" x2="178" y2="24" stroke="var(--text-muted)" stroke-width="2" />
+          <text x="98" y="16" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text-muted)">L1 (MAC 길이 미포함)</text>
+
+          <line x1="184" y1="24" x2="842" y2="24" stroke="#2563eb" stroke-width="2.5" />
+          <text x="513" y="16" text-anchor="middle" font-size="12" font-weight="800" fill="var(--primary)">L2 MAC Frame: 최소 64 Bytes ~ 최대 1518 Bytes (오버헤드 18B)</text>
+
+          <!-- Fields -->
+          <rect x="18" y="34" width="102" height="62" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="4 3" />
+          <text x="69" y="61" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-muted)">Preamble</text>
+          <text x="69" y="79" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">비트 동기 맞춤</text>
+
+          <rect x="124" y="34" width="54" height="62" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="4 3" />
+          <text x="151" y="61" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-muted)">SFD</text>
+          <text x="151" y="79" text-anchor="middle" font-size="10" fill="var(--text-muted)">시작구분</text>
+
+          <rect x="184" y="34" width="118" height="62" rx="6" fill="#2563eb" />
+          <text x="243" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">Dest. Addr</text>
+          <text x="243" y="79" text-anchor="middle" font-size="11" fill="#dbeafe">6 Bytes (먼저!)</text>
+
+          <rect x="306" y="34" width="110" height="62" rx="6" fill="#3b82f6" />
+          <text x="361" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">Source Addr</text>
+          <text x="361" y="79" text-anchor="middle" font-size="11" fill="#dbeafe">6 Bytes</text>
+
+          <rect x="420" y="34" width="66" height="62" rx="6" fill="#7c3aed" />
+          <text x="453" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">Type</text>
+          <text x="453" y="79" text-anchor="middle" font-size="11" fill="#ede9fe">2 Bytes</text>
+
+          <rect x="490" y="34" width="256" height="62" rx="6" fill="#059669" />
+          <text x="618" y="60" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">Data &amp; Padding</text>
+          <text x="618" y="79" text-anchor="middle" font-size="11.5" fill="#d1fae5">46 ~ 1500 Bytes</text>
+
+          <rect x="750" y="34" width="92" height="62" rx="6" fill="#475569" />
+          <text x="796" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">CRC-32</text>
+          <text x="796" y="79" text-anchor="middle" font-size="11" fill="#e2e8f0">4 Bytes</text>
+
+          <!-- Overhead callout -->
+          <text x="513" y="122" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">MAC 오버헤드 = 6(Dest) + 6(Src) + 2(Type) + 4(CRC) = 18 Bytes</text>
+          <text x="513" y="142" text-anchor="middle" font-size="11.5" fill="var(--text-muted)">💡 Destination이 먼저 오는 이유: 브로드캐스트 수신 시 "내 주소인지" 빠르게 먼저 확인해 걸러내기 위함!</text>
+        </svg>
+      </div>
+
+      <div class="grid-2">
+        <div class="card accent-green">
+          <h3>📏 왜 최소 64B, 최대 1518B인가?</h3>
+          <ul class="clean-list">
+            <li><strong>최소 64B (512 bits):</strong> CSMA/CD 최악 충돌 감지 조건 <code>T<sub>fr</sub> ≥ 2 × T<sub>p</sub></code>에서 도출! 오버헤드 18B 빼면 최소 페이로드 <strong>46B</strong>.</li>
+            <li><strong>Padding (패딩 점퍼 비유):</strong> 데이터가 46B 미만(예: 40B)이면 부족분(6B)을 의미 없는 비트로 빵빵하게 채움.</li>
+            <li><strong>최대 1518B (페이로드 1500B):</strong> 너무 길면 비트 에러 확률이 높아져 최대 크기 제한.</li>
+          </ul>
+        </div>
+        <div class="card accent-purple">
+          <h3>⚡ 와이어 전송 비트 순서</h3>
+          <ul class="clean-list">
+            <li><strong>바이트 순서:</strong> 왼쪽 → 오른쪽으로 순서대로 전송.</li>
+            <li><strong>바이트 내부 비트 순서:</strong> 오른쪽 끝 비트(<strong>LSB</strong>)부터 <strong>역순</strong>으로 전송!</li>
+            <li>첫 바이트의 LSB가 <code>Unicast(0)</code> / <code>Multicast(1)</code> 구분 비트이므로 수신 측이 가장 먼저 확인하기 위함.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="prof-box">
+        <div class="box-head">💬 교수님 직강 포인트 — 실제 인터넷 트래픽의 1500B 피크(Spike) 현상</div>
+        <p style="margin-bottom:0;">인터넷의 실제 데이터는 대부분 1500B보다 훨씬 크므로 <strong>1500B 단위로 쪼개서</strong> 보내며, 전 세계 트래픽의 압도적 다수가 이더넷을 통과합니다. 그래서 실제 인터넷 패킷 크기 분포를 측정하면 균등하지 않고 <strong>1500B 부근에서 거대한 피크(Spike)</strong>가 나타납니다!</p>
+      </div>
+
+      <div class="skip-box">
+        ⏭️ <strong>강의 Skip / 참고 안내:</strong> 교재 Example 4.1, 4.2 풀이 상세 및 Table 4.1~4.4의 매체별 세부 구현 스펙(케이블/길이/인코딩 등)은 교수님이 직접 읽어보라며 생략하셨습니다.
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 9 (WIDGET 2) ==================== -->
+    <section class="slide" data-title="[위젯 2] Ethernet 프레임 & 패딩 계산기">
+      <div class="slide-kicker">🧮 인터랙티브 위젯 2 · 64~1518B 규칙 검증</div>
+      <h2>Ethernet 64~1518B 프레임 크기 &amp; 패딩(Padding) 실시간 계산기</h2>
+      <p class="muted">상위 계층에서 내려온 페이로드(Data) 크기를 입력해 보세요. 헤더+트레일러 <strong>18B</strong>와 자동 <strong>Padding</strong>, 그리고 <strong>46~1500B</strong> 범위 검증 결과를 즉시 확인할 수 있습니다.</p>
+
+      <div class="widget-box">
+        <div class="widget-header">
+          <div class="widget-title">📦 페이로드(Data) 바이트 입력</div>
+          <div class="controls-row">
+            <button class="pill-btn" type="button" onclick="setPayload(10)">10 B (초소형)</button>
+            <button class="pill-btn" type="button" onclick="setPayload(40)">40 B (교수님 예시)</button>
+            <button class="pill-btn" type="button" onclick="setPayload(46)">46 B (최소 경계)</button>
+            <button class="pill-btn" type="button" onclick="setPayload(500)">500 B (보통)</button>
+            <button class="pill-btn" type="button" onclick="setPayload(1500)">1500 B (최대 피크)</button>
+            <button class="pill-btn" type="button" onclick="setPayload(1600)">1600 B (초과!)</button>
+          </div>
+        </div>
+
+        <div class="calc-input-row">
+          <label for="payloadInput" style="font-weight:700;">페이로드 크기:</label>
+          <input id="payloadInput" type="number" min="0" max="5000" value="40" />
+          <span style="font-weight:700;">Bytes</span>
+          <input id="payloadSlider" type="range" min="0" max="1800" value="40" />
+        </div>
+
+        <div id="calcVerdict" class="prof-box" style="margin:10px 0;"></div>
+
+        <!-- Visual Frame Bar -->
+        <div class="frame-bar" id="frameBar" aria-label="프레임 구성 비율 막대">
+          <div class="fb-seg fb-dest" id="segDest" style="flex: 6;"><span>Dest</span><small>6B</small></div>
+          <div class="fb-seg fb-src" id="segSrc" style="flex: 6;"><span>Src</span><small>6B</small></div>
+          <div class="fb-seg fb-type" id="segType" style="flex: 2;"><span>Type</span><small>2B</small></div>
+          <div class="fb-seg fb-data" id="segData" style="flex: 40;"><span>Data</span><small id="segDataTxt">40B</small></div>
+          <div class="fb-seg fb-pad" id="segPad" style="flex: 6;"><span>Pad</span><small id="segPadTxt">6B</small></div>
+          <div class="fb-seg fb-crc" id="segCrc" style="flex: 4;"><span>CRC</span><small>4B</small></div>
+        </div>
+
+        <div class="calc-stats">
+          <div class="stat-card">
+            <div class="stat-label">MAC 오버헤드 (고정)</div>
+            <div class="stat-val">18 Bytes</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">입력 페이로드 (Data)</div>
+            <div class="stat-val" id="statData">40 Bytes</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">자동 패딩 (Padding)</div>
+            <div class="stat-val" id="statPad" style="color:var(--amber);">6 Bytes</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">최종 L2 MAC 프레임</div>
+            <div class="stat-val" id="statTotal" style="color:var(--primary);">64 Bytes (512 bits)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">10 Mbps 전송 시간 T<sub>fr</sub></div>
+            <div class="stat-val" id="statT10">51.2 μs</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">100 Mbps 전송 시간 T<sub>fr</sub></div>
+            <div class="stat-val" id="statT100">5.12 μs</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 10 ==================== -->
+    <section class="slide" data-title="IEEE 하위 호환성 & Fast Ethernet 거리 축소">
+      <div class="slide-kicker">1.6 고속 이더넷의 딜레마 · [60:55]~[67:25]</div>
+      <h2>IEEE 하위 호환성 철학 &amp; Fast Ethernet(100M) 거리 축소</h2>
+
+      <div class="grid-2">
+        <div class="card accent-purple">
+          <h3>📱 3GPP (4G vs 5G)</h3>
+          <p style="margin-bottom:0;">세대가 다르면 <strong>호환 불가</strong>! 스마트폰에서 LTE와 5G가 둘 다 되는 이유는 폰 안에 <strong>LTE 칩과 5G 칩이 함께 들어있기</strong> 때문입니다.</p>
+        </div>
+        <div class="card accent-blue">
+          <h3>🔌 IEEE 802 (하위 호환성 절대 원칙)</h3>
+          <p style="margin-bottom:0;"><strong>Backward Compatibility</strong>가 절대 철학! 새 스마트폰을 사도 20년 전 구형 AP에 붙어야 하므로, <strong>프레임 포맷과 최소 크기(64B = 512 bits)를 임의로 바꿀 수 없습니다!</strong></p>
+        </div>
+      </div>
+
+      <div class="formula">
+        T<sub>fr</sub> &ge; 2 &times; T<sub>p</sub>
+        &nbsp;&nbsp;&hArr;&nbsp;&nbsp;
+        <span class="frac"><span class="num">Minimum Frame Size (512 bits, 고정!)</span><span class="den">Data Rate (R)</span></span>
+        &nbsp;&ge;&nbsp;
+        2 &times;
+        <span class="frac"><span class="num">Max Distance (d)</span><span class="den">Propagation Velocity (v)</span></span>
+      </div>
+
+      <div class="grid-3">
+        <div class="card accent-amber">
+          <h3>① 속도 10배 증가</h3>
+          <p style="margin-bottom:0;">Standard(10M) → Fast(100M)로 전송 속도 <code>R</code>이 <strong>10배</strong> 빨라지면, 프레임 전송 시간 <code>T<sub>fr</sub></code>은 <strong>1/10</strong>로 줄어듭니다.</p>
+        </div>
+        <div class="card accent-red">
+          <h3>② 64B는 못 바꾼다!</h3>
+          <p style="margin-bottom:0;">IEEE 하위 호환성 때문에 <code>512 bits</code>를 키울 수 없으므로, 부등식을 지키려면 결국 <strong>최대 거리 d를 축소</strong>할 수밖에 없습니다!</p>
+        </div>
+        <div class="card accent-green">
+          <h3>③ 1G/10G의 한계 돌파</h3>
+          <p style="margin-bottom:0;">1G(100배), 10G(1000배)에서는 거리가 수 미터로 줄어 LAN으로 불가 → 결국 <strong>CSMA/CD 폐기</strong>로 패러다임 전환!</p>
+        </div>
+      </div>
+
+      <div class="prof-box">
+        <div class="box-head">💬 교수님 보충 &amp; Skip 안내</div>
+        <p style="margin-bottom:6px;"><strong>실제 거리 축소 비율:</strong> 이론상 1/10 축소지만, 실제 교재 Table 4.1 vs 4.2에서는 리피터·물리 매체 특성 때문에 정확히 10배는 아니어도 <strong>전체 네트워크 스코프가 확실히 축소</strong>됩니다.</p>
+        <p style="margin-bottom:0;">⏭️ <strong>Skip 안내:</strong> 슬라이드 21의 <strong>Auto-negotiation</strong>은 강의에서 다루지 않고 넘어갔습니다.</p>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 11 (WIDGET 3) ==================== -->
+    <section class="slide" data-title="[위젯 3] Hub vs Switch & Automotive Ethernet">
+      <div class="slide-kicker">⚡ 인터랙티브 위젯 3 · [67:25]~[75:40]</div>
+      <h2>Bus / Dummy Hub vs Switch 충돌 도메인 &amp; 전이중(Full-Duplex)</h2>
+
+      <div class="widget-box">
+        <div class="widget-header">
+          <div class="widget-title">🔀 토폴로지 &amp; 전송 모드 토글 비교</div>
+          <div class="controls-row">
+            <button id="modeBusBtn" class="pill-btn" type="button" onclick="setTopoMode('bus')">① Bus (10M)</button>
+            <button id="modeHubBtn" class="pill-btn active" type="button" onclick="setTopoMode('hub')">② Dummy Hub (Half-Duplex)</button>
+            <button id="modeSwBtn" class="pill-btn" type="button" onclick="setTopoMode('switch')">③ Switch (Full-Duplex, 1G/10G)</button>
+            <button id="simTxBtn" class="pill-btn" type="button" style="border-color:var(--danger); color:var(--danger);" onclick="triggerSimultaneousTx()">⚡ A &amp; C 동시 전송 테스트</button>
+          </div>
+        </div>
+
+        <div class="svg-box" style="margin:8px 0;">
+          <svg id="topoSvg" viewBox="0 0 860 245" role="img" aria-label="Bus, Dummy Hub, Switch 충돌 도메인 비교"></svg>
+        </div>
+
+        <div id="topoExplain" class="arp-status-card" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>구분</th><th>Bus / Dummy Hub (Half-Duplex)</th><th>Switch 기반 Star (Full-Duplex)</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>동작 방식</strong></td>
+              <td>수신 프레임을 모든 노드에 브로드캐스트 (멍청한 허브)</td>
+              <td>목적지 포트로만 독립 중계</td>
+            </tr>
+            <tr>
+              <td><strong>Collision Domain</strong></td>
+              <td>전체 노드가 <strong>하나의 도메인</strong> 공유 (무전기처럼 1명씩)</td>
+              <td>각 포트·링크마다 <strong>도메인 분리</strong></td>
+            </tr>
+            <tr>
+              <td><strong>CSMA/CD / 적용 세대</strong></td>
+              <td><strong>필수</strong> · Standard(10M), Fast 혼용, <strong>Automotive Ethernet</strong></td>
+              <td><strong>불필요 (폐기)</strong> · Fast 혼용, 1G, <strong>10G(802.3ae 전용, LAN~MAN)</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="prof-box">
+        <div class="box-head">🚗 마무리 특집 — 오늘날에도 CSMA/CD를 쓰는 곳: Automotive Ethernet [73:50]</div>
+        <p style="margin-bottom:0;">차량 내부 수백 개 전자부품을 연결하던 기존 <strong>CAN 통신</strong>(~100 kbps 수준)이 너무 느려 약 100배 빠른 <strong>Automotive Ethernet</strong> 도입이 확대되고 있습니다. 그런데 차량 내 작은 부품들을 모두 중앙 스위치 기반 Star 구조로 배선하기는 어렵고 비싸므로, <strong>비용 효율적인(Cost-effective) 버스(Bus) 구조</strong>를 채택해 <strong>여전히 CSMA/CD 기반으로 동작</strong>시킵니다!</p>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 12 (QUIZ) ==================== -->
+    <section class="slide" data-title="⏱️ 30초 복습 퀴즈">
+      <div class="slide-kicker">✅ 02강 최종 점검 · 복습 퀴즈 Q1 ~ Q4</div>
+      <h2>⏱️ 30초 복습 퀴즈</h2>
+      <p class="muted">각 문항을 클릭하면 정답과 해설이 펼쳐집니다. 시험 직전 핵심 포인트만 쏙쏙 확인해 보세요!</p>
+
+      <div style="margin: 12px 0 16px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="toggleAllQuizBtn" class="btn btn-primary" type="button">📖 전체 정답 펼치기</button>
+      </div>
+
+      <div class="quiz-card">
+        <button class="quiz-q" type="button">
+          <span><strong>Q1.</strong> 라우터 R<sub>1</sub>이 왼쪽(N<sub>2</sub>), 오른쪽(N<sub>4</sub>), 위쪽(N<sub>3</sub>) 총 3개의 네트워크와 연결되어 있을 때, R<sub>1</sub>이 보유해야 하는 IP 주소와 MAC 주소의 개수는 각각 몇 개이며 그 이유는?</span>
+          <span class="quiz-chevron">▼</span>
+        </button>
+        <div class="quiz-a">
+          <p><strong>정답:</strong> IP 주소 <strong>3개</strong>, MAC 주소 <strong>3개</strong></p>
+          <p style="margin-bottom:0;"><strong>해설:</strong> IP 주소와 MAC 주소는 장비(노드) 자체가 아니라 <strong>네트워크 인터페이스(<code>NetDevice</code>, 통신 카드/포트)</strong>마다 할당되기 때문입니다.</p>
+        </div>
+      </div>
+
+      <div class="quiz-card">
+        <button class="quiz-q" type="button">
+          <span><strong>Q2.</strong> NS-3 코드에서 네트워크 주소가 <code>10.1.1.0</code>이고 서브넷 마스크가 <code>255.255.255.0</code>일 때, <code>(Net ID : Host ID)</code> 비트 비율은 몇 대 몇이며 첫 번째 노드의 인터페이스에 실제로 할당되는 IP 주소는 무엇인가?</span>
+          <span class="quiz-chevron">▼</span>
+        </button>
+        <div class="quiz-a">
+          <p><strong>정답:</strong> <strong><code>24 : 8</code></strong>, 첫 번째 할당 IP는 <strong><code>10.1.1.1</code></strong></p>
+          <p style="margin-bottom:0;"><strong>해설:</strong> <code>255</code>는 이진수 <code>11111111</code>(1이 8개)이므로 <code>255.255.255.0</code>은 앞 24비트가 Network ID임을 뜻합니다. <code>.0</code> 주소는 존재하지만 실제 호스트에 할당하지 않으므로 첫 할당 IP는 <code>10.1.1.1</code>이 됩니다.</p>
+        </div>
+      </div>
+
+      <div class="quiz-card">
+        <button class="quiz-q" type="button">
+          <span><strong>Q3.</strong> Fast Ethernet(100 Mbps)에서 IEEE가 하위 호환성(Backward Compatibility)을 지키기 위해 최소 프레임 크기(64B)를 유지했을 때 네트워크 최대 거리가 짧아지는 이유와, Gigabit/10G Ethernet에서 이를 근본적으로 해결한 장비·모드는?</span>
+          <span class="quiz-chevron">▼</span>
+        </button>
+        <div class="quiz-a">
+          <p><strong>정답:</strong> 속도 10배 증가로 <code>T<sub>fr</sub></code>이 1/10로 줄어 거리 축소 불가피 · 해결책: <strong>Switch 기반 Full-Duplex 모드</strong></p>
+          <p style="margin-bottom:0;"><strong>해설:</strong> <code>T<sub>fr</sub> = Frame Size / Data Rate</code>에서 속도가 10배 빨라져 <code>T<sub>fr</sub></code>이 1/10로 줄었으므로, <code>T<sub>fr</sub> ≥ 2T<sub>p</sub></code> 조건을 만족하려면 거리(Distance)를 줄여야 합니다. Gigabit/10G에서는 <strong>Switch 기반 Full-Duplex</strong> 모드로 충돌 도메인을 분리해 <strong>CSMA/CD를 아예 사용하지 않음으로써</strong> 거리 제약을 근본적으로 해결했습니다.</p>
+        </div>
+      </div>
+
+      <div class="quiz-card">
+        <button class="quiz-q" type="button">
+          <span><strong>Q4. (O / X)</strong> 송신자 A가 여러 라우터를 거쳐 최종 목적지 B로 패킷을 보낼 때, A는 ARP를 한 번 실행해 경로상 모든 라우터와 B의 MAC 주소를 미리 받아 캐싱해 둔다.</span>
+          <span class="quiz-chevron">▼</span>
+        </button>
+        <div class="quiz-a">
+          <p><strong>정답:</strong> <strong>X (틀림!)</strong></p>
+          <p style="margin-bottom:0;"><strong>해설:</strong> ARP는 브로드캐스트 기반으로 <strong>홉마다(Per-Hop)</strong> 동작합니다. A는 자신의 링크에서 다음 홉인 R<sub>1</sub>의 MAC 주소만 ARP로 알아내어 보내며, 이후 각 라우터가 다음 링크에서 다음 홉의 MAC 주소를 다시 ARP로 알아냅니다.</p>
+        </div>
+      </div>
+
+      <div class="big-picture" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+        <div>
+          <div class="big-picture-title" style="margin-bottom:2px;">🎉 02강 학습을 마쳤습니다!</div>
+          <p class="muted" style="margin-bottom:0;">완료 표시를 누르면 전체 목차 진도율에 자동 반영됩니다.</p>
+        </div>
+        <div class="controls-row">
+          <button id="doneQuizBtn" class="btn btn-success" type="button">🎉 이 회차 학습 완료 표시</button>
+          <a href="03_261110.html" class="btn btn-primary">다음 회차 (03강) →</a>
+          <a href="index.html" class="btn">🏠 전체 목차</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="슬라이드 이동">
+    <div class="bottom-nav-inner">
+      <button id="prevSlideBtn" class="btn" type="button">← 이전</button>
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:center;">
+        <div id="dotBar" class="dot-bar"></div>
+        <span id="pageCounter" class="page-counter">1 / 12</span>
+      </div>
+      <button id="nextSlideBtn" class="btn btn-primary" type="button">다음 →</button>
+    </div>
+  </nav>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var LEC_ID = '02';
+      var THEME_KEY = 'dn_final_theme_v1';
+      var DONE_KEY = 'dn_final_completed_v1';
+
+      /* ================= THEME ================= */
+      var themeBtn = document.getElementById('themeToggleBtn');
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        themeBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
+        try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+      }
+      var savedTheme = 'light';
+      try {
+        savedTheme = localStorage.getItem(THEME_KEY) || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      } catch (e) {}
+      applyTheme(savedTheme);
+      themeBtn.addEventListener('click', function () {
+        var cur = document.documentElement.getAttribute('data-theme');
+        applyTheme(cur === 'dark' ? 'light' : 'dark');
+      });
+
+      /* ================= COMPLETION ================= */
+      var doneToggleBtn = document.getElementById('doneToggleBtn');
+      var doneQuizBtn = document.getElementById('doneQuizBtn');
+      function getCompletedMap() {
+        try {
+          var raw = localStorage.getItem(DONE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) { return {}; }
+      }
+      function renderDoneState() {
+        var map = getCompletedMap();
+        var isDone = !!map[LEC_ID];
+        if (isDone) {
+          doneToggleBtn.classList.add('btn-done-active');
+          doneToggleBtn.textContent = '✓ 학습 완료됨';
+          if (doneQuizBtn) {
+            doneQuizBtn.classList.remove('btn-success');
+            doneQuizBtn.classList.add('btn-done-active');
+            doneQuizBtn.textContent = '✓ 02강 학습 완료됨 (클릭 시 해제)';
+          }
+        } else {
+          doneToggleBtn.classList.remove('btn-done-active');
+          doneToggleBtn.textContent = '✓ 학습 완료';
+          if (doneQuizBtn) {
+            doneQuizBtn.classList.remove('btn-done-active');
+            doneQuizBtn.classList.add('btn-success');
+            doneQuizBtn.textContent = '🎉 이 회차 학습 완료 표시';
+          }
+        }
+      }
+      function toggleDone() {
+        var map = getCompletedMap();
+        map[LEC_ID] = !map[LEC_ID];
+        try { localStorage.setItem(DONE_KEY, JSON.stringify(map)); } catch (e) {}
+        renderDoneState();
+      }
+      doneToggleBtn.addEventListener('click', toggleDone);
+      if (doneQuizBtn) doneQuizBtn.addEventListener('click', toggleDone);
+      renderDoneState();
+
+      /* ================= SLIDES ================= */
+      var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+      var totalSlides = slides.length;
+      var currentIdx = 0;
+      var dotBar = document.getElementById('dotBar');
+      var pageCounter = document.getElementById('pageCounter');
+      var progressFill = document.getElementById('progressFill');
+      var prevSlideBtn = document.getElementById('prevSlideBtn');
+      var nextSlideBtn = document.getElementById('nextSlideBtn');
+
+      for (var i = 0; i < totalSlides; i++) {
+        (function (idx) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'slide-dot';
+          btn.textContent = String(idx + 1);
+          btn.title = slides[idx].getAttribute('data-title') || ('슬라이드 ' + (idx + 1));
+          btn.addEventListener('click', function () { goSlide(idx); });
+          dotBar.appendChild(btn);
+        })(i);
+      }
+      var dots = Array.prototype.slice.call(dotBar.querySelectorAll('.slide-dot'));
+
+      function goSlide(idx) {
+        if (idx < 0) idx = 0;
+        if (idx >= totalSlides) idx = totalSlides - 1;
+        slides[currentIdx].classList.remove('active');
+        dots[currentIdx].classList.remove('active');
+        currentIdx = idx;
+        slides[currentIdx].classList.add('active');
+        dots[currentIdx].classList.add('active');
+        pageCounter.textContent = (currentIdx + 1) + ' / ' + totalSlides;
+        progressFill.style.width = (((currentIdx + 1) / totalSlides) * 100) + '%';
+        prevSlideBtn.disabled = currentIdx === 0;
+        nextSlideBtn.disabled = currentIdx === totalSlides - 1;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      window.goSlide = goSlide;
+
+      prevSlideBtn.addEventListener('click', function () { goSlide(currentIdx - 1); });
+      nextSlideBtn.addEventListener('click', function () { goSlide(currentIdx + 1); });
+
+      document.addEventListener('keydown', function (e) {
+        var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+          e.preventDefault();
+          goSlide(currentIdx + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goSlide(currentIdx - 1);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          goSlide(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          goSlide(totalSlides - 1);
+        }
+      });
+
+      goSlide(0);
+
+      /* ================= WIDGET 1: PER-HOP ARP SIMULATOR ================= */
+      var arpSteps = [
+        {
+          title: 'Step 0: 브라우저 입력 → DNS로 목적지 B의 IP 획득',
+          desc: 'Host A가 www.korea.kr을 입력하면 DNS(분산 DB)를 통해 최종 목적지 B의 IP를 얻습니다. 라우팅 테이블을 보니 첫 관문은 R1이지만, 아직 R1의 MAC 주소를 모릅니다.',
+          badgeText: 'DNS → B의 IP 획득',
+          badgeX: 55, badgeColor: '#2563eb',
+          link1Op: 0.55, link2Op: 0.2,
+          sig1: { op: 0, color: '#dc2626' }, sigX: 0, sig2: { op: 0, color: '#059669' },
+          cacheA: '(비어 있음)',
+          cacheR1: '(비어 있음)',
+          packets: [
+            { cls: 'pkt-l3', txt: 'L3 IP: Src = A, Dst = B (종단간 불변)' },
+            { cls: 'pkt-arp', txt: 'L2 MAC: R1의 MAC 모름 → ARP 필요!' }
+          ]
+        },
+        {
+          title: 'Step 1: [Link 1] ARP Request 브로드캐스트 (FF:FF:FF:FF:FF:FF)',
+          desc: 'Host A가 Link 1 전체에 브로드캐스트를 뿌립니다: "IP가 R1인 분, MAC 주소 좀 알려주세요!" Host X도 받지만 자기 IP가 아니므로 조용히 무시(Drop)합니다.',
+          badgeText: 'ARP Req (Broadcast)',
+          badgeX: 165, badgeColor: '#dc2626',
+          link1Op: 0.85, link2Op: 0.15,
+          sig1: { op: 1, color: '#dc2626' }, sigX: 1, sig2: { op: 0, color: '#059669' },
+          cacheA: '(대기 중...)',
+          cacheR1: '(비어 있음)',
+          packets: [
+            { cls: 'pkt-arp', txt: 'L2 Dst: FF:FF:FF:FF:FF:FF (Broadcast)' },
+            { cls: 'pkt-l2', txt: 'L2 Src: A_L1' },
+            { cls: 'pkt-arp', txt: 'ARP Query: "Who has IP(R1)? Tell A"' }
+          ]
+        },
+        {
+          title: 'Step 2: [Link 1] R1의 ARP Reply 유니캐스트 응답',
+          desc: '자기 IP임을 확인한 Router R1만 Host A에게 1:1 유니캐스트로 응답합니다: "저예요! 제 왼쪽 인터페이스 MAC 주소는 R1_L2입니다."',
+          badgeText: 'ARP Reply (Unicast)',
+          badgeX: 165, badgeColor: '#059669',
+          link1Op: 0.85, link2Op: 0.15,
+          sig1: { op: 1, color: '#059669' }, sigX: 0, sig2: { op: 0, color: '#059669' },
+          cacheA: '(응답 수신 중...)',
+          cacheR1: '(비어 있음)',
+          packets: [
+            { cls: 'pkt-l2', txt: 'L2 Dst: A_L1 (Unicast)' },
+            { cls: 'pkt-l2', txt: 'L2 Src: R1_L2' },
+            { cls: 'pkt-l3', txt: 'ARP Reply: "IP(R1) is at R1_L2"' }
+          ]
+        },
+        {
+          title: 'Step 3: [Link 1] ARP Cache 저장 & 1번째 홉 데이터 프레임 전송',
+          desc: 'Host A는 다음번엔 안 물어보려고 ARP Cache에 (R1 IP → R1_L2, TTL 3600초)를 저장한 뒤, 실제 데이터 프레임을 R1으로 보냅니다.',
+          badgeText: 'Data Frame (A → R1)',
+          badgeX: 165, badgeColor: '#2563eb',
+          link1Op: 0.7, link2Op: 0.25,
+          sig1: { op: 1, color: '#2563eb' }, sigX: 0, sig2: { op: 0, color: '#059669' },
+          cacheA: 'IP(R1) → R1_L2 (TTL: 3600s) ✓',
+          cacheR1: '(비어 있음)',
+          packets: [
+            { cls: 'pkt-l2', txt: 'L2: Src=A_L1, Dst=R1_L2' },
+            { cls: 'pkt-l3', txt: 'L3: Src=A, Dst=B (유지!)' }
+          ]
+        },
+        {
+          title: 'Step 4: [Link 2] 다음 홉에서 다시 ARP! (Per-Hop ARP)',
+          desc: '프레임을 받은 R1은 다음 홉인 R2의 MAC을 모릅니다. 그래서 Link 2에서 R1이 다시 FF:FF:FF:FF:FF:FF 브로드캐스트로 ARP를 수행하고 R2의 MAC(R2_L5)을 받아 캐싱합니다!',
+          badgeText: 'Link 2에서 다시 ARP!',
+          badgeX: 525, badgeColor: '#dc2626',
+          link1Op: 0.2, link2Op: 0.85,
+          sig1: { op: 0, color: '#2563eb' }, sigX: 0, sig2: { op: 1, color: '#dc2626' },
+          cacheA: 'IP(R1) → R1_L2 (TTL: 3598s) ✓',
+          cacheR1: 'IP(R2) → R2_L5 (TTL: 3600s) ✓',
+          packets: [
+            { cls: 'pkt-arp', txt: 'Link 2 ARP Req (Broadcast) → R2 Unicast Reply' },
+            { cls: 'pkt-l2', txt: 'R1이 새 MAC(R2_L5) 획득 & 캐싱!' }
+          ]
+        },
+        {
+          title: 'Step 5: [Link 2] L2 헤더 교체 후 전송 (L3 IP는 끝까지 불변!)',
+          desc: 'R1은 L2 헤더만 새 링크용(R1_L4 → R2_L5)으로 갈아 끼워 전송합니다. 반면 L3 IP(A → B)는 출발지부터 최종 목적지까지 한 번도 바뀌지 않습니다!',
+          badgeText: 'Data Frame (R1 → R2)',
+          badgeX: 525, badgeColor: '#7c3aed',
+          link1Op: 0.2, link2Op: 0.85,
+          sig1: { op: 0, color: '#2563eb' }, sigX: 0, sig2: { op: 1, color: '#7c3aed' },
+          cacheA: 'IP(R1) → R1_L2 (TTL: 3596s) ✓',
+          cacheR1: 'IP(R2) → R2_L5 (TTL: 3599s) ✓',
+          packets: [
+            { cls: 'pkt-l2', txt: 'L2 (교체됨!): Src=R1_L4, Dst=R2_L5' },
+            { cls: 'pkt-l3', txt: 'L3 (불변!): Src=A, Dst=B' }
+          ]
+        }
+      ];
+
+      var arpIdx = 0;
+      var arpTimer = null;
+      var arpStepLabel = document.getElementById('arpStepLabel');
+      var arpTitle = document.getElementById('arpTitle');
+      var arpDesc = document.getElementById('arpDesc');
+      var arpPacketView = document.getElementById('arpPacketView');
+      var arpCacheA = document.getElementById('arpCacheA');
+      var arpCacheR1 = document.getElementById('arpCacheR1');
+      var arpBadge = document.getElementById('arpBadge');
+      var arpBadgeRect = arpBadge.querySelector('rect');
+      var arpBadgeText = document.getElementById('arpBadgeText');
+      var arpLink1Bg = document.getElementById('arpLink1Bg');
+      var arpLink2Bg = document.getElementById('arpLink2Bg');
+      var arpSignal1 = document.getElementById('arpSignal1');
+      var arpSignalX = document.getElementById('arpSignalX');
+      var arpSignal2 = document.getElementById('arpSignal2');
+      var arpAutoBtn = document.getElementById('arpAutoBtn');
+
+      function renderArpStep() {
+        var s = arpSteps[arpIdx];
+        arpStepLabel.textContent = 'Step ' + arpIdx + ' / ' + (arpSteps.length - 1);
+        arpTitle.textContent = s.title;
+        arpDesc.textContent = s.desc;
+        arpBadge.setAttribute('transform', 'translate(' + s.badgeX + ', 62)');
+        arpBadgeRect.setAttribute('fill', s.badgeColor);
+        arpBadgeText.textContent = s.badgeText;
+        arpLink1Bg.setAttribute('opacity', String(s.link1Op));
+        arpLink2Bg.setAttribute('opacity', String(s.link2Op));
+        arpSignal1.setAttribute('opacity', String(s.sig1.op));
+        arpSignal1.setAttribute('stroke', s.sig1.color);
+        arpSignalX.setAttribute('opacity', String(s.sigX));
+        arpSignal2.setAttribute('opacity', String(s.sig2.op));
+        arpSignal2.setAttribute('stroke', s.sig2.color);
+        arpCacheA.textContent = s.cacheA;
+        arpCacheA.style.color = s.cacheA.indexOf('✓') !== -1 ? 'var(--success)' : 'var(--text-muted)';
+        arpCacheR1.textContent = s.cacheR1;
+        arpCacheR1.style.color = s.cacheR1.indexOf('✓') !== -1 ? 'var(--success)' : 'var(--text-muted)';
+
+        arpPacketView.innerHTML = '';
+        for (var j = 0; j < s.packets.length; j++) {
+          var div = document.createElement('div');
+          div.className = 'pkt-field ' + s.packets[j].cls;
+          div.textContent = s.packets[j].txt;
+          arpPacketView.appendChild(div);
+        }
+      }
+
+      function stopArpAuto() {
+        if (arpTimer) {
+          clearInterval(arpTimer);
+          arpTimer = null;
+          arpAutoBtn.textContent = '▶ 자동 재생';
+          arpAutoBtn.classList.remove('active');
+        }
+      }
+
+      document.getElementById('arpPrevBtn').addEventListener('click', function () {
+        stopArpAuto();
+        arpIdx = (arpIdx - 1 + arpSteps.length) % arpSteps.length;
+        renderArpStep();
+      });
+      document.getElementById('arpNextBtn').addEventListener('click', function () {
+        stopArpAuto();
+        arpIdx = (arpIdx + 1) % arpSteps.length;
+        renderArpStep();
+      });
+      document.getElementById('arpResetBtn').addEventListener('click', function () {
+        stopArpAuto();
+        arpIdx = 0;
+        renderArpStep();
+      });
+      arpAutoBtn.addEventListener('click', function () {
+        if (arpTimer) {
+          stopArpAuto();
+        } else {
+          arpAutoBtn.textContent = '⏸ 일시정지';
+          arpAutoBtn.classList.add('active');
+          arpTimer = setInterval(function () {
+            arpIdx = (arpIdx + 1) % arpSteps.length;
+            renderArpStep();
+          }, 2200);
+        }
+      });
+      renderArpStep();
+
+      /* ================= WIDGET 2: FRAME & PADDING CALCULATOR ================= */
+      var payloadInput = document.getElementById('payloadInput');
+      var payloadSlider = document.getElementById('payloadSlider');
+      var calcVerdict = document.getElementById('calcVerdict');
+      var segData = document.getElementById('segData');
+      var segDataTxt = document.getElementById('segDataTxt');
+      var segPad = document.getElementById('segPad');
+      var segPadTxt = document.getElementById('segPadTxt');
+      var statData = document.getElementById('statData');
+      var statPad = document.getElementById('statPad');
+      var statTotal = document.getElementById('statTotal');
+      var statT10 = document.getElementById('statT10');
+      var statT100 = document.getElementById('statT100');
+
+      function updateFrameCalc(rawVal) {
+        var val = parseInt(rawVal, 10);
+        if (isNaN(val) || val < 0) val = 0;
+        if (val > 5000) val = 5000;
+        payloadInput.value = val;
+        payloadSlider.value = Math.min(val, 1800);
+
+        var OVERHEAD = 18;
+        var pad = 0;
+        var total = 0;
+
+        if (val < 46) {
+          pad = 46 - val;
+          total = OVERHEAD + val + pad; // 64
+          calcVerdict.style.background = 'var(--amber-soft)';
+          calcVerdict.style.borderColor = 'var(--amber)';
+          calcVerdict.innerHTML =
+            '<div class="box-head" style="color:var(--amber);">🧥 Padding 자동 추가됨! (최소 페이로드 46B 미만)</div>' +
+            '<p style="margin-bottom:0;">입력 데이터 <strong>' + val + 'B</strong>는 최소 기준(46B)보다 작아 <strong>' + pad + 'B의 Padding</strong>을 패딩 점퍼처럼 채워 최소 프레임 크기 <strong>64B (512 bits)</strong>를 맞췄습니다!</p>';
+          segData.style.flex = String(Math.max(val, 4));
+          segPad.style.display = 'flex';
+          segPad.style.flex = String(Math.max(pad, 5));
+          segDataTxt.textContent = val + 'B';
+          segPadTxt.textContent = pad + 'B';
+        } else if (val <= 1500) {
+          pad = 0;
+          total = OVERHEAD + val;
+          calcVerdict.style.background = 'var(--success-soft)';
+          calcVerdict.style.borderColor = 'var(--success)';
+          var peakNote = val === 1500 ? ' <strong>(💡 실제 인터넷 트래픽에서 가장 큰 피크가 나타나는 최대 페이로드 크기!)</strong>' : '';
+          calcVerdict.innerHTML =
+            '<div class="box-head" style="color:var(--success);">✅ 정상 범위 (46B ~ 1500B) · 패딩 불필요</div>' +
+            '<p style="margin-bottom:0;">페이로드 <strong>' + val + 'B</strong> + MAC 오버헤드 <strong>18B</strong> = 총 <strong>' + total + ' Bytes</strong> 프레임으로 그대로 전송합니다.' + peakNote + '</p>';
+          segData.style.flex = String(Math.min(val, 180));
+          segPad.style.display = 'none';
+          segDataTxt.textContent = val + 'B';
+        } else {
+          pad = 0;
+          total = OVERHEAD + val;
+          var fullFrames = Math.floor(val / 1500);
+          var rem = val % 1500;
+          var remPad = rem > 0 && rem < 46 ? (46 - rem) : 0;
+          var totalFrames = rem > 0 ? fullFrames + 1 : fullFrames;
+          calcVerdict.style.background = 'var(--danger-soft)';
+          calcVerdict.style.borderColor = 'var(--danger)';
+          calcVerdict.innerHTML =
+            '<div class="box-head" style="color:var(--danger);">⚠️ 최대 페이로드(1500B) 초과! → 분할(Fragmentation) 필요</div>' +
+            '<p style="margin-bottom:0;">한 프레임에 최대 1500B(총 1518B)까지만 담을 수 있습니다! <strong>' + val + 'B</strong>를 보내려면 총 <strong>' + totalFrames + '개 프레임</strong>으로 쪼개야 합니다 ' +
+            '(1500B × ' + fullFrames + '개' + (rem > 0 ? (' + 나머지 ' + rem + 'B' + (remPad > 0 ? ' + 패딩 ' + remPad + 'B' : '')) : '') + ').</p>';
+          segData.style.flex = '180';
+          segPad.style.display = 'none';
+          segDataTxt.textContent = val + 'B (초과!)';
+        }
+
+        var bits = total * 8;
+        statData.textContent = val + ' Bytes';
+        statPad.textContent = pad + ' Bytes';
+        statPad.style.color = pad > 0 ? 'var(--amber)' : 'var(--text-muted)';
+        statTotal.textContent = val > 1500 ? ('초과 (' + total + 'B > 1518B)') : (total + ' Bytes (' + bits + ' bits)');
+        statTotal.style.color = val > 1500 ? 'var(--danger)' : 'var(--primary)';
+        statT10.textContent = (bits / 10).toFixed(1) + ' μs';
+        statT100.textContent = (bits / 100).toFixed(2) + ' μs';
+      }
+
+      window.setPayload = function (v) { updateFrameCalc(v); };
+      payloadInput.addEventListener('input', function () { updateFrameCalc(payloadInput.value); });
+      payloadSlider.addEventListener('input', function () { updateFrameCalc(payloadSlider.value); });
+      updateFrameCalc(40);
+
+      /* ================= WIDGET 3: BUS / DUMMY HUB VS SWITCH ================= */
+      var topoSvg = document.getElementById('topoSvg');
+      var topoExplain = document.getElementById('topoExplain');
+      var currentTopoMode = 'hub';
+      var txActive = false;
+
+      function renderTopo() {
+        document.getElementById('modeBusBtn').classList.toggle('active', currentTopoMode === 'bus');
+        document.getElementById('modeHubBtn').classList.toggle('active', currentTopoMode === 'hub');
+        document.getElementById('modeSwBtn').classList.toggle('active', currentTopoMode === 'switch');
+
+        var svgHtml = '';
+        if (currentTopoMode === 'bus') {
+          svgHtml +=
+            '<rect x="30" y="18" width="800" height="208" rx="16" fill="var(--danger-soft)" stroke="#dc2626" stroke-width="2" stroke-dasharray="8 5" />' +
+            '<text x="430" y="42" text-anchor="middle" font-size="13" font-weight="800" fill="var(--danger)">단일 Collision Domain (전체 노드가 1개 버스 케이블 공유 · Half-Duplex)</text>' +
+            '<line x1="80" y1="125" x2="780" y2="125" stroke="' + (txActive ? '#dc2626' : '#475569') + '" stroke-width="6" stroke-linecap="round" />' +
+            '<line x1="150" y1="125" x2="150" y2="165" stroke="var(--text-muted)" stroke-width="3" />' +
+            '<line x1="335" y1="125" x2="335" y2="165" stroke="var(--text-muted)" stroke-width="3" />' +
+            '<line x1="525" y1="125" x2="525" y2="165" stroke="var(--text-muted)" stroke-width="3" />' +
+            '<line x1="710" y1="125" x2="710" y2="165" stroke="var(--text-muted)" stroke-width="3" />' +
+            '<rect x="110" y="165" width="80" height="42" rx="8" fill="var(--surface)" stroke="#2563eb" stroke-width="2.5" /><text x="150" y="191" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">Host A</text>' +
+            '<rect x="295" y="165" width="80" height="42" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="2" /><text x="335" y="191" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">Host B</text>' +
+            '<rect x="485" y="165" width="80" height="42" rx="8" fill="var(--surface)" stroke="#7c3aed" stroke-width="2.5" /><text x="525" y="191" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">Host C</text>' +
+            '<rect x="670" y="165" width="80" height="42" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="2" /><text x="710" y="191" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">Host D</text>';
+          if (txActive) {
+            svgHtml +=
+              '<circle cx="340" cy="125" r="24" fill="#dc2626" opacity="0.9" />' +
+              '<text x="340" y="130" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">💥 충돌!</text>' +
+              '<text x="430" y="92" text-anchor="middle" font-size="13" font-weight="800" fill="var(--danger)">A와 C의 전기 신호가 버스에서 정면 충돌! → CSMA/CD로 재전송 필수</text>';
+          } else {
+            svgHtml += '<text x="430" y="96" text-anchor="middle" font-size="12" fill="var(--text-muted)">무전기처럼 한 번에 1대만 말할 수 있음 (위의 "동시 전송 테스트"를 눌러보세요!)</text>';
+          }
+          topoExplain.innerHTML =
+            '<strong>① Bus Topology (Standard 10M &amp; Automotive Ethernet):</strong> 모든 노드가 하나의 케이블을 공유해 <strong>충돌 도메인 = 1개</strong>입니다. 동시에 전송하면 충돌하므로 <strong>Half-Duplex + CSMA/CD</strong>가 필수입니다.';
+        } else if (currentTopoMode === 'hub') {
+          svgHtml +=
+            '<rect x="30" y="14" width="800" height="218" rx="16" fill="var(--danger-soft)" stroke="#dc2626" stroke-width="2" stroke-dasharray="8 5" />' +
+            '<text x="430" y="38" text-anchor="middle" font-size="13" font-weight="800" fill="var(--danger)">물리적 모양은 Star지만, Collision Domain은 여전히 1개! (Half-Duplex)</text>' +
+            '<line x1="155" y1="95" x2="365" y2="122" stroke="' + (txActive ? '#dc2626' : '#475569') + '" stroke-width="3.5" />' +
+            '<line x1="155" y1="175" x2="365" y2="132" stroke="' + (txActive ? '#dc2626' : '#475569') + '" stroke-width="2.5" stroke-dasharray="5 3" />' +
+            '<line x1="705" y1="95" x2="495" y2="122" stroke="' + (txActive ? '#dc2626' : '#475569') + '" stroke-width="3.5" />' +
+            '<line x1="705" y1="175" x2="495" y2="132" stroke="' + (txActive ? '#dc2626' : '#475569') + '" stroke-width="2.5" stroke-dasharray="5 3" />' +
+            '<rect x="365" y="96" width="130" height="58" rx="12" fill="var(--amber-soft)" stroke="#d97706" stroke-width="2.5" />' +
+            '<text x="430" y="122" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--text)">Dummy Hub</text>' +
+            '<text x="430" y="141" text-anchor="middle" font-size="10.5" fill="var(--amber)">모든 포트에 브로드캐스트</text>' +
+            '<rect x="75" y="74" width="80" height="42" rx="8" fill="var(--surface)" stroke="#2563eb" stroke-width="2.5" /><text x="115" y="100" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">Host A</text>' +
+            '<rect x="75" y="156" width="80" height="42" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="2" /><text x="115" y="182" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">Host B</text>' +
+            '<rect x="705" y="74" width="80" height="42" rx="8" fill="var(--surface)" stroke="#7c3aed" stroke-width="2.5" /><text x="745" y="100" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">Host C</text>' +
+            '<rect x="705" y="156" width="80" height="42" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="2" /><text x="745" y="182" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">Host D</text>';
+          if (txActive) {
+            svgHtml +=
+              '<circle cx="430" cy="125" r="30" fill="#dc2626" opacity="0.92" />' +
+              '<text x="430" y="130" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff">💥 충돌!</text>' +
+              '<text x="430" y="210" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--danger)">Dummy Hub가 A·C 신호를 구분 못 하고 전체 복사 → 충돌 발생! (CSMA/CD 필수)</text>';
+          } else {
+            svgHtml += '<text x="430" y="210" text-anchor="middle" font-size="12" fill="var(--text-muted)">가운데 허브가 스위칭 없이 A의 프레임을 B, C, D 모두에게 뿌려버림</text>';
+          }
+          topoExplain.innerHTML =
+            '<strong>② Dummy Hub (멍청한 허브 · Half-Duplex):</strong> 겉모양은 별(Star) 모양이지만 내부적으로 모든 신호를 전 포트에 브로드캐스트하므로 <strong>Bus와 똑같이 충돌 도메인 1개</strong>입니다. CSMA/CD가 반드시 필요합니다.';
+        } else {
+          svgHtml +=
+            '<text x="430" y="26" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--success)">포트마다 Collision Domain 완전 분리 (4개 독립 도메인 · Full-Duplex · CSMA/CD 폐기!)</text>' +
+            /* 4 separate collision domain bubbles */
+            '<rect x="65" y="54" width="290" height="68" rx="12" fill="var(--success-soft)" stroke="#059669" stroke-width="1.8" stroke-dasharray="5 3" />' +
+            '<rect x="65" y="140" width="290" height="68" rx="12" fill="var(--success-soft)" stroke="#059669" stroke-width="1.8" stroke-dasharray="5 3" />' +
+            '<rect x="505" y="54" width="290" height="68" rx="12" fill="var(--success-soft)" stroke="#059669" stroke-width="1.8" stroke-dasharray="5 3" />' +
+            '<rect x="505" y="140" width="290" height="68" rx="12" fill="var(--success-soft)" stroke="#059669" stroke-width="1.8" stroke-dasharray="5 3" />' +
+            /* Links */
+            '<line x1="155" y1="88" x2="365" y2="112" stroke="' + (txActive ? '#059669' : '#2563eb') + '" stroke-width="4" />' +
+            '<line x1="155" y1="174" x2="365" y2="144" stroke="' + (txActive ? '#059669' : '#475569') + '" stroke-width="3" />' +
+            '<line x1="705" y1="88" x2="495" y2="112" stroke="' + (txActive ? '#059669' : '#7c3aed') + '" stroke-width="4" />' +
+            '<line x1="705" y1="174" x2="495" y2="144" stroke="' + (txActive ? '#059669' : '#475569') + '" stroke-width="3" />' +
+            /* Switch */
+            '<rect x="365" y="96" width="130" height="64" rx="12" fill="var(--primary-soft)" stroke="#2563eb" stroke-width="2.5" />' +
+            '<text x="430" y="123" text-anchor="middle" font-size="14" font-weight="800" fill="var(--primary)">L2 Switch</text>' +
+            '<text x="430" y="143" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text)">독립 포트 중계</text>' +
+            /* Hosts */
+            '<rect x="75" y="67" width="80" height="42" rx="8" fill="var(--surface)" stroke="#2563eb" stroke-width="2.5" /><text x="115" y="93" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">Host A</text>' +
+            '<rect x="75" y="153" width="80" height="42" rx="8" fill="var(--surface)" stroke="#059669" stroke-width="2" /><text x="115" y="179" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">Host B</text>' +
+            '<rect x="705" y="67" width="80" height="42" rx="8" fill="var(--surface)" stroke="#7c3aed" stroke-width="2.5" /><text x="745" y="93" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">Host C</text>' +
+            '<rect x="705" y="153" width="80" height="42" rx="8" fill="var(--surface)" stroke="#059669" stroke-width="2" /><text x="745" y="179" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">Host D</text>';
+          if (txActive) {
+            svgHtml +=
+              '<text x="255" y="78" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--success)">A → B 동시 전송 ✓</text>' +
+              '<text x="605" y="78" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--success)">C → D 동시 전송 ✓</text>' +
+              '<text x="430" y="232" text-anchor="middle" font-size="13" font-weight="800" fill="var(--success)">✅ 충돌 0건! 스위치가 각 포트를 독립 처리해 Full-Duplex 동시 양방향 통신 성공!</text>';
+          } else {
+            svgHtml += '<text x="430" y="232" text-anchor="middle" font-size="12" fill="var(--text-muted)">각 링크가 독립적이라 다른 노드 눈치 볼 필요 없음 ("동시 전송 테스트" 클릭!)</text>';
+          }
+          topoExplain.innerHTML =
+            '<strong>③ Switch 기반 Star (Full-Duplex · 1G / 10G <code>802.3ae</code>):</strong> 중앙 스위치가 각 포트의 트래픽을 독립 중계해 <strong>링크마다 충돌 도메인이 분리</strong>됩니다. 충돌 자체가 없으므로 <strong>CSMA/CD가 불필요</strong>하며 10G는 Full-Duplex만 지원(LAN~MAN 커버)합니다!';
+        }
+
+        topoSvg.innerHTML = svgHtml;
+      }
+
+      window.setTopoMode = function (mode) {
+        currentTopoMode = mode;
+        txActive = false;
+        renderTopo();
+      };
+      window.triggerSimultaneousTx = function () {
+        txActive = true;
+        renderTopo();
+      };
+      renderTopo();
+
+      /* ================= QUIZ ================= */
+      var quizCards = Array.prototype.slice.call(document.querySelectorAll('.quiz-card'));
+      quizCards.forEach(function (card) {
+        var btn = card.querySelector('.quiz-q');
+        btn.addEventListener('click', function () {
+          card.classList.toggle('open');
+        });
+      });
+
+      var toggleAllQuizBtn = document.getElementById('toggleAllQuizBtn');
+      var allOpen = false;
+      toggleAllQuizBtn.addEventListener('click', function () {
+        allOpen = !allOpen;
+        quizCards.forEach(function (card) {
+          card.classList.toggle('open', allOpen);
+        });
+        toggleAllQuizBtn.textContent = allOpen ? '📕 전체 정답 접기' : '📖 전체 정답 펼치기';
+      });
+    })();
+  </script>
+</body>
+</html>

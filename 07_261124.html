@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>07강 · Ch 5. WAN 스위칭, 전화망(5.1) 및 케이블망(5.2)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --secondary: #7c3aed;
+      --secondary-soft: #f5f3ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.07);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --secondary: #a78bfa;
+      --secondary-soft: rgba(139, 92, 246, 0.16);
+      --success: #34d399;
+      --success-soft: rgba(16, 185, 129, 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* Header */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+    .top-bar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .top-left, .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .nav-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .nav-pill.done-active {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+    .lecture-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .lecture-title-bar {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: var(--border);
+    }
+    #progressFill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      transition: width 0.25s ease;
+    }
+
+    /* Stage */
+    main.stage {
+      flex: 1;
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 16px 36px;
+    }
+    .slide {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 32px 34px;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.22s ease;
+    }
+    .slide.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-kicker {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .slide h1 {
+      font-size: 1.85rem;
+      line-height: 1.3;
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+    .slide h2 {
+      font-size: 1.48rem;
+      line-height: 1.32;
+      margin-bottom: 14px;
+      letter-spacing: -0.015em;
+    }
+    .slide h3 {
+      font-size: 1.08rem;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      margin-bottom: 18px;
+    }
+
+    /* Cards & Boxes */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 16px 0;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 16px 0;
+    }
+    .card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .card.primary { border-left: 4px solid var(--primary); }
+    .card.secondary { border-left: 4px solid var(--secondary); }
+    .card.success { border-left: 4px solid var(--success); }
+    .card.amber { border-left: 4px solid var(--amber); }
+    .card.danger { border-left: 4px solid var(--danger); }
+
+    .big-picture {
+      background: linear-gradient(135deg, var(--primary-soft), var(--secondary-soft));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 16px 0;
+    }
+    .big-picture-title {
+      font-weight: 800;
+      font-size: 1.02rem;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .analogy-box {
+      background: var(--success-soft);
+      border: 1px solid var(--success);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 14px 0;
+      font-size: 0.94rem;
+    }
+    .analogy-box strong.label {
+      color: var(--success);
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+
+    .prof-box {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber);
+      border-left: 5px solid var(--amber);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 16px 0;
+      font-size: 0.93rem;
+    }
+    .prof-header {
+      font-weight: 800;
+      color: var(--amber);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .formula {
+      background: var(--surface-2);
+      border: 1px dashed var(--primary);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin: 12px 0;
+      text-align: center;
+      font-weight: 700;
+      font-size: 1.02rem;
+      color: var(--primary);
+    }
+
+    ul.clean-list {
+      padding-left: 20px;
+      margin: 8px 0;
+    }
+    ul.clean-list li {
+      margin-bottom: 7px;
+      font-size: 0.95rem;
+    }
+
+    /* TOC */
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .toc-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.87rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s;
+    }
+    .toc-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .toc-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-2);
+      font-weight: 700;
+      color: var(--text);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Term chips */
+    .term-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .term-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 0.88rem;
+    }
+    .term-card .term-name {
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 3px;
+    }
+
+    /* SVG containers */
+    .svg-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin: 14px 0;
+      overflow-x: auto;
+    }
+    .svg-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .svg-caption {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    /* Widget 1: Circuit vs Packet Simulator */
+    .sim-controls {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 210px;
+      flex: 1;
+    }
+    .control-group label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .mode-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn.active, .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .btn.secondary {
+      background: var(--secondary);
+      border-color: var(--secondary);
+      color: #ffffff;
+    }
+    .btn.success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .sim-panel {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .sim-panel h3 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+    .badge-sm {
+      font-size: 0.74rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .badge-ok { background: var(--success-soft); color: var(--success); }
+    .badge-warn { background: var(--amber-soft); color: var(--amber); }
+    .badge-err { background: var(--danger-soft); color: var(--danger); }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .slot-cell {
+      border-radius: 8px;
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      transition: all 0.2s;
+    }
+    .slot-active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .slot-idle-reserved {
+      background: repeating-linear-gradient(45deg, var(--surface), var(--surface) 5px, var(--border) 5px, var(--border) 10px);
+      color: var(--text-muted);
+    }
+    .slot-empty {
+      background: var(--surface);
+      color: var(--text-muted);
+      opacity: 0.6;
+    }
+    .slot-pkt-ok {
+      background: var(--success);
+      color: #ffffff;
+      border-color: var(--success);
+    }
+    .slot-pkt-full {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+    .rejected-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .stat-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+    .stat-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .stat-lbl {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Widget 2: ADSL Spectrum */
+    .adsl-band {
+      cursor: pointer;
+      transition: opacity 0.18s, filter 0.18s;
+    }
+    .adsl-band:hover { filter: brightness(1.08); }
+    .adsl-band.selected {
+      stroke: var(--text);
+      stroke-width: 3;
+    }
+    .adsl-detail {
+      background: var(--surface-2);
+      border: 2px solid var(--primary);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-top: 12px;
+    }
+
+    /* Media Quality Bar */
+    .media-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 10px 0;
+    }
+    .media-label {
+      width: 140px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      flex-shrink: 0;
+    }
+    .media-track {
+      flex: 1;
+      height: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .media-fill {
+      height: 100%;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 10px;
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    /* Quiz */
+    .quiz-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .quiz-q {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 15px 18px;
+      color: var(--text);
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .quiz-q:hover { background: var(--primary-soft); }
+    .quiz-a {
+      display: none;
+      padding: 0 18px 16px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+    .quiz-card.open .quiz-a { display: block; padding-top: 12px; }
+    .quiz-arrow {
+      font-size: 0.85rem;
+      color: var(--primary);
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+    .quiz-card.open .quiz-arrow { transform: rotate(180deg); }
+
+    /* Bottom Nav */
+    .bottom-bar {
+      position: sticky;
+      bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      z-index: 40;
+    }
+    .bottom-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .dot-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .dot-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .dot-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .dot-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .slide-counter {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-left: 6px;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 768px) {
+      .slide { padding: 20px 16px; }
+      .grid-2, .grid-3, .toc-grid { grid-template-columns: 1fr; }
+      .lecture-title-bar { display: none; }
+      .dot-btn { width: 24px; height: 24px; font-size: 0.72rem; }
+      .media-label { width: 105px; font-size: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="top-left">
+        <a class="nav-pill" href="index.html">🏠 전체 목차</a>
+        <span class="lecture-badge">07강 · 2026-11-24</span>
+        <span class="lecture-title-bar">Ch 5. WAN 스위칭, 전화망(5.1) &amp; 케이블망(5.2)</span>
+      </div>
+      <div class="top-right">
+        <a class="nav-pill" href="06_261119.html">← 06강</a>
+        <a class="nav-pill" href="08_261201.html">08강 →</a>
+        <button id="completeBtn" class="nav-pill" type="button">✓ 학습 완료</button>
+        <button id="themeBtn" class="nav-pill" type="button" aria-label="테마 전환">🌙</button>
+      </div>
+    </div>
+    <div class="progress-track"><div id="progressFill"></div></div>
+  </header>
+
+  <main class="stage">
+
+    <!-- ==================== SLIDE 1 ==================== -->
+    <section class="slide active" data-title="커버 & 오늘 배울 큰 그림">
+      <span class="slide-kicker">07강 · 2026-11-24 · 재생시간 67분 17초</span>
+      <h1>Ch 5. WAN 스위칭 개요, 전화망(5.1) 및 케이블망(5.2)</h1>
+      <p class="subtitle">다룬 범위: Ch 5 WAN 스위칭 도입부 · Ch 5.1 Telephone Network · Ch 5.2 Cable Network</p>
+
+      <div class="big-picture">
+        <div class="big-picture-title">⏱️ 오늘 배울 큰 그림 30초</div>
+        <p>
+          지금까지 4장에서 집·학교 안의 좁은 망(LAN)을 배웠다면, <strong>5장(WAN)은 도시와 나라를 잇는 거대한 망</strong> 이야기입니다.<br>
+          멀리 데이터를 보내는 두 가지 큰 철학인 <strong>회선 교환(전화기처럼 길 먼저 뚫기)</strong>과 <strong>패킷 교환(택배처럼 쪼개서 보내기)</strong>을 비교하고,<br>
+          우리가 실제로 써 온 <strong>전화망(Dial-up → ADSL)</strong>과 <strong>케이블 TV망(HFC)</strong>이 어떻게 인터넷을 집까지 끌어왔는지 한눈에 정리합니다!
+        </p>
+      </div>
+
+      <div class="prof-box">
+        <div class="prof-header">💬 교수님 한마디 — Ch 5 로드맵 &amp; 진도 안내</div>
+        <ul class="clean-list">
+          <li><strong>4장 Wi-Fi 녹화 강의</strong>: 4장 끝부분 Wi-Fi 부가 내용은 별도 녹화 영상을 꼭 참고해야 목요일 실습에 도움이 됩니다.</li>
+          <li><strong>학기 핵심 범위</strong>: 본 수업은 <strong>5장(WAN)</strong>까지 집중적으로 다룹니다. 6장 이후 상위 계층(L3/L4/L5 프로토콜)은 <em>컴퓨터네트워크</em> 과목 영역입니다.</li>
+          <li><strong>5장 내부 비중</strong>: 5.1(전화망)·5.2(케이블망)은 클래식한 유선 망이라 가볍게 보고, 이후 <strong>5.3 이동통신망(Cellular)</strong>과 <strong>5.4 위성망(스타링크 등 저궤도 위성)</strong>에 비중을 크게 둘 예정입니다!</li>
+        </ul>
+      </div>
+
+      <h3 style="margin-top:16px;">📑 오늘의 목차 (클릭하면 바로 이동)</h3>
+      <div class="toc-grid" id="tocGrid"></div>
+    </section>
+
+    <!-- ==================== SLIDE 2 ==================== -->
+    <section class="slide" data-title="Direct vs Switched & 회선 교환">
+      <span class="slide-kicker">1.2 WAN 스위칭 개요 (1/2)</span>
+      <h2>Direct Line vs Switched Network &amp; 회선 교환(Circuit Switching)</h2>
+      <p class="subtitle">멀리 떨어진 A와 B가 통신할 때, 전용 직통선 대신 중간 스위치를 공유하면 어떻게 연결할까요?</p>
+
+      <div class="grid-2">
+        <div class="card primary">
+          <h3>🔌 Direct Line vs Switched Network</h3>
+          <ul class="clean-list">
+            <li><strong>Direct Line(전용 직통선)</strong>: VIP와 국방부 장관처럼 둘만의 선을 따로 까는 방식 → 비용 폭발, 현실적으로 불가능.</li>
+            <li><strong>Switched Network(교환망)</strong>: 중간 장비(스위치/노드)를 여러 사용자가 공유하며, 목적지(B인지 C인지)에 따라 전달 방향을 그때그때 바꿔줌(<strong>Switching</strong>).</li>
+          </ul>
+        </div>
+        <div class="card secondary">
+          <h3>📞 회선 교환 (Circuit Switching) 동작</h3>
+          <ul class="clean-list">
+            <li><strong>1단계 (Setup / Signaling)</strong>: 데이터를 보내기 전에 길을 먼저 뚫고 예약함.<br>다이얼 → Send → <strong><code>띠리링</code>(시그널링 전달)</strong> → 상대방이 수화기를 드는 순간 <strong>예약 확정!</strong></li>
+            <li><strong>2단계 (데이터 송수신)</strong>: 예약된 회선으로 음성 주고받음.</li>
+            <li><strong>3단계 (종료)</strong>: 수화기를 내려놓으면 예약 해제.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Inline SVG 1: Circuit Switching Setup & Admission Control -->
+      <div class="svg-box">
+        <svg viewBox="0 0 860 225" xmlns="http://www.w3.org/2000/svg">
+          <!-- Background panels -->
+          <rect x="10" y="10" width="840" height="205" rx="12" fill="none" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="30" y="36" fill="var(--primary)" font-size="14" font-weight="800">회선 교환(Circuit Switching): 100명 수용 망에서의 Admission Control (진입 제어)</text>
+
+          <!-- Caller A -->
+          <rect x="30" y="65" width="120" height="58" rx="10" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>
+          <text x="90" y="90" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">1~100번째 사용자</text>
+          <text x="90" y="109" text-anchor="middle" fill="var(--primary)" font-size="11">Setup 성공 (예약됨)</text>
+
+          <!-- Caller 101 -->
+          <rect x="30" y="140" width="120" height="58" rx="10" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="2"/>
+          <text x="90" y="165" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">101번째 사용자</text>
+          <text x="90" y="184" text-anchor="middle" fill="var(--danger)" font-size="11">12/31 자정 전화 폭주</text>
+
+          <!-- Switch 1 -->
+          <circle cx="290" cy="128" r="36" fill="var(--surface)" stroke="var(--secondary)" stroke-width="2.5"/>
+          <text x="290" y="124" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="800">교환기</text>
+          <text x="290" y="141" text-anchor="middle" fill="var(--secondary)" font-size="11">(Switch)</text>
+
+          <!-- Switch 2 -->
+          <circle cx="560" cy="128" r="36" fill="var(--surface)" stroke="var(--secondary)" stroke-width="2.5"/>
+          <text x="560" y="124" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="800">교환기</text>
+          <text x="560" y="141" text-anchor="middle" fill="var(--secondary)" font-size="11">(Switch)</text>
+
+          <!-- Receiver B -->
+          <rect x="700" y="96" width="130" height="64" rx="10" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2"/>
+          <text x="765" y="123" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="700">수신자 B</text>
+          <text x="765" y="143" text-anchor="middle" fill="var(--success)" font-size="11">끊김 없는 음성 보장</text>
+
+          <!-- Dedicated path -->
+          <line x1="150" y1="94" x2="254" y2="118" stroke="var(--success)" stroke-width="4"/>
+          <line x1="326" y1="128" x2="524" y2="128" stroke="var(--success)" stroke-width="6"/>
+          <line x1="596" y1="128" x2="700" y2="128" stroke="var(--success)" stroke-width="4"/>
+          <rect x="362" y="92" width="126" height="24" rx="6" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1"/>
+          <text x="425" y="108" text-anchor="middle" fill="var(--success)" font-size="11" font-weight="700">전용 자원 예약 완료</text>
+
+          <!-- Blocked path -->
+          <line x1="150" y1="169" x2="242" y2="145" stroke="var(--danger)" stroke-width="2.5" stroke-dasharray="6,4"/>
+          <rect x="172" y="168" width="110" height="24" rx="6" fill="var(--danger)" />
+          <text x="227" y="184" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">🚫 진입 차단!</text>
+        </svg>
+        <div class="svg-caption">Admission Control: 100명까지는 예약으로 품질을 완벽 보장하고, 101번째는 Setup 단계에서 아예 거절합니다.</div>
+      </div>
+
+      <div class="prof-box">
+        <div class="prof-header">💬 교수님 한마디 — 벨(Bell)의 수동 교환원부터 국산 TDX 교환기까지</div>
+        <p>
+          1800년대 후반 초기 전화는 기계가 아니라 <strong>사람(교환원)</strong>이 직접 선을 꽂아 연결해 주었습니다(대한제국 고종 시대 영화에 나오는 장면!).<br>
+          이후 기계·전자식 교환기로 발전했는데, 대전 국책연구소인 <strong>ETRI(한국전자통신연구원)</strong>의 40년 역사상 가장 빛나는 핵심 업적 중 하나가 바로 수동 교환을 대체한 국산 <strong>TDX 교환기</strong> 개발입니다. 국내 IT 발전의 결정적 분기점이 되었죠.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3 ==================== -->
+    <section class="slide" data-title="패킷 교환, Bursty 트래픽 & SMG">
+      <span class="slide-kicker">1.2 WAN 스위칭 개요 (2/2)</span>
+      <h2>패킷 교환(Packet Switching)과 통계적 다중화 이득(SMG)</h2>
+      <p class="subtitle">음성 통화에 완벽했던 회선 교환을 왜 인터넷 웹 브라우징에는 쓰지 않을까요?</p>
+
+      <div class="card danger" style="margin-bottom:14px;">
+        <h3>⚠️ 회선 교환을 웹에 쓰면 생기는 문제: Bursty (간헐적·폭발적) 트래픽</h3>
+        <p style="font-size:0.94rem;">
+          <code>www.naver.com</code>을 치고 엔터를 누르면 <strong>1초 미만의 찰나</strong>에 페이지를 내려받은 뒤, 우리는 <strong>몇 분 동안 화면을 읽기만</strong> 합니다.<br>
+          이렇게 데이터가 띄엄띄엄 쏟아지는 <strong>버스트(Bursty) 트래픽</strong>에 회선 교환을 쓰면? 길을 미리 뚫어 독점해 놓고 대부분의 시간을 놀리게 되어 <strong>자원 낭비가 극심</strong>합니다!
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card primary">
+          <h3>📦 패킷 교환 (Packet Switching) 동작</h3>
+          <ul class="clean-list">
+            <li>사전 예약(Setup) 없이 데이터를 작은 조각인 <strong>패킷(P<sub>1</sub>, P<sub>2</sub>, …)</strong>으로 쪼개어 바로 보냅니다.</li>
+            <li>각 중간 노드는 그때그때 네트워크 상태와 목적지를 보고(보통 최단 경로) 독립적으로 전달합니다. (P<sub>1</sub>은 위쪽, 막히면 P<sub>2</sub>는 아래쪽 경로!)</li>
+            <li><strong>핵심 장점 — SMG (Statistical Multiplexing Gain, 통계적 다중화 이득)</strong>: 각 사용자가 5% 시간만 보낼 때, <strong>내가 안 쓸 때 남이 쓰고 남이 안 쓸 때 내가 쓰며</strong> 링크 이용률을 극대화합니다.</li>
+          </ul>
+        </div>
+        <div class="card amber">
+          <h3>⚡ 패킷 교환의 감수해야 할 단점 2가지</h3>
+          <ul class="clean-list">
+            <li><strong>1. 순서 뒤바뀜 (Out-of-order)</strong>:<br>패킷마다 다른 길로 갈 수 있어 P<sub>1</sub>보다 P<sub>2</sub>가 먼저 도착할 수 있음 → 수신 측 상위 계층에서 다시 정렬해야 함. (실제로는 대부분 같은 경로로 가지만 바뀔 수 있다는 게 핵심!)</li>
+            <li><strong>2. 패킷 손실 (Packet Loss / Queue Drop)</strong>:<br>사전 진입 제어(Admission Control)가 없으므로 특정 구간에 트래픽이 한꺼번에 몰리면 대기열(<strong>Queue</strong>)이 꽉 차서 패킷이 버려질 수 있음.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="analogy-box">
+        <strong class="label">💡 노베이스 일상 비유</strong><br>
+        <strong>회선 교환</strong>은 "서울→부산 갈 때 내가 지날 1차선을 미리 통제해 나 혼자 비워두는 것(안 막히지만 내가 휴게소에서 쉬는 동안 도로가 텅 빔)"이고,<br>
+        <strong>패킷 교환</strong>은 "짐을 택배 상자(패킷) 여러 개로 나눠 일반 도로에 띄워 보내는 것(도로 효율은 최고지만 가끔 2번 상자가 먼저 오거나, 명절엔 물류센터 큐가 터질 수 있음)"입니다!
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4 ==================== -->
+    <section class="slide" data-title="인터랙티브 시뮬레이터: Circuit vs Packet">
+      <span class="slide-kicker">🎮 인터랙티브 시뮬레이터 #1</span>
+      <h2>Circuit Switching vs Packet Switching (SMG) 직접 비교하기</h2>
+      <p class="subtitle">동시 사용자 수와 트래픽 패턴을 바꿔보며, 회선 교환의 <strong>차단/자원 낭비</strong>와 패킷 교환의 <strong>SMG/큐잉</strong>을 체험하세요! (링크 총 용량 = 10)</p>
+
+      <div class="sim-controls">
+        <div class="control-group">
+          <label for="userSlider">
+            <span>👥 동시 접속 사용자 수</span>
+            <span id="userCountLbl" style="color:var(--primary); font-size:1rem;">15명</span>
+          </label>
+          <input id="userSlider" type="range" min="1" max="25" value="15">
+        </div>
+        <div class="mode-btns">
+          <button id="modeBursty" class="btn active" type="button">🌐 웹 브라우징 (Bursty · 활성 25%)</button>
+          <button id="modeVoice" class="btn" type="button">📞 음성 통화 (연속 · 활성 90%)</button>
+          <button id="rerollBtn" class="btn secondary" type="button">🎲 순간 트래픽 다시 뽑기</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Circuit Panel -->
+        <div class="sim-panel">
+          <h3>
+            <span>📞 Circuit Switching (회선 교환)</span>
+            <span id="circuitBadge" class="badge-sm badge-err">차단 발생</span>
+          </h3>
+          <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:6px;">링크 용량 10칸을 사용자당 1칸씩 <strong>전용 예약</strong> (파랑=전송 중, 빗금=예약해두고 노는 칸)</p>
+          <div id="circuitSlots" class="slot-grid"></div>
+          <div id="circuitReject" class="rejected-box" style="background:var(--danger-soft); color:var(--danger);"></div>
+          <div class="stat-row">
+            <div class="stat-item">
+              <div id="cAccepted" class="stat-val">10명</div>
+              <div class="stat-lbl">수락 인원</div>
+            </div>
+            <div class="stat-item">
+              <div id="cUtil" class="stat-val">30%</div>
+              <div class="stat-lbl">실제 전송 활용률</div>
+            </div>
+            <div class="stat-item">
+              <div id="cWaste" class="stat-val" style="color:var(--amber);">70%</div>
+              <div class="stat-lbl">예약 후 낭비율</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Packet Panel -->
+        <div class="sim-panel">
+          <h3>
+            <span>📦 Packet Switching (패킷 교환 · SMG)</span>
+            <span id="packetBadge" class="badge-sm badge-ok">SMG 쾌적 공유</span>
+          </h3>
+          <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:6px;">진입 제어 없이 전원 수용! <strong>실제 보내는 순간에만</strong> 10칸을 공유(초록=전송, 빨강=포화)</p>
+          <div id="packetSlots" class="slot-grid"></div>
+          <div id="packetQueueBox" class="rejected-box" style="background:var(--success-soft); color:var(--success);"></div>
+          <div class="stat-row">
+            <div class="stat-item">
+              <div id="pAccepted" class="stat-val">15명</div>
+              <div class="stat-lbl">전원 수용</div>
+            </div>
+            <div class="stat-item">
+              <div id="pLoad" class="stat-val">4 / 10</div>
+              <div class="stat-lbl">현재 활성 부하</div>
+            </div>
+            <div class="stat-item">
+              <div id="pDrop" class="stat-val" style="color:var(--success);">0건</div>
+              <div class="stat-lbl">Queue Drop 손실</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="prof-box">
+        <div class="prof-header">💬 학생 Q&amp;A — "회선 교환할 때 물리 선 하나를 한 사람이 전부 독점하나요?"</div>
+        <p>
+          <strong>교수님 답변</strong>: 아닙니다! 물리적 선 하나를 혼자 다 쓰는 게 아니라, 선이 가진 전체 용량(예: <code>100</code>)을 쪼개어 1명이 통화당 <code>1</code>씩 예약해 씁니다(총 100명 수용).<br>
+          두 방식의 결정적 차이는 <strong>Admission Control(진입 제어) 유무</strong>입니다. 회선 교환은 100명까지만 받아 품질을 보장하고 101번째는 거절하는 반면, 패킷 교환은 다 받아들이는 대신 몰리면 큐가 차고 느려지거나 손실됩니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5 ==================== -->
+    <section class="slide" data-title="ARPANET 생존성 & Datagram vs Virtual Circuit">
+      <span class="slide-kicker">1.2~1.3 인터넷의 탄생 철학 &amp; 패킷 교환 세부 분류</span>
+      <h2>냉전과 ARPANET의 생존성, 그리고 Datagram vs Virtual Circuit</h2>
+      <p class="subtitle">패킷 교환은 효율성뿐만 아니라 <strong>핵전쟁에서도 살아남기 위해</strong> 탄생했습니다.</p>
+
+      <div class="card primary" style="margin-bottom:14px;">
+        <h3>🛰️ 1957 스푸트니크 충격 → 1969 ARPANET의 생존성(Survivability) 철학</h3>
+        <ul class="clean-list">
+          <li><strong>스푸트니크 충격(1957)</strong>: 소련이 세계 최초 인공위성을 쏘아 올리자 충격받은 미국이 <strong>NASA</strong>를 설립하고 국방·과학에 막대한 예산을 투입.</li>
+          <li><strong>핵 공격 시나리오</strong>: 소련 핵미사일이 떨어졌을 때 미국 대통령이 국방부 장관에게 반격 명령을 내려야 함. 기존 전화망(회선 교환)은 연결을 셋업해 주는 <strong>중앙 제어 장비가 파괴되면 망 전체가 마비</strong>됨!</li>
+          <li><strong>ARPANET(1969)</strong>: 중앙 셋업 장비나 고정 경로 없이 <strong>일부 노드가 파괴되어도 살아있는 다른 노드로 우회 전달</strong>되도록 패킷 교환을 채택 → 오늘날 인터넷의 기반!</li>
+        </ul>
+      </div>
+
+      <h3>⚖️ 정(Circuit) - 반(Datagram) - 합(Virtual Circuit) 3종 비교</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>비교 항목</th>
+              <th>회선 교환 (Circuit)</th>
+              <th>패킷: 데이터그램 (Datagram)</th>
+              <th>패킷: 가상 회선 (Virtual Circuit)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>사전 연결 설정</strong></td>
+              <td>필수 (<code>띠리링</code> 후 예약)</td>
+              <td>없음 (즉시 패킷 전송)</td>
+              <td>있음 (<strong>논리적 경로만</strong> 미리 설정)</td>
+            </tr>
+            <tr>
+              <td><strong>자원 독점 / 진입제어</strong></td>
+              <td><strong>Admission Control</strong> (101번째 차단)</td>
+              <td>없음 (누구나 전송)</td>
+              <td><strong>독점 예약 안 함</strong> (다중화 공유)</td>
+            </tr>
+            <tr>
+              <td><strong>순서 보장</strong></td>
+              <td>보장됨 (고정 회선)</td>
+              <td><strong>보장 안 됨</strong> (Out-of-order 가능)</td>
+              <td><strong>보장됨</strong> (같은 가상 경로 이동)</td>
+            </tr>
+            <tr>
+              <td><strong>혼잡 시 손실</strong></td>
+              <td>Setup 후 거의 없음</td>
+              <td>큐 포화 시 <strong>Queue Drop</strong></td>
+              <td>트래픽 폭주 시 손실 가능</td>
+            </tr>
+            <tr>
+              <td><strong>SMG (다중화 이득)</strong></td>
+              <td>없음 (유휴 구간 낭비)</td>
+              <td><strong>극대화</strong> (Bursty 최적)</td>
+              <td>있음 (경로 공유로 다중화)</td>
+            </tr>
+            <tr>
+              <td><strong>대표 망 / 기술</strong></td>
+              <td>전통 유선 전화망</td>
+              <td>전통 인터넷 (ARPANET)</td>
+              <td><strong>ATM</strong> (과거 초고속망), 연결형 기법</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="prof-box">
+        <div class="prof-header">💬 교수님 한마디 — 지금 우리가 쓰는 LTE / 5G 이동통신은 어느 쪽인가요?</div>
+        <p>
+          오늘날 스마트폰의 <strong>LTE/5G</strong>는 회선 교환과 데이터그램 중 하나로 딱 자르기 애매하게 <strong>두 기법이 섞여 있습니다</strong>.
+          데이터는 패킷 기반으로 오가지만, 아무 제어 없이 던지기만 하는 게 아니라 미리 <strong>베어러 채널(Bearer channel)</strong> 같은 논리적 통로를 뚫는 과정이 결합되어 있거든요.
+          명확한 대조를 위해서는 <em>옛 유선 전화 vs 초기 유선 인터넷</em>으로 비교해 기억하세요!
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6 ==================== -->
+    <section class="slide" data-title="Ch 5.1 전화망 구조 & LATAs">
+      <span class="slide-kicker">1.4 Ch 5.1 Telephone Network (1/3)</span>
+      <h2>전화망의 3대 구성 요소(5.1.1)와 LATA 사업자 구조(5.1.2)</h2>
+      <p class="subtitle">1800년대 후반 벨(Bell) 이후 아날로그에서 디지털로 진화한 전화망의 물리적·제도적 뼈대입니다.</p>
+
+      <!-- Inline SVG 2: Telephone Network Architecture -->
+      <div class="svg-box">
+        <svg viewBox="0 0 860 215" xmlns="http://www.w3.org/2000/svg">
+          <!-- Home A -->
+          <rect x="20" y="75" width="105" height="65" rx="10" fill="var(--surface)" stroke="var(--primary)" stroke-width="2"/>
+          <text x="72" y="102" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="800">🏠 가입자 A</text>
+          <text x="72" y="122" text-anchor="middle" fill="var(--text-muted)" font-size="10">유선 전화기</text>
+
+          <!-- Local Loop -->
+          <line x1="125" y1="108" x2="225" y2="108" stroke="var(--amber)" stroke-width="3.5"/>
+          <text x="175" y="96" text-anchor="middle" fill="var(--amber)" font-size="11" font-weight="800">Local Loop</text>
+          <text x="175" y="126" text-anchor="middle" fill="var(--text-muted)" font-size="10">(Twisted-pair)</text>
+
+          <!-- End Office -->
+          <rect x="225" y="68" width="125" height="80" rx="10" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>
+          <text x="287" y="96" text-anchor="middle" fill="var(--primary)" font-size="12" font-weight="800">End Office</text>
+          <text x="287" y="114" text-anchor="middle" fill="var(--text)" font-size="10">지역 전화국 (LEC)</text>
+          <text x="287" y="131" text-anchor="middle" fill="var(--text-muted)" font-size="10">교환기(TDX 등)</text>
+
+          <!-- Trunk 1 -->
+          <line x1="350" y1="108" x2="455" y2="108" stroke="var(--secondary)" stroke-width="5"/>
+          <text x="402" y="94" text-anchor="middle" fill="var(--secondary)" font-size="11" font-weight="800">Trunks</text>
+          <text x="402" y="128" text-anchor="middle" fill="var(--text-muted)" font-size="10">광케이블·다중화</text>
+
+          <!-- Tandem / POP / IXC -->
+          <rect x="455" y="55" width="165" height="106" rx="12" fill="var(--secondary-soft)" stroke="var(--secondary)" stroke-width="2"/>
+          <text x="537" y="80" text-anchor="middle" fill="var(--secondary)" font-size="12" font-weight="800">Tandem / Regional</text>
+          <text x="537" y="98" text-anchor="middle" fill="var(--text)" font-size="10">Switching Offices 계층</text>
+          <rect x="472" y="110" width="130" height="38" rx="8" fill="var(--surface)" stroke="var(--secondary)" stroke-width="1.2"/>
+          <text x="537" y="126" text-anchor="middle" fill="var(--secondary)" font-size="10" font-weight="800">POP (연동 지점)</text>
+          <text x="537" y="140" text-anchor="middle" fill="var(--text-muted)" font-size="9">LEC ↔ IXC 장거리 연결</text>
+
+          <!-- Trunk 2 -->
+          <line x1="620" y1="108" x2="725" y2="108" stroke="var(--secondary)" stroke-width="5"/>
+          <text x="672" y="94" text-anchor="middle" fill="var(--secondary)" font-size="11" font-weight="800">Trunks</text>
+          <text x="672" y="128" text-anchor="middle" fill="var(--text-muted)" font-size="10">수백~수천 회선</text>
+
+          <!-- Remote End Office -->
+          <rect x="725" y="68" width="115" height="80" rx="10" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2"/>
+          <text x="782" y="98" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="800">상대 지역국</text>
+          <text x="782" y="116" text-anchor="middle" fill="var(--text)" font-size="10">→ Local Loop</text>
+          <text x="782" y="132" text-anchor="middle" fill="var(--text-muted)" font-size="10">→ 🏠 가입자 B</text>
+
+          <!-- LATA bracket -->
+          <path d="M 20 175 L 20 188 L 435 188 L 435 175" fill="none" stroke="var(--primary)" stroke-width="1.8"/>
+          <text x="227" y="205" text-anchor="middle" fill="var(--primary)" font-size="11" font-weight="700">Intra-LATA (지역 내 · LEC 담당)</text>
+          <path d="M 455 175 L 455 188 L 840 188 L 840 175" fill="none" stroke="var(--secondary)" stroke-width="1.8"/>
+          <text x="647" y="205" text-anchor="middle" fill="var(--secondary)" font-size="11" font-weight="700">Inter-LATA (지역 간 장거리 · IXC 담당)</text>
+        </svg>
+        <div class="svg-caption">Figure 5.1 &amp; 5.3 핵심 요약: Local Loop(꼬임선) → End Office → Trunks(광케이블) → Tandem/Regional &amp; POP</div>
+      </div>
+
+      <div class="term-grid">
+        <div class="term-card">
+          <div class="term-name">1. Local Loop (가입자 선로)</div>
+          집 전화기와 가장 가까운 <strong>End Office</strong>를 잇는 선. 주로 구리 꼬임선(Twisted-pair) 사용.
+        </div>
+        <div class="term-card">
+          <div class="term-name">2. Trunks (중계선)</div>
+          전화국 간 다중화로 수백~수천 회선을 한꺼번에 나르는 굵은 선. 주로 <strong>광케이블</strong>이나 위성 사용.
+        </div>
+        <div class="term-card">
+          <div class="term-name">3. Switching Offices (교환국)</div>
+          교환기가 번호를 보고 회선을 이어주는 거점. <code>End → Tandem → Regional</code> 계층 구조.
+        </div>
+        <div class="term-card">
+          <div class="term-name">4. LATA / LEC / IXC / POP</div>
+          미국 1984년 분할 이후 200+ 지역(LATA). 지역 내는 <strong>LEC</strong>, 지역 간 장거리는 <strong>IXC</strong>(AT&amp;T, Sprint, Verizon), 둘이 만나는 곳이 <strong>POP</strong>. 1996년 통신법 개방으로 독일 Deutsche Telekom 기반 <strong>T-Mobile</strong>도 미국 진출!
+        </div>
+      </div>
+
+      <div class="prof-box">
+        <div class="prof-header">💬 교수님 여담 — 도심 KT 전화국 빌딩 &amp; 해외여행 eSIM <code>CM Link</code></div>
+        <ul class="clean-list">
+          <li><strong>도심 속 KT 전화국 빌딩의 비밀</strong>: 옛날엔 각 가정의 전화선을 물리적으로 모아야 해서 성북구 등 인구 밀집 지역마다 거대한 전화국을 지었습니다. 지금은 장비가 방 한 칸 크기로 작아져 남는 공간을 <strong>임대업이나 데이터센터(DC)</strong>로 전환해 수익을 냅니다.</li>
+          <li><strong>국내 3사 &amp; eSIM <code>CM Link</code></strong>: 한국은 KT/SKT/LG U+ 3사 중심(알뜰폰도 망 임차)이지만, 해외여행 시 소프트웨어로 개통하는 <strong>eSIM</strong>을 쓰면 화면에 <strong><code>CM Link</code></strong>가 자주 뜹니다. 여기서 <code>CM</code>은 <strong>China Mobile(차이나 모바일)</strong>로, 글로벌 eSIM 로밍 시장에서 저렴하게 망을 제공하는 대표 사례입니다.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 7 ==================== -->
+    <section class="slide" data-title="Signaling(SS7) & 지능의 위치 비교">
+      <span class="slide-kicker">1.4 Ch 5.1.3 Signaling &amp; 5.1.4 Services</span>
+      <h2>시그널링 망(SS7)과 🔥 핵심 비교: 지능(Intelligence)은 어디에 있나?</h2>
+      <p class="subtitle">전화망과 초기 인터넷은 "똑똑한 기능(지능)을 망 안에 둘 것인가, 단말에 둘 것인가"에서 정반대 철학을 택했습니다.</p>
+
+      <!-- Inline SVG 3: Intelligence in Network vs Terminal -->
+      <div class="svg-box">
+        <svg viewBox="0 0 860 250" xmlns="http://www.w3.org/2000/svg">
+          <!-- Top: Telephone Network -->
+          <rect x="12" y="10" width="836" height="110" rx="12" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+          <text x="28" y="34" fill="var(--primary)" font-size="13" font-weight="800">📞 전화망: Intelligent Network (망 내부에 지능 집중!)</text>
+
+          <rect x="30" y="48" width="135" height="54" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="97" y="71" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="700">단순 유선 전화기</text>
+          <text x="97" y="89" text-anchor="middle" fill="var(--text-muted)" font-size="10">수화기 + 숫자 버튼뿐</text>
+
+          <line x1="165" y1="64" x2="695" y2="64" stroke="var(--primary)" stroke-width="3"/>
+          <text x="430" y="56" text-anchor="middle" fill="var(--primary)" font-size="11" font-weight="700">Data Transfer Network (음성 데이터 전달망)</text>
+
+          <rect x="245" y="72" width="370" height="40" rx="8" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2"/>
+          <text x="430" y="90" text-anchor="middle" fill="var(--amber)" font-size="11" font-weight="800">🧠 Signaling Network (SS7 · STP · 번호 DB)</text>
+          <text x="430" y="105" text-anchor="middle" fill="var(--text)" font-size="10">착신 전환 · 스팸 차단 · 1588-2000 → 02-957-1378 매핑!</text>
+
+          <rect x="695" y="48" width="135" height="54" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="762" y="71" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="700">단순 유선 전화기</text>
+          <text x="762" y="89" text-anchor="middle" fill="var(--text-muted)" font-size="10">기능이 단순함</text>
+
+          <!-- Bottom: Early Internet -->
+          <rect x="12" y="132" width="836" height="108" rx="12" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+          <text x="28" y="156" fill="var(--success)" font-size="13" font-weight="800">🌐 초기 인터넷: Intelligent Terminal (끝단 단말에 지능 집중!)</text>
+
+          <rect x="30" y="170" width="185" height="56" rx="8" fill="var(--surface)" stroke="var(--success)" stroke-width="2"/>
+          <text x="122" y="193" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="800">🧠 컴퓨터 / 스마트폰</text>
+          <text x="122" y="211" text-anchor="middle" fill="var(--text)" font-size="10">혼잡 제어 · 방화벽 · 앱 처리</text>
+
+          <line x1="215" y1="198" x2="645" y2="198" stroke="var(--success)" stroke-width="3"/>
+          <rect x="325" y="178" width="210" height="40" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="430" y="196" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700">Dumb Routers (단순 전달)</text>
+          <text x="430" y="211" text-anchor="middle" fill="var(--text-muted)" font-size="10">목적지만 보고 빠르게 포워딩</text>
+
+          <rect x="645" y="170" width="185" height="56" rx="8" fill="var(--surface)" stroke="var(--success)" stroke-width="2"/>
+          <text x="737" y="193" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="800">🧠 컴퓨터 / 스마트폰</text>
+          <text x="737" y="211" text-anchor="middle" fill="var(--text)" font-size="10">지능이 양 끝에 집중!</text>
+        </svg>
+        <div class="svg-caption">전화망은 Data망과 Signaling망(SS7)이 분리되어 있어, 데이터 길이 멀쩡해도 시그널링 망이 고장 나면 전화 자체가 불통됩니다!</div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>비교 기준</th>
+              <th>전화망 (Telephone Network)</th>
+              <th>초기 인터넷 (ARPANET / Internet)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>트래픽 성격</strong></td>
+              <td>연속적 · 지연 민감 음성 통화</td>
+              <td>간헐적 · 버스트(Bursty) 컴퓨터 데이터</td>
+            </tr>
+            <tr>
+              <td><strong>제어/데이터 망</strong></td>
+              <td>분리됨 (Data 망 vs <strong>SS7 Signaling 망</strong>)</td>
+              <td>통합됨 (패킷 헤더 보고 라우터가 전달)</td>
+            </tr>
+            <tr>
+              <td><strong>지능의 위치</strong></td>
+              <td><strong>네트워크 내부</strong> (단말은 단순 수화기)</td>
+              <td><strong>단말(Terminal)</strong> (망 내부는 Dumb)</td>
+            </tr>
+            <tr>
+              <td><strong>설계 핵심 목표</strong></td>
+              <td>연결 후 안정적 음성 품질 보장</td>
+              <td><strong>생존성(Survivability)</strong> — 일부 파괴 시 우회</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="prof-box">
+        <div class="prof-header">💬 교수님 스킵 &amp; 현대 변화 안내</div>
+        <ul class="clean-list">
+          <li><strong>SS7 프로토콜 스택(MTP 1~3, TCAP, ISDN 등)</strong>: 교수님 대학원 시절 인터넷 연동 연구에 썼던 오래된 프로토콜입니다. <strong>"전화를 위한 별도 시그널링 프로토콜 스택이 따로 있었다"</strong> 정도만 기억하고 내부 계층은 암기할 필요 없습니다!</li>
+          <li><strong>현대의 변화</strong>: 오늘날 인터넷은 망 내부에서도 방화벽, 캐싱, 보호(Protection) 등 똑똑한 기능을 많이 수행하므로 과거처럼 극단적으로 양분되지는 않습니다.</li>
+          <li><strong>5.1.4 Services (Analog switched/leased, Digital switched/56, DDS)</strong>: "교재 내용을 가볍게 읽어보시면 될 것 같다"며 빠르게 패스하셨습니다.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 8 ==================== -->
+    <section class="slide" data-title="Dial-up 모뎀에서 ADSL로">
+      <span class="slide-kicker">1.4 Ch 5.1.5 Dial-up &amp; 5.1.6 DSL</span>
+      <h2>전화선 인터넷의 진화: Dial-up 모뎀에서 ADSL로</h2>
+      <p class="subtitle">이미 집집마다 깔려 있는 전화선(Local Loop)으로 어떻게 고속 인터넷을 쓰게 되었을까요?</p>
+
+      <div class="grid-2">
+        <div class="card danger">
+          <h3>📠 1세대: Dial-up 모뎀 (PC통신 시절)</h3>
+          <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:8px;">드라마 『응답하라 1994』 천리안·하이텔 시절!</p>
+          <ul class="clean-list">
+            <li><strong>주파수 사용</strong>: 전통 전화선 음성 대역(<code>300~3300 Hz</code>, 폭 <code>3000 Hz</code>) 내부의 <strong><code>600~3000 Hz</code> (폭 <code>2400 Hz</code>)</strong>를 사용해 디지털 <code>0, 1</code>을 아날로그로 변복조(Modulation/Demodulation).</li>
+            <li><strong>속도 한계</strong>: 좁은 <code>2400 Hz</code> 대역폭 때문에 최대 <strong><code>33.6 kbps</code></strong> (Shannon capacity), 한쪽 망이 디지털 시그널링을 쓸 때 최대 <strong><code>56 kbps</code> (56K 모뎀)</strong>.</li>
+            <li><strong>치명적 단점 ① 주파수 중첩</strong>: 데이터가 음성 대역과 완전히 겹쳐 <strong>인터넷을 쓰면 집 전화가 통화 중</strong>! 동시 사용 불가.</li>
+            <li><strong>치명적 단점 ② 요금 폭탄</strong>: 당시 3분당 전화 요금 체계라 몇 시간 PC통신을 하면 어마어마한 전화비 청구!</li>
+          </ul>
+        </div>
+
+        <div class="card success">
+          <h3>🚀 2세대: DSL &amp; ADSL (초고속 인터넷의 개막)</h3>
+          <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:8px;">기존 전화선(Local Loop)은 그대로 두고 주파수를 쪼개자!</p>
+          <ul class="clean-list">
+            <li><strong>핵심 아이디어</strong>: 전화선이 실어 나를 수 있는 훨씬 높은 주파수까지 활용해 <strong>음성 대역과 데이터 대역을 겹치지 않게 분리!</strong></li>
+            <li><strong>Splitter (가입자 댁내)</strong>: 저주파 음성(<code>0~4 kHz</code>)은 전화기로, 고주파 데이터는 ADSL 모뎀으로 갈라줌 → <strong>인터넷 하면서 집 전화 동시 통화 가능!</strong></li>
+            <li><strong>DSLAM (전화국 측)</strong>: 수많은 가정에서 들어온 DSL 신호를 한꺼번에 취합해 인터넷 백본으로 연결하는 장비.</li>
+            <li><strong>Asymmetric (비대칭, ADSL)</strong>: 일반 가정은 업로드보다 <strong>다운로드가 압도적으로 많으므로</strong> 하향(Downstream)에 훨씬 넓은 대역을 할당! (더 빠른 파생 버전: <strong>VDSL</strong>)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="prof-box">
+        <div class="prof-header">💬 교수님 한마디 — 한국 초고속 인터넷 보급의 2대 일등공신</div>
+        <p>
+          2000년대 초반 한국이 전 세계에서 가장 빠르게 초고속 인터넷 강국이 된 데에는 두 가지 결정적 동인이 있었습니다.<br>
+          하나는 기존 전화선을 그대로 활용한 <strong>DSL(KT 메가패스 등)</strong> 기술이었고, 다른 하나는 온 국민을 PC방과 가정용 초고속망으로 이끈 <strong>스타크래프트(PC방 문화)</strong>였습니다!
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 9 ==================== -->
+    <section class="slide" data-title="인터랙티브 SVG: ADSL 주파수 대역 분할">
+      <span class="slide-kicker">🎮 인터랙티브 위젯 #2</span>
+      <h2>ADSL 주파수 대역 분할 인터랙티브 탐색기</h2>
+      <p class="subtitle">아래 그래프에서 각 주파수 대역(<strong>Voice / Guard / Upstream / Downstream</strong>)을 클릭해 역할과 비대칭 이유를 확인해 보세요!</p>
+
+      <div class="mode-btns" style="margin-bottom:10px;">
+        <button id="adslModeBtn" class="btn active" type="button">✅ ADSL 대역 분리 보기</button>
+        <button id="dialupModeBtn" class="btn" type="button">❌ Dial-up 대역 중첩 비교</button>
+      </div>
+
+      <!-- Interactive SVG: ADSL Spectrum -->
+      <div class="svg-box" style="padding:18px 14px;">
+        <svg id="adslSvg" viewBox="0 0 860 250" xmlns="http://www.w3.org/2000/svg">
+          <!-- Axis -->
+          <line x1="45" y1="195" x2="830" y2="195" stroke="var(--text)" stroke-width="2"/>
+          <polygon points="830,190 842,195 830,200" fill="var(--text)"/>
+          <text x="835" y="218" text-anchor="end" fill="var(--text-muted)" font-size="11" font-weight="700">주파수 (Frequency)</text>
+
+          <line x1="45" y1="30" x2="45" y2="195" stroke="var(--text)" stroke-width="2"/>
+          <text x="38" y="24" fill="var(--text-muted)" font-size="11" font-weight="700">신호 세기 / 채널</text>
+
+          <!-- ADSL Group -->
+          <g id="adslGroup">
+            <!-- Voice Band 0~4 kHz -->
+            <rect class="adsl-band selected" data-band="voice" x="55" y="85" width="95" height="110" rx="8" fill="#10b981" fill-opacity="0.82"/>
+            <text x="102" y="132" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800" pointer-events="none">📞 Voice</text>
+            <text x="102" y="152" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700" pointer-events="none">0 ~ 4 kHz</text>
+
+            <!-- Guard Band 4~26 kHz -->
+            <rect class="adsl-band" data-band="guard" x="158" y="140" width="65" height="55" rx="6" fill="#94a3b8" fill-opacity="0.45" stroke="#64748b" stroke-dasharray="4,3"/>
+            <text x="190" y="166" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="700" pointer-events="none">완충 대역</text>
+            <text x="190" y="182" text-anchor="middle" fill="var(--text-muted)" font-size="9" pointer-events="none">4~26 kHz</text>
+
+            <!-- Upstream Band 26~108 kHz -->
+            <rect class="adsl-band" data-band="up" x="232" y="65" width="165" height="130" rx="8" fill="#2563eb" fill-opacity="0.85"/>
+            <text x="314" y="118" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800" pointer-events="none">⬆️ Upstream (상향)</text>
+            <text x="314" y="139" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700" pointer-events="none">26 ~ 108 kHz</text>
+            <text x="314" y="158" text-anchor="middle" fill="#dbeafe" font-size="11" font-weight="700" pointer-events="none">(폭 82 kHz)</text>
+
+            <!-- Downstream Band > 138 kHz -->
+            <rect class="adsl-band" data-band="down" x="415" y="40" width="390" height="155" rx="8" fill="#7c3aed" fill-opacity="0.85"/>
+            <text x="610" y="106" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800" pointer-events="none">⬇️ Downstream (하향 · 훨씬 넓음!)</text>
+            <text x="610" y="130" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700" pointer-events="none">상향보다 압도적으로 넓은 고주파 대역 (138 kHz ~ 1.1 MHz)</text>
+            <text x="610" y="152" text-anchor="middle" fill="#ede9fe" font-size="11" font-weight="700" pointer-events="none">클릭해서 왜 비대칭(Asymmetric)인지 확인하기 👆</text>
+
+            <!-- Ticks -->
+            <text x="55" y="214" text-anchor="middle" fill="var(--text-muted)" font-size="10">0</text>
+            <text x="150" y="214" text-anchor="middle" fill="var(--text-muted)" font-size="10">4 kHz</text>
+            <text x="232" y="214" text-anchor="middle" fill="var(--text-muted)" font-size="10">26 kHz</text>
+            <text x="397" y="214" text-anchor="middle" fill="var(--text-muted)" font-size="10">108 kHz</text>
+            <text x="805" y="214" text-anchor="middle" fill="var(--text-muted)" font-size="10">고주파 (~1.1 MHz)</text>
+          </g>
+
+          <!-- Dialup Comparison Group (hidden by default) -->
+          <g id="dialupGroup" style="display:none;">
+            <rect x="65" y="55" width="360" height="140" rx="10" fill="#10b981" fill-opacity="0.32" stroke="#059669" stroke-width="2.5"/>
+            <text x="245" y="80" text-anchor="middle" fill="var(--success)" font-size="13" font-weight="800">📞 전화 음성 대역: 300 ~ 3300 Hz (폭 3000 Hz)</text>
+
+            <rect x="115" y="102" width="260" height="93" rx="8" fill="#dc2626" fill-opacity="0.78" stroke="#dc2626" stroke-width="2"/>
+            <text x="245" y="138" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">💥 Dial-up 모뎀 데이터</text>
+            <text x="245" y="158" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">600 ~ 3000 Hz (폭 2400 Hz)</text>
+            <text x="245" y="178" text-anchor="middle" fill="#fee2e2" font-size="11">음성 대역과 완전히 겹침! (최대 33.6 / 56 kbps)</text>
+
+            <rect x="460" y="75" width="340" height="100" rx="12" fill="var(--surface)" stroke="var(--danger)" stroke-width="2" stroke-dasharray="5,4"/>
+            <text x="630" y="112" text-anchor="middle" fill="var(--danger)" font-size="13" font-weight="800">❌ 4 kHz 이상 고주파 대역</text>
+            <text x="630" y="136" text-anchor="middle" fill="var(--text-muted)" font-size="11">Dial-up 시절엔 전혀 활용하지 못함!</text>
+            <text x="630" y="156" text-anchor="middle" fill="var(--text-muted)" font-size="11">→ 인터넷 중 집 전화 불가 + 3분당 요금 폭탄</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Dynamic explanation panel -->
+      <div id="adslDetail" class="adsl-detail">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+          <h3 id="adslTitle" style="margin:0; color:var(--primary);">📞 Voice 대역 (0 ~ 4 kHz)</h3>
+          <span id="adslBwBadge" class="badge-sm badge-ok">대역폭: 4 kHz</span>
+        </div>
+        <p id="adslDesc" style="font-size:0.93rem;"></p>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 10 ==================== -->
+    <section class="slide" data-title="Ch 5.2 케이블망(CATV) & HFC 구조">
+      <span class="slide-kicker">1.5 Ch 5.2 Cable Network (1/2)</span>
+      <h2>전통 케이블 TV(CATV)에서 2세대 HFC 망으로</h2>
+      <p class="subtitle">산과 고층 빌딩 때문에 TV가 지직거려서 깔았던 동축 케이블이, 광케이블과 만나 초고속 인터넷 망으로 변신했습니다!</p>
+
+      <div class="grid-2">
+        <div class="card primary">
+          <h3>📺 전통 케이블 TV (CATV) 탄생</h3>
+          <ul class="clean-list">
+            <li>원래 TV는 무선 안테나로 수신하지만, 산간·고층 빌딩에 전파가 가려 화질이 깨지는 문제를 해결하려 언덕/건물 대형 안테나(<strong>Head-end</strong>)에서 <strong>동축 케이블(Coaxial)</strong>로 집까지 유선 분배.</li>
+            <li>중간에 신호 감쇄를 보완하는 <strong>증폭기(Amplifier)</strong>와 집으로 나눠주는 <strong>분배기(Splitter)</strong>를 사용.</li>
+            <li>동축 케이블의 넓은 대역 중 TV(Video) 외 대역을 나누어 <strong>TV + 인터넷 결합 서비스</strong> 제공!</li>
+          </ul>
+        </div>
+        <div class="card secondary">
+          <h3>📊 전송 매체 품질 비교</h3>
+          <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:10px;">전화선보다 동축 케이블이 훨씬 넓고 깨끗하며, 광케이블이 압도적 최강!</p>
+          <div class="media-bar-row">
+            <span class="media-label">UTP (전화선)</span>
+            <div class="media-track"><div class="media-fill" style="width:28%; background:var(--amber);">보통</div></div>
+          </div>
+          <div class="media-bar-row">
+            <span class="media-label">Coaxial (동축)</span>
+            <div class="media-track"><div class="media-fill" style="width:62%; background:var(--primary);">넓음</div></div>
+          </div>
+          <div class="media-bar-row">
+            <span class="media-label">Fiber (광케이블)</span>
+            <div class="media-track"><div class="media-fill" style="width:98%; background:var(--success);">최상급</div></div>
+          </div>
+          <div class="formula" style="margin-top:10px; padding:8px; font-size:0.92rem;">
+            UTP (전화선) &lt; Coaxial (동축 케이블) &lt; Fiber (광케이블)
+          </div>
+        </div>
+      </div>
+
+      <!-- Inline SVG 4: HFC Architecture -->
+      <div class="svg-box">
+        <svg viewBox="0 0 860 190" xmlns="http://www.w3.org/2000/svg">
+          <text x="20" y="24" fill="var(--secondary)" font-size="13" font-weight="800">2세대 케이블망: HFC (Hybrid Fiber-Coaxial) 구조 (Figure 5.11)</text>
+
+          <!-- Head-end -->
+          <rect x="20" y="52" width="155" height="90" rx="12" fill="var(--secondary-soft)" stroke="var(--secondary)" stroke-width="2"/>
+          <text x="97" y="82" text-anchor="middle" fill="var(--secondary)" font-size="13" font-weight="800">🏢 Head-end</text>
+          <text x="97" y="102" text-anchor="middle" fill="var(--text)" font-size="11">케이블 방송국</text>
+          <text x="97" y="122" text-anchor="middle" fill="var(--primary)" font-size="10" font-weight="700">CMTS 장비 위치</text>
+
+          <!-- Optical Fiber -->
+          <line x1="175" y1="97" x2="365" y2="97" stroke="#059669" stroke-width="6"/>
+          <rect x="208" y="64" width="124" height="24" rx="6" fill="var(--success-soft)" stroke="var(--success)"/>
+          <text x="270" y="80" text-anchor="middle" fill="var(--success)" font-size="11" font-weight="800">✨ 광케이블 (Fiber)</text>
+          <text x="270" y="118" text-anchor="middle" fill="var(--text-muted)" font-size="10">수많은 가정 트래픽 집합</text>
+
+          <!-- Fiber Node -->
+          <rect x="365" y="52" width="155" height="90" rx="12" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>
+          <text x="442" y="82" text-anchor="middle" fill="var(--primary)" font-size="13" font-weight="800">📦 Fiber Node</text>
+          <text x="442" y="102" text-anchor="middle" fill="var(--text)" font-size="11">지역 분배함</text>
+          <text x="442" y="122" text-anchor="middle" fill="var(--text-muted)" font-size="10">광 신호 ↔ 전기 신호 변환</text>
+
+          <!-- Coaxial branches -->
+          <line x1="520" y1="97" x2="670" y2="55" stroke="var(--amber)" stroke-width="3.5"/>
+          <line x1="520" y1="97" x2="670" y2="97" stroke="var(--amber)" stroke-width="3.5"/>
+          <line x1="520" y1="97" x2="670" y2="140" stroke="var(--amber)" stroke-width="3.5"/>
+          <text x="595" y="45" text-anchor="middle" fill="var(--amber)" font-size="11" font-weight="800">동축 케이블 (Coaxial)</text>
+
+          <!-- Homes -->
+          <rect x="670" y="34" width="168" height="36" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="754" y="57" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700">🏠 가정 1 (CM 모뎀)</text>
+
+          <rect x="670" y="79" width="168" height="36" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="754" y="102" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700">🏠 가정 2 (CM 모뎀)</text>
+
+          <rect x="670" y="124" width="168" height="36" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="754" y="147" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700">🏠 가정 N (CM 모뎀)</text>
+        </svg>
+        <div class="svg-caption">Hybrid인 이유: 대용량 간선(방송국↔지역 분배함)은 광케이블로 업그레이드하고, 집집마다 이미 깔린 동축 케이블은 재활용!</div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 11 ==================== -->
+    <section class="slide" data-title="케이블망 상향 Time-sharing, CM/CMTS & DOCSIS">
+      <span class="slide-kicker">1.5 Ch 5.2 Cable Network (2/2)</span>
+      <h2>케이블망 데이터 공유(Time-sharing), CM/CMTS &amp; DOCSIS</h2>
+      <p class="subtitle">동네 가입자는 수천~10만 명인데 상향(Upstream) 채널은 고작 6개뿐! 어떻게 나눠 쓸까요?</p>
+
+      <div class="card primary" style="margin-bottom:14px;">
+        <h3>📡 동축 케이블 내 주파수 분할 &amp; 상향 채널 계산</h3>
+        <p style="font-size:0.93rem; margin-bottom:10px;">
+          하나의 동축 케이블 안에서 <strong>TV 방송용 Video band</strong>와 인터넷용 <strong>Upstream / Downstream data band</strong>를 주파수로 분리해 동시에 사용합니다(Figure 5.12).
+        </p>
+        <div class="formula">
+          상향 총 대역폭 = 37 MHz (5 ~ 42 MHz) &nbsp;|&nbsp; 채널당 6 MHz &nbsp;⇒&nbsp; 가용 상향 채널 = ⌊37 / 6⌋ = <strong>6개 채널</strong> (6 × 6 = 36 MHz)
+        </div>
+        <p style="font-size:0.93rem; margin-top:8px;">
+          <strong>문제</strong>: 한 동네에 가입자가 수천~10만 명에 달하므로 6개 채널을 절대 독점할 수 없음!<br>
+          <strong>해결책 → Time-sharing (시분할)</strong>: 여러 가입자가 <code>6 MHz</code> 채널 안의 <strong>타임 슬롯(시간 조각)을 돌아가며 공유</strong>해서 데이터를 전송합니다.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card success">
+          <h3>🏠 CM (Cable Modem)</h3>
+          <p style="font-size:0.89rem;">가입자 댁내(집)에 설치되는 케이블 모뎀. 동축 케이블과 우리 집 PC/공유기 사이에서 신호를 변환해 줍니다.</p>
+        </div>
+        <div class="card secondary">
+          <h3>🏢 CMTS</h3>
+          <p style="font-size:0.89rem;"><strong>Cable Modem Transmission System</strong>. 케이블 방송국(Head-end) 측에 설치되어 수많은 가정의 CM과 인터넷 백본을 중계·제어합니다.</p>
+        </div>
+        <div class="card amber">
+          <h3>📘 DOCSIS 표준</h3>
+          <p style="font-size:0.89rem;"><strong>Data Over Cable Service Interface Specification</strong>. CM과 CMTS가 HFC 케이블망 위에서 고속 인터넷 데이터를 주고받는 국제 표준 규격입니다.</p>
+        </div>
+      </div>
+
+      <div class="prof-box">
+        <div class="prof-header">💬 교수님 마무리 &amp; 시험 포인트 안내</div>
+        <p>
+          "5.1(전화망)과 5.2(케이블망)의 세부 내용은 가볍게 읽어보시고, <strong>오늘 앞부분에서 다룬 WAN 스위칭 분류(Circuit vs Datagram vs Virtual Circuit) 및 구조 비교</strong>를 눈여겨보세요!"<br>
+          다음 목요일은 실습을 진행하고, 다음 이론 수업에서는 드디어 핵심 파트인 <strong>5.3 이동통신망(Cellular Telephone)</strong>으로 넘어갑니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 12 ==================== -->
+    <section class="slide" data-title="⏱️ 30초 복습 퀴즈 & 학습 완료">
+      <span class="slide-kicker">✅ 07강 핵심 마무리</span>
+      <h2>⏱️ 30초 복습 퀴즈 (4문항)</h2>
+      <p class="subtitle">각 질문을 클릭해 머릿속으로 먼저 떠올려 본 뒤, 정답과 해설을 확인해 보세요!</p>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+        <button id="toggleAllQuizBtn" class="btn primary" type="button">📖 전체 정답 펼치기</button>
+        <button id="finishCompleteBtn" class="btn success" type="button">🎉 07강 학습 완료 표시</button>
+        <a class="btn" href="08_261201.html" style="text-decoration:none;">다음 회차 (08강 · 이동통신망) →</a>
+      </div>
+
+      <div class="quiz-card">
+        <button class="quiz-q" type="button">
+          <span>Q1. 웹 브라우징(예: 네이버 접속 후 페이지 읽기) 트래픽에 회선 교환 대신 패킷 교환을 사용하는 핵심 이유 2가지는?</span>
+          <span class="quiz-arrow">▼</span>
+        </button>
+        <div class="quiz-a">
+          <p><strong>정답:</strong></p>
+          <ul class="clean-list">
+            <li><strong>① SMG (통계적 다중화 이득)</strong>: 웹 트래픽은 찰나에 데이터를 받고 몇 분간 읽기만 하는 <strong>간헐적(Bursty)</strong> 특성이 있습니다. 회선 교환은 자원을 예약해 둔 채 낭비하지만, 패킷 교환은 내가 안 쓸 때 남이 쓰며 링크 이용률을 극대화합니다.</li>
+            <li><strong>② 생존성 (Survivability)</strong>: 냉전 시대 <strong>ARPANET</strong> 철학처럼 중앙 셋업 장비가 없으므로, 망의 일부 노드가 파괴되어도 살아있는 다른 경로로 우회해 통신을 유지할 수 있습니다.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="quiz-card">
+        <button class="quiz-q" type="button">
+          <span>Q2. 패킷 교환 방식 중 Datagram과 Virtual Circuit의 가장 결정적인 공통점과 차이점은?</span>
+          <span class="quiz-arrow">▼</span>
+        </button>
+        <div class="quiz-a">
+          <p><strong>정답:</strong></p>
+          <ul class="clean-list">
+            <li><strong>공통점</strong>: 자원을 혼자 독점 예약하지 않고 여러 사용자의 트래픽을 <strong>다중화(Multiplexing)</strong>하여 효율적으로 공유합니다.</li>
+            <li><strong>차이점</strong>: <strong>Datagram</strong>은 패킷마다 독립적으로 경로를 결정해 순서가 뒤바뀔 수(Out-of-order) 있는 반면, <strong>Virtual Circuit(예: ATM)</strong>은 미리 논리적 경로를 설정해 <strong>패킷의 순서(Order)를 보장</strong>합니다.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="quiz-card">
+        <button class="quiz-q" type="button">
+          <span>Q3. 전화망과 초기 인터넷을 "지능(Intelligence)의 위치" 관점에서 비교하고, 홈쇼핑 <code>1588-2000</code>이 연결되는 원리를 설명하시오.</span>
+          <span class="quiz-arrow">▼</span>
+        </button>
+        <div class="quiz-a">
+          <p><strong>정답:</strong></p>
+          <ul class="clean-list">
+            <li><strong>전화망</strong>은 끝단 유선 전화기가 단순한 대신 <strong>네트워크 내부(Signaling 망 &amp; DB)</strong>가 지능을 가지는 구조(Intelligent Network)이고, <strong>초기 인터넷</strong>은 망 가운데 라우터를 단순(Dumb)하게 두고 <strong>끝단 단말(컴퓨터)</strong>이 지능을 담당합니다(Intelligent Terminal).</li>
+            <li><strong><code>1588-2000</code> 원리</strong>: 전화를 걸면 전화망 내부의 <strong>시그널링 네트워크(SS7)</strong>가 DB를 조회해 실제 번호(예: <code>02-957-1378</code>)로 변환·포워딩하여 연결해 줍니다.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="quiz-card">
+        <button class="quiz-q" type="button">
+          <span>Q4. Dial-up 모뎀의 치명적 단점 2가지를 ADSL이 어떻게 해결했는지, 그리고 HFC 케이블망이 부족한 상향 채널을 공유하는 방법은?</span>
+          <span class="quiz-arrow">▼</span>
+        </button>
+        <div class="quiz-a">
+          <p><strong>정답:</strong></p>
+          <ul class="clean-list">
+            <li><strong>Dial-up → ADSL</strong>: Dial-up은 데이터(<code>600~3000 Hz</code>)가 음성(<code>300~3300 Hz</code>)과 <strong>주파수가 겹쳐 동시 사용 불가</strong> 및 3분당 요금 폭탄 문제가 있었습니다. <strong>ADSL</strong>은 <strong>Splitter와 DSLAM</strong>으로 음성(<code>0~4 kHz</code>)과 데이터(상향 <code>26~108 kHz</code>, 하향 더 넓은 고주파) 대역을 분리해 동시 통화와 비대칭 고속 전송을 구현했습니다.</li>
+            <li><strong>HFC 상향 공유</strong>: 상향 <code>37 MHz</code> 대역에 <code>6 MHz</code> 채널이 <strong>6개</strong>뿐이므로, 동네의 수천~10만 가입자가 <strong>시분할(Time-sharing)</strong> 방식으로 타임 슬롯을 돌아가며 공유합니다(CM ↔ CMTS).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <footer class="bottom-bar">
+    <div class="bottom-inner">
+      <button id="prevBtn" class="btn" type="button">← 이전</button>
+      <div class="dot-bar" id="dotBar"></div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span id="slideCounter" class="slide-counter">1 / 12</span>
+        <button id="nextBtn" class="btn primary" type="button">다음 →</button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var LECTURE_ID = '07';
+      var THEME_KEY = 'dn_final_theme_v1';
+      var DONE_KEY = 'dn_final_completed_v1';
+
+      var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+      var totalSlides = slides.length;
+      var currentIdx = 0;
+
+      var progressFill = document.getElementById('progressFill');
+      var dotBar = document.getElementById('dotBar');
+      var slideCounter = document.getElementById('slideCounter');
+      var prevBtn = document.getElementById('prevBtn');
+      var nextBtn = document.getElementById('nextBtn');
+      var themeBtn = document.getElementById('themeBtn');
+      var completeBtn = document.getElementById('completeBtn');
+      var finishCompleteBtn = document.getElementById('finishCompleteBtn');
+      var tocGrid = document.getElementById('tocGrid');
+
+      // 1. Theme Persistence
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        themeBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
+      }
+      var savedTheme = localStorage.getItem(THEME_KEY) || 'light';
+      applyTheme(savedTheme);
+
+      themeBtn.addEventListener('click', function () {
+        var nextTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        localStorage.setItem(THEME_KEY, nextTheme);
+        applyTheme(nextTheme);
+      });
+
+      // 2. Completion State Persistence
+      function getCompletedMap() {
+        try {
+          return JSON.parse(localStorage.getItem(DONE_KEY) || '{}');
+        } catch (e) {
+          return {};
+        }
+      }
+      function updateCompleteUI() {
+        var map = getCompletedMap();
+        var isDone = !!map[LECTURE_ID];
+        completeBtn.classList.toggle('done-active', isDone);
+        completeBtn.textContent = isDone ? '✓ 완료됨' : '✓ 학습 완료';
+        if (finishCompleteBtn) {
+          finishCompleteBtn.textContent = isDone ? '✅ 07강 학습 완료됨 (클릭해 취소)' : '🎉 07강 학습 완료 표시';
+        }
+      }
+      function toggleComplete() {
+        var map = getCompletedMap();
+        map[LECTURE_ID] = !map[LECTURE_ID];
+        localStorage.setItem(DONE_KEY, JSON.stringify(map));
+        updateCompleteUI();
+      }
+      completeBtn.addEventListener('click', toggleComplete);
+      if (finishCompleteBtn) {
+        finishCompleteBtn.addEventListener('click', toggleComplete);
+      }
+      updateCompleteUI();
+
+      // 3. Build TOC & Dot Navigation
+      slides.forEach(function (slide, idx) {
+        var dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'dot-btn';
+        dot.textContent = String(idx + 1);
+        dot.title = (idx + 1) + '. ' + (slide.getAttribute('data-title') || '');
+        dot.addEventListener('click', function () { goToSlide(idx); });
+        dotBar.appendChild(dot);
+
+        if (tocGrid && idx > 0) {
+          var item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'toc-btn';
+          item.innerHTML = '<span class="toc-num">' + (idx + 1) + '</span><span>' + (slide.getAttribute('data-title') || '') + '</span>';
+          item.addEventListener('click', function () { goToSlide(idx); });
+          tocGrid.appendChild(item);
+        }
+      });
+
+      function goToSlide(idx) {
+        if (idx < 0 || idx >= totalSlides) return;
+        slides[currentIdx].classList.remove('active');
+        currentIdx = idx;
+        slides[currentIdx].classList.add('active');
+
+        var dots = dotBar.querySelectorAll('.dot-btn');
+        dots.forEach(function (d, i) {
+          d.classList.toggle('active', i === currentIdx);
+        });
+
+        slideCounter.textContent = (currentIdx + 1) + ' / ' + totalSlides;
+        progressFill.style.width = (((currentIdx + 1) / totalSlides) * 100) + '%';
+        prevBtn.disabled = currentIdx === 0;
+        nextBtn.disabled = currentIdx === totalSlides - 1;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      prevBtn.addEventListener('click', function () { goToSlide(currentIdx - 1); });
+      nextBtn.addEventListener('click', function () { goToSlide(currentIdx + 1); });
+
+      document.addEventListener('keydown', function (e) {
+        var tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+          e.preventDefault();
+          goToSlide(currentIdx + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goToSlide(currentIdx - 1);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          goToSlide(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          goToSlide(totalSlides - 1);
+        }
+      });
+
+      goToSlide(0);
+
+      // ============================================================
+      // WIDGET 1: Circuit Switching vs Packet Switching Simulator
+      // ============================================================
+      var LINK_CAP = 10;
+      var simMode = 'bursty'; // 'bursty' (25% active) or 'voice' (90% active)
+      var userSlider = document.getElementById('userSlider');
+      var userCountLbl = document.getElementById('userCountLbl');
+      var modeBursty = document.getElementById('modeBursty');
+      var modeVoice = document.getElementById('modeVoice');
+      var rerollBtn = document.getElementById('rerollBtn');
+
+      var circuitSlotsEl = document.getElementById('circuitSlots');
+      var circuitRejectEl = document.getElementById('circuitReject');
+      var circuitBadgeEl = document.getElementById('circuitBadge');
+      var cAcceptedEl = document.getElementById('cAccepted');
+      var cUtilEl = document.getElementById('cUtil');
+      var cWasteEl = document.getElementById('cWaste');
+
+      var packetSlotsEl = document.getElementById('packetSlots');
+      var packetQueueBoxEl = document.getElementById('packetQueueBox');
+      var packetBadgeEl = document.getElementById('packetBadge');
+      var pAcceptedEl = document.getElementById('pAccepted');
+      var pLoadEl = document.getElementById('pLoad');
+      var pDropEl = document.getElementById('pDrop');
+
+      function runSimulation(useDeterministic) {
+        var users = parseInt(userSlider.value, 10);
+        userCountLbl.textContent = users + '명';
+        var prob = simMode === 'bursty' ? 0.25 : 0.90;
+
+        // Determine active status for each user
+        var activeFlags = [];
+        for (var i = 0; i < users; i++) {
+          if (useDeterministic) {
+            // Smooth predictable pattern when dragging slider
+            activeFlags.push(((i * 37 + 11) % 100) < Math.round(prob * 100));
+          } else {
+            activeFlags.push(Math.random() < prob);
+          }
+        }
+
+        // --- Circuit Switching ---
+        var accepted = Math.min(users, LINK_CAP);
+        var rejected = Math.max(0, users - LINK_CAP);
+        var cActiveCount = 0;
+        var cHtml = '';
+        for (var s = 0; s < LINK_CAP; s++) {
+          if (s < accepted) {
+            if (activeFlags[s]) {
+              cActiveCount++;
+              cHtml += '<div class="slot-cell slot-active">U' + (s + 1) + '<br>전송중</div>';
+            } else {
+              cHtml += '<div class="slot-cell slot-idle-reserved">U' + (s + 1) + '<br>노는중</div>';
+            }
+          } else {
+            cHtml += '<div class="slot-cell slot-empty">빈 칸</div>';
+          }
+        }
+        circuitSlotsEl.innerHTML = cHtml;
+
+        var cUtil = Math.round((cActiveCount / LINK_CAP) * 100);
+        var cIdleReserved = accepted - cActiveCount;
+        var cWaste = Math.round((cIdleReserved / LINK_CAP) * 100);
+
+        cAcceptedEl.textContent = accepted + '명';
+        cUtilEl.textContent = cUtil + '%';
+        cWasteEl.textContent = cWaste + '%';
+
+        if (rejected > 0) {
+          circuitBadgeEl.className = 'badge-sm badge-err';
+          circuitBadgeEl.textContent = rejected + '명 차단됨';
+          circuitRejectEl.style.background = 'var(--danger-soft)';
+          circuitRejectEl.style.color = 'var(--danger)';
+          circuitRejectEl.textContent = '🚫 Admission Control: 용량 초과 ' + rejected + '명 진입 거절! (내부에 노는 칸 ' + cIdleReserved + '개 발생)';
+        } else {
+          circuitBadgeEl.className = 'badge-sm badge-ok';
+          circuitBadgeEl.textContent = '전원 예약 성공';
+          circuitRejectEl.style.background = 'var(--success-soft)';
+          circuitRejectEl.style.color = 'var(--success)';
+          circuitRejectEl.textContent = '✅ 전원 회선 예약 완료! (유휴 예약 칸: ' + cIdleReserved + '개)';
+        }
+
+        // --- Packet Switching (SMG) ---
+        var activeUsers = [];
+        for (var u = 0; u < users; u++) {
+          if (activeFlags[u]) activeUsers.push(u + 1);
+        }
+        var totalLoad = activeUsers.length;
+        var overflow = Math.max(0, totalLoad - LINK_CAP);
+
+        var pHtml = '';
+        for (var k = 0; k < LINK_CAP; k++) {
+          if (k < totalLoad) {
+            var cls = overflow > 0 ? 'slot-pkt-full' : 'slot-pkt-ok';
+            pHtml += '<div class="slot-cell ' + cls + '">P(U' + activeUsers[k] + ')<br>공유중</div>';
+          } else {
+            pHtml += '<div class="slot-cell slot-empty">여유</div>';
+          }
+        }
+        packetSlotsEl.innerHTML = pHtml;
+
+        pAcceptedEl.textContent = users + '명';
+        pLoadEl.textContent = totalLoad + ' / ' + LINK_CAP;
+        pDropEl.textContent = overflow + '건';
+        pDropEl.style.color = overflow > 0 ? 'var(--danger)' : 'var(--success)';
+
+        if (overflow > 0) {
+          packetBadgeEl.className = 'badge-sm badge-err';
+          packetBadgeEl.textContent = '혼잡 · Queue Drop';
+          packetQueueBoxEl.style.background = 'var(--danger-soft)';
+          packetQueueBoxEl.style.color = 'var(--danger)';
+          packetQueueBoxEl.textContent = '⚠️ 동시 전송 부하(' + totalLoad + ')가 용량(10) 초과! 큐 포화로 ' + overflow + '건 지연/손실 발생.';
+        } else if (users > LINK_CAP) {
+          packetBadgeEl.className = 'badge-sm badge-ok';
+          packetBadgeEl.textContent = '✨ SMG 대성공!';
+          packetQueueBoxEl.style.background = 'var(--success-soft)';
+          packetQueueBoxEl.style.color = 'var(--success)';
+          packetQueueBoxEl.textContent = '✨ 통계적 다중화 이득(SMG): ' + users + '명을 모두 수용하고도 ' + totalLoad + '칸만 써서 손실 0건!';
+        } else {
+          packetBadgeEl.className = 'badge-sm badge-ok';
+          packetBadgeEl.textContent = '여유롭게 공유';
+          packetQueueBoxEl.style.background = 'var(--success-soft)';
+          packetQueueBoxEl.style.color = 'var(--success)';
+          packetQueueBoxEl.textContent = '✅ 진입 제어 없이 전원 수용, 현재 활성 패킷 ' + totalLoad + '개 쾌적 전송 중.';
+        }
+      }
+
+      userSlider.addEventListener('input', function () { runSimulation(true); });
+      modeBursty.addEventListener('click', function () {
+        simMode = 'bursty';
+        modeBursty.classList.add('active');
+        modeVoice.classList.remove('active');
+        runSimulation(true);
+      });
+      modeVoice.addEventListener('click', function () {
+        simMode = 'voice';
+        modeVoice.classList.add('active');
+        modeBursty.classList.remove('active');
+        runSimulation(true);
+      });
+      rerollBtn.addEventListener('click', function () { runSimulation(false); });
+      runSimulation(true);
+
+      // ============================================================
+      // WIDGET 2: ADSL Frequency Spectrum Interactive SVG
+      // ============================================================
+      var adslData = {
+        voice: {
+          title: '📞 Voice 대역 (0 ~ 4 kHz)',
+          bw: '대역폭: 4 kHz',
+          desc: '기존 아날로그 전화 음성(300~3300 Hz)을 그대로 안전하게 실어 나르는 저주파 구간입니다. 가입자 댁내의 <strong>Splitter</strong>가 이 0~4 kHz 구간만 쏙 빼서 전화기로 보내주기 때문에, <strong>인터넷을 쓰면서도 집 전화를 동시에 통화</strong>할 수 있습니다!'
+        },
+        guard: {
+          title: '🛡️ Guard Band 완충 대역 (4 ~ 26 kHz)',
+          bw: '대역폭: 22 kHz',
+          desc: '음성 신호(0~4 kHz)와 상향 인터넷 데이터(26~108 kHz)가 서로 간섭하거나 잡음이 섞이지 않도록 떼어놓은 안전 완충 지대입니다.'
+        },
+        up: {
+          title: '⬆️ Upstream 상향 대역 (26 ~ 108 kHz)',
+          bw: '대역폭: 82 kHz (108 - 26)',
+          desc: '우리 집 컴퓨터에서 인터넷 서버로 데이터를 보내는(웹페이지 요청, 이메일 발송, 파일 업로드) 상향 통로입니다. 일반 가정에서는 업로드 양이 다운로드보다 적기 때문에 상대적으로 좁은 <strong>82 kHz</strong>를 배정했습니다.'
+        },
+        down: {
+          title: '⬇️ Downstream 하향 대역 (고주파 · 비대칭 광대역)',
+          bw: '대역폭: 상향보다 압도적으로 넓음!',
+          desc: '서버에서 우리 집으로 데이터를 내려받는(웹서핑, 유튜브 영상, 게임 다운로드) 하향 통로입니다. 일반 사용자는 보내는 것보다 <strong>내려받는 데이터가 훨씬 많기 때문에</strong> 하향 대역을 크게, 상향을 작게 <strong>비대칭(Asymmetric)</strong>으로 설계한 것이 바로 <strong>ADSL</strong>입니다!'
+        }
+      };
+
+      var adslBands = document.querySelectorAll('.adsl-band');
+      var adslTitle = document.getElementById('adslTitle');
+      var adslBwBadge = document.getElementById('adslBwBadge');
+      var adslDesc = document.getElementById('adslDesc');
+      var adslModeBtn = document.getElementById('adslModeBtn');
+      var dialupModeBtn = document.getElementById('dialupModeBtn');
+      var adslGroup = document.getElementById('adslGroup');
+      var dialupGroup = document.getElementById('dialupGroup');
+
+      function selectAdslBand(key) {
+        var info = adslData[key];
+        if (!info) return;
+        adslBands.forEach(function (el) {
+          el.classList.toggle('selected', el.getAttribute('data-band') === key);
+        });
+        adslTitle.textContent = info.title;
+        adslBwBadge.textContent = info.bw;
+        adslDesc.innerHTML = info.desc;
+      }
+
+      adslBands.forEach(function (el) {
+        el.addEventListener('click', function () {
+          selectAdslBand(el.getAttribute('data-band'));
+        });
+      });
+
+      adslModeBtn.addEventListener('click', function () {
+        adslModeBtn.classList.add('active');
+        dialupModeBtn.classList.remove('active');
+        adslGroup.style.display = '';
+        dialupGroup.style.display = 'none';
+        selectAdslBand('down');
+      });
+
+      dialupModeBtn.addEventListener('click', function () {
+        dialupModeBtn.classList.add('active');
+        adslModeBtn.classList.remove('active');
+        adslGroup.style.display = 'none';
+        dialupGroup.style.display = '';
+        adslTitle.textContent = '💥 Dial-up 모뎀의 한계 (음성과 데이터 중첩)';
+        adslBwBadge.textContent = '폭 2400 Hz · 최대 33.6 / 56 kbps';
+        adslDesc.innerHTML = 'Dial-up 시절에는 전화 음성 대역(<code>300~3300 Hz</code>) 안에 데이터(<code>600~3000 Hz</code>)를 억지로 우겨 넣었습니다. 그 결과 <strong>인터넷을 쓰면 집 전화가 불통</strong>이 되고, 속도도 56 kbps가 한계였습니다. ADSL은 4 kHz 위의 넓은 고주파를 열어 이 문제를 완전히 해결했습니다!';
+      });
+
+      selectAdslBand('voice');
+
+      // ============================================================
+      // QUIZ ACCORDION
+      // ============================================================
+      var quizCards = Array.prototype.slice.call(document.querySelectorAll('.quiz-card'));
+      var toggleAllQuizBtn = document.getElementById('toggleAllQuizBtn');
+
+      quizCards.forEach(function (card) {
+        var btn = card.querySelector('.quiz-q');
+        btn.addEventListener('click', function () {
+          card.classList.toggle('open');
+        });
+      });
+
+      if (toggleAllQuizBtn) {
+        toggleAllQuizBtn.addEventListener('click', function () {
+          var allOpen = quizCards.every(function (c) { return c.classList.contains('open'); });
+          quizCards.forEach(function (c) {
+            c.classList.toggle('open', !allOpen);
+          });
+          toggleAllQuizBtn.textContent = allOpen ? '📖 전체 정답 펼치기' : '📕 전체 정답 접기';
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

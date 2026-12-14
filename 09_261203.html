@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>09강 · Ch.5 이동통신의 진화 (1G~4G) &amp; 5G 도입 | 데이터네트워크</title>
+<style>
+:root {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --primary: #2563eb;
+  --primary-soft: #eff6ff;
+  --secondary: #7c3aed;
+  --secondary-soft: #f5f3ff;
+  --success: #059669;
+  --success-soft: #ecfdf5;
+  --amber: #d97706;
+  --amber-soft: #fffbeb;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --shadow: 0 6px 24px rgba(15, 23, 42, 0.07);
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #334155;
+  --primary: #60a5fa;
+  --primary-soft: rgba(59, 130, 246, 0.16);
+  --secondary: #a78bfa;
+  --secondary-soft: rgba(139, 92, 246, 0.16);
+  --success: #34d399;
+  --success-soft: rgba(16, 185, 129, 0.16);
+  --amber: #fbbf24;
+  --amber-soft: rgba(245, 158, 11, 0.16);
+  --danger: #f87171;
+  --danger-soft: rgba(239, 68, 68, 0.16);
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  min-height: 100vh;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+/* Header */
+.top-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+.header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn-link, .btn-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.btn-link:hover, .btn-icon:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+.btn-complete.done {
+  background: var(--success-soft);
+  border-color: var(--success);
+  color: var(--success);
+}
+.lecture-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.lecture-title {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.progress-track {
+  width: 100%;
+  height: 4px;
+  background: var(--border);
+}
+.progress-fill {
+  height: 100%;
+  width: 8.33%;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  transition: width 0.25s ease;
+}
+
+/* Main Stage */
+.stage {
+  max-width: 1040px;
+  margin: 24px auto 96px;
+  padding: 0 16px;
+}
+.slide {
+  display: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 32px 34px;
+  box-shadow: var(--shadow);
+  animation: fadeIn 0.22s ease;
+}
+.slide.active { display: block; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.slide-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.slide-tag {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--secondary-soft);
+  color: var(--secondary);
+}
+.slide-time {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+h1 {
+  font-size: 1.9rem;
+  line-height: 1.28;
+  margin-bottom: 14px;
+  letter-spacing: -0.02em;
+}
+h2 {
+  font-size: 1.48rem;
+  line-height: 1.32;
+  margin-bottom: 16px;
+  letter-spacing: -0.015em;
+}
+h3 {
+  font-size: 1.08rem;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+p { margin-bottom: 10px; }
+ul, ol { padding-left: 20px; margin-bottom: 12px; }
+li { margin-bottom: 6px; }
+.muted { color: var(--text-muted); font-size: 0.92rem; }
+.small { font-size: 0.85rem; }
+
+/* Cards & Grids */
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 14px 0;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 14px 0;
+}
+.card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 16px 18px;
+}
+.card.primary { border-left: 4px solid var(--primary); }
+.card.secondary { border-left: 4px solid var(--secondary); }
+.card.success { border-left: 4px solid var(--success); }
+.card.amber { border-left: 4px solid var(--amber); }
+.card.danger { border-left: 4px solid var(--danger); }
+
+/* Boxes */
+.big-picture {
+  background: linear-gradient(135deg, var(--primary-soft), var(--secondary-soft));
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px 22px;
+  margin: 16px 0 20px;
+}
+.big-picture-title {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--primary);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.analogy-box {
+  background: var(--success-soft);
+  border: 1px solid var(--success);
+  border-left-width: 5px;
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin: 14px 0;
+}
+.analogy-box .box-label {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--success);
+  margin-bottom: 5px;
+}
+.prof-box {
+  background: var(--amber-soft);
+  border: 1px solid var(--amber);
+  border-left-width: 5px;
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin: 14px 0;
+}
+.prof-box .box-label {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--amber);
+  margin-bottom: 5px;
+}
+.warn-box {
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
+  border-left-width: 5px;
+  border-radius: 12px;
+  padding: 13px 16px;
+  margin: 14px 0;
+}
+.warn-box .box-label {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--danger);
+  margin-bottom: 4px;
+}
+.formula {
+  background: var(--surface-2);
+  border: 1px dashed var(--primary);
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin: 12px 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.95rem;
+  text-align: center;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+/* Term Grid */
+.term-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.term-item {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 13px;
+}
+.term-name {
+  font-weight: 800;
+  color: var(--primary);
+  font-size: 0.92rem;
+  margin-bottom: 3px;
+}
+.term-desc {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+/* TOC */
+.toc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.toc-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+.toc-btn:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  transform: translateY(-1px);
+}
+.toc-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+/* Badges / Chips */
+.chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--primary-soft);
+  color: var(--primary);
+  margin-right: 4px;
+}
+.chip.sec { background: var(--secondary-soft); color: var(--secondary); }
+.chip.ok { background: var(--success-soft); color: var(--success); }
+.chip.warn { background: var(--amber-soft); color: var(--amber); }
+.chip.bad { background: var(--danger-soft); color: var(--danger); }
+
+/* Tables */
+.table-wrap {
+  overflow-x: auto;
+  margin: 14px 0;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+th, td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  background: var(--surface-2);
+  font-weight: 800;
+  color: var(--text);
+  white-space: nowrap;
+}
+tr:last-child td { border-bottom: none; }
+
+/* SVG Container */
+.svg-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 14px;
+  margin: 14px 0;
+  overflow-x: auto;
+}
+.svg-box svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.svg-caption {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: center;
+  margin-top: 8px;
+}
+
+/* Interactive Widget 1: Timeline Tabs */
+.widget-panel {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  margin: 16px 0;
+}
+.widget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.widget-title {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+.timeline-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.gen-tab {
+  padding: 10px 8px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  text-align: center;
+}
+.gen-tab span {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.gen-tab:hover { border-color: var(--primary); }
+.gen-tab.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.gen-tab.active span { color: rgba(255, 255, 255, 0.88); }
+.gen-detail {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+.gen-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0 12px;
+}
+.gen-kv {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 12px;
+}
+.gen-k {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+.gen-v {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* Interactive Widget 2: PRB Controls */
+.prb-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.toggle-btn {
+  padding: 7px 14px;
+  border-radius: 9px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.toggle-btn:hover { border-color: var(--primary); }
+.toggle-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.toggle-btn.sec.active {
+  background: var(--secondary);
+  border-color: var(--secondary);
+  color: #fff;
+}
+.prb-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.stat-pill {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 10px;
+  text-align: center;
+}
+.stat-pill .lbl { font-size: 0.74rem; color: var(--text-muted); font-weight: 700; }
+.stat-pill .val { font-size: 0.98rem; font-weight: 800; color: var(--primary); margin-top: 2px; }
+
+/* Quiz */
+.quiz-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+.quiz-card:hover { border-color: var(--primary); }
+.quiz-q {
+  font-weight: 700;
+  font-size: 0.96rem;
+  margin-bottom: 8px;
+}
+.quiz-opts {
+  list-style: none;
+  padding-left: 0;
+  margin-bottom: 8px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+.quiz-opts li { margin-bottom: 4px; }
+.quiz-hint {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+.quiz-ans {
+  display: none;
+  margin-top: 10px;
+  padding: 11px 14px;
+  border-radius: 9px;
+  background: var(--success-soft);
+  border: 1px solid var(--success);
+  font-size: 0.88rem;
+}
+.quiz-card.open .quiz-ans { display: block; }
+.quiz-card.open .quiz-hint { display: none; }
+.quiz-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+  align-items: center;
+}
+.btn-primary {
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: none;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-primary:hover { opacity: 0.92; }
+.btn-success {
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1.5px solid var(--success);
+  background: var(--success-soft);
+  color: var(--success);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.btn-success.done {
+  background: var(--success);
+  color: #fff;
+}
+
+/* Bottom Nav */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 10px 16px;
+}
+.bottom-nav-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.nav-btn {
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.nav-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+.nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.dots-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.dot-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.dot-btn:hover { border-color: var(--primary); color: var(--primary); }
+.dot-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.page-counter {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-left: 6px;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .slide { padding: 20px 18px; }
+  h1 { font-size: 1.48rem; }
+  h2 { font-size: 1.26rem; }
+  .grid-2, .grid-3, .toc-grid, .gen-detail-grid { grid-template-columns: 1fr; }
+  .timeline-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .prb-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dot-btn { width: 24px; height: 24px; font-size: 0.72rem; }
+  .lecture-title { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <div class="header-inner">
+    <div class="header-left">
+      <a class="btn-link" href="index.html">🏠 전체 목차</a>
+      <span class="lecture-badge">09강 · 2026-12-03</span>
+      <span class="lecture-title">Ch.5 이동통신의 진화 (1G~4G) &amp; 5G 도입</span>
+    </div>
+    <div class="header-right">
+      <a class="btn-link" href="08_261201.html">← 08강</a>
+      <a class="btn-link" href="10_261208.html">10강 →</a>
+      <button type="button" class="btn-icon btn-complete" id="btnCompleteTop">✓ 학습 완료</button>
+      <button type="button" class="btn-icon" id="btnTheme" title="테마 전환">🌙</button>
+    </div>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+</header>
+
+<main class="stage">
+
+  <!-- SLIDE 1: COVER -->
+  <section class="slide active" data-title="커버 &amp; 30초 큰 그림">
+    <div class="slide-meta">
+      <span class="slide-tag">09회차 · Ch.5 Part II + 5G 보충 슬라이드</span>
+      <span class="slide-time">📅 2026-12-03 · ⏱️ 73분 52초</span>
+    </div>
+    <h1>이동통신의 진화 (1G → 4G) 및 5G 네트워크 개괄</h1>
+    <p class="muted">다룬 범위: Ch.5 (5.3.2 1G ~ 5.3.5 4G) + 보충 5G 슬라이드 도입부 (6G Q&amp;A, 3대 KPI, OFDMA PRB, RAN/Core &amp; CUPS)</p>
+
+    <div class="big-picture">
+      <div class="big-picture-title">⏱️ 오늘 배울 큰 그림 30초</div>
+      <p><strong>1) 1G → 2G → 3G → 4G:</strong> 벽돌폰 아날로그 음성(1G AMPS)에서 디지털 음성(2G D-AMPS·GSM·IS-95 CDMA)으로, 다시 음성+데이터(3G UMTS·USIM)를 거쳐 모든 것을 인터넷 패킷으로 보내는 <strong>All-IP(4G LTE)</strong>로 진화합니다.</p>
+      <p><strong>2) 표준화 전쟁과 한국 비화:</strong> 비전을 정하는 UN 기구(ITU)와 실제 규격을 만드는 기업 연합(3GPP vs 3GPP2)의 경쟁 끝에 <strong>3GPP</strong>로 통일되었고, LG U+의 "100% LTE" 광고에도 이 표준 차이가 숨어 있습니다.</p>
+      <p><strong>3) 5G &amp; 6G 핵심 구조:</strong> 5G는 스마트폰을 넘어 로봇·IoT까지 품기 위해 <strong>유연한 OFDMA 격자(PRB)</strong>와, 제어(CP)와 데이터(UP)를 분리하는 <strong>CUPS</strong> 아키텍처를 도입했습니다.</p>
+    </div>
+
+    <h3>🗺️ 오늘의 목차 (클릭하면 바로 이동!)</h3>
+    <div class="toc-grid">
+      <button type="button" class="toc-btn" onclick="goSlide(1)"><span class="toc-num">2</span> 1G→5G 진화 타임라인 + Cell Splitting Q&amp;A</button>
+      <button type="button" class="toc-btn" onclick="goSlide(2)"><span class="toc-num">3</span> 1G (AMPS): 벽돌폰, 링크 방향 &amp; 832 채널</button>
+      <button type="button" class="toc-btn" onclick="goSlide(3)"><span class="toc-num">4</span> 2G (D-AMPS &amp; GSM): FDD/TDD &amp; 156.25 bits</button>
+      <button type="button" class="toc-btn" onclick="goSlide(4)"><span class="toc-num">5</span> 2G (IS-95 CDMA): 다국어 파티장 &amp; Soft Handoff</button>
+      <button type="button" class="toc-btn" onclick="goSlide(5)"><span class="toc-num">6</span> 2.5G(GPRS) → 3G(UMTS) &amp; USIM 로밍 혁신</button>
+      <button type="button" class="toc-btn" onclick="goSlide(6)"><span class="toc-num">7</span> 4G LTE, 표준화 전쟁 &amp; LG U+ '100% LTE' 비화</button>
+      <button type="button" class="toc-btn" onclick="goSlide(7)"><span class="toc-num">8</span> 5G 3대 KPI (eMBB/URLLC/mMTC) &amp; 20 Gbps 현실</button>
+      <button type="button" class="toc-btn" onclick="goSlide(8)"><span class="toc-num">9</span> 6G Q&amp;A: 6~7 GHz, LEO 위성 &amp; 수요의 딜레마</button>
+      <button type="button" class="toc-btn" onclick="goSlide(9)"><span class="toc-num">10</span> OFDMA &amp; 4G vs 5G PRB 그리드 인터랙티브</button>
+      <button type="button" class="toc-btn" onclick="goSlide(10)"><span class="toc-num">11</span> 5G 구조: RAN(gNB) vs Core &amp; CUPS (CP/UP 분리)</button>
+      <button type="button" class="toc-btn" onclick="goSlide(11)"><span class="toc-num">12</span> ⏱️ 30초 복습 퀴즈 (4문항 + 해설)</button>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: TIMELINE WIDGET + CELL SPLITTING Q&A -->
+  <section class="slide" data-title="1G→5G 진화 타임라인 &amp; Q&amp;A">
+    <div class="slide-meta">
+      <span class="slide-tag">1.1 지난 시간 복습 &amp; 세대별 패러다임</span>
+      <span class="slide-time">⏱️ 00:04 ~ 03:37</span>
+    </div>
+    <h2>1G → 5G 이동통신 진화 타임라인 &amp; Cell Splitting Q&amp;A</h2>
+
+    <!-- Interactive Widget 1 -->
+    <div class="widget-panel">
+      <div class="widget-header">
+        <span class="widget-title">🎛️ 인터랙티브 위젯 1: 세대별 진화 타임라인 (각 세대를 클릭해 보세요!)</span>
+        <span class="small muted">클릭 시 핵심 기술 · 다중접속 · 서비스 · 교수님 요약 표시</span>
+      </div>
+      <div class="timeline-tabs" id="genTabs">
+        <button type="button" class="gen-tab active" data-gen="1g">1G<span>아날로그 음성</span></button>
+        <button type="button" class="gen-tab" data-gen="2g">2G<span>디지털 음성</span></button>
+        <button type="button" class="gen-tab" data-gen="3g">3G<span>음성 + 데이터</span></button>
+        <button type="button" class="gen-tab" data-gen="4g">4G<span>All-IP 데이터</span></button>
+        <button type="button" class="gen-tab" data-gen="5g">5G<span>만물·산업 융합</span></button>
+      </div>
+      <div class="gen-detail" id="genDetail"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card primary">
+        <h3>🙋 학생 Q&amp;A: Cell Splitting은 실시간으로 동적 조정하나요?</h3>
+        <p><strong>답변:</strong> 일반적으로 큰 셀/작은 셀 배치는 송신 파워(Transmission Power)를 감안해 <strong>미리 설계·고정 배치</strong>합니다. 파워를 줄여 커버리지를 살짝 좁힐 수는 있지만, 큰 셀이 실시간으로 아주 작아졌다 커졌다 하지는 않습니다.</p>
+      </div>
+      <div class="card danger">
+        <h3>📢 평가 &amp; 기말고사 공지</h3>
+        <ul>
+          <li>퀴즈는 객관식·단답형이라 별도 재검 없이 최종 확인 후 반영 예정.</li>
+          <li><strong>12월 15일 기말고사:</strong> 실습 문항은 <strong>3번 실습(마지막 실습)</strong>만 대상으로 출제!</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="prof-box">
+      <div class="box-label">💬 교수님 한마디 — 이동 기지국 트럭의 정체!</div>
+      축구 시합, 콘서트, 보신각 타종 행사처럼 일시적으로 인파가 몰릴 때 SKT·KT·LGU+가 <strong>소형 기지국을 실은 이동 기지국 트럭</strong>을 보냅니다(방송국 KBS·SBS 중계차와 다릅니다!). 기존 큰 셀 위에 임시 소형 셀을 덧대어 트래픽을 감당하고 행사가 끝나면 철수함으로써, 일시적인 <strong>Cell Splitting 효과</strong>를 냅니다.
+    </div>
+  </section>
+
+  <!-- SLIDE 3: 1G AMPS -->
+  <section class="slide" data-title="1G (AMPS): 링크 방향 &amp; 832 채널">
+    <div class="slide-meta">
+      <span class="slide-tag">1.2 (1) 1G 이동통신</span>
+      <span class="slide-time">⏱️ 03:37 ~ 09:15</span>
+    </div>
+    <h2>1G: AMPS — 벽돌폰, 링크 방향 &amp; 832개 채널의 계산</h2>
+    <p><strong>AMPS (Advanced Mobile Phone System)</strong>는 북미 1G 아날로그 음성 표준("회장님들의 벽돌폰")입니다. 통화 1건당 주파수 1칸을 독점하는 <strong>FDMA</strong>를 사용합니다. <span class="muted">(※ 슬라이드 그림에 소문자로 적힌 오타성 표기가 있어도 정확한 약자는 대문자 <strong>AMPS</strong>!)</span></p>
+
+    <div class="term-grid">
+      <div class="term-item">
+        <div class="term-name">Downlink = Forward Link</div>
+        <div class="term-desc"><strong>기지국(BS) → 단말(MS)</strong> 방향. 유튜브·웹 콘텐츠를 내려받는 일이 많아 일반적으로 Uplink보다 트래픽이 훨씬 많음(영상 통화 제외).</div>
+      </div>
+      <div class="term-item">
+        <div class="term-name">Uplink = Reverse Link</div>
+        <div class="term-desc"><strong>단말(MS) → 기지국(BS)</strong> 방향. 내 목소리나 업로드 요청을 기지국으로 올려 보내는 길.</div>
+      </div>
+      <div class="term-item">
+        <div class="term-name">800 MHz vs 3.5 GHz</div>
+        <div class="term-desc">1G의 800~900 MHz 대역은 전파가 멀리 잘 도달하지만 대역폭이 좁음. 반면 현재 한국 5G는 넓은 대역폭을 얻기 위해 <strong>3.5 GHz</strong> 사용.</div>
+      </div>
+    </div>
+
+    <div class="svg-box">
+      <svg viewBox="0 0 820 215" role="img" aria-label="AMPS 링크 방향과 25MHz 832채널 분할">
+        <!-- Left: BS <-> MS -->
+        <rect x="16" y="18" width="330" height="180" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+        <text x="181" y="42" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">링크 방향 용어 (필수 암기!)</text>
+        <!-- BS -->
+        <rect x="40" y="74" width="84" height="86" rx="10" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>
+        <text x="82" y="108" text-anchor="middle" font-size="22">📡</text>
+        <text x="82" y="132" text-anchor="middle" font-size="13" font-weight="800" fill="var(--primary)">기지국</text>
+        <text x="82" y="149" text-anchor="middle" font-size="11" fill="var(--text-muted)">BS</text>
+        <!-- MS -->
+        <rect x="238" y="74" width="84" height="86" rx="10" fill="var(--secondary-soft)" stroke="var(--secondary)" stroke-width="2"/>
+        <text x="280" y="108" text-anchor="middle" font-size="22">📱</text>
+        <text x="280" y="132" text-anchor="middle" font-size="13" font-weight="800" fill="var(--secondary)">단말기</text>
+        <text x="280" y="149" text-anchor="middle" font-size="11" fill="var(--text-muted)">MS</text>
+        <!-- Arrows -->
+        <line x1="130" y1="98" x2="226" y2="98" stroke="var(--primary)" stroke-width="3"/>
+        <polygon points="226,92 236,98 226,104" fill="var(--primary)"/>
+        <text x="181" y="88" text-anchor="middle" font-size="11" font-weight="800" fill="var(--primary)">Downlink (Forward)</text>
+
+        <line x1="232" y1="136" x2="136" y2="136" stroke="var(--secondary)" stroke-width="3"/>
+        <polygon points="136,130 126,136 136,142" fill="var(--secondary)"/>
+        <text x="181" y="155" text-anchor="middle" font-size="11" font-weight="800" fill="var(--secondary)">Uplink (Reverse)</text>
+
+        <!-- Right: 25MHz -> 832 channels -->
+        <rect x="366" y="18" width="438" height="180" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+        <text x="585" y="42" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">25 MHz 대역 ÷ 30 kHz = 총 832개 채널 (FDMA)</text>
+
+        <rect x="390" y="64" width="390" height="34" rx="6" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+        <text x="585" y="86" text-anchor="middle" font-size="13" font-weight="800" fill="var(--primary)">전체 가용 대역폭: 25 MHz (약 800 MHz 대역)</text>
+
+        <!-- Split bars -->
+        <rect x="390" y="114" width="290" height="44" rx="6" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+        <text x="535" y="133" text-anchor="middle" font-size="12" font-weight="800" fill="var(--success)">대부분: Voice 채널 (FM 아날로그 변조)</text>
+        <text x="535" y="150" text-anchor="middle" font-size="11" fill="var(--text-muted)">1콜당 30 kHz + Guard band</text>
+
+        <rect x="686" y="114" width="94" height="44" rx="6" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.5"/>
+        <text x="733" y="133" text-anchor="middle" font-size="11" font-weight="800" fill="var(--amber)">Control 채널</text>
+        <text x="733" y="150" text-anchor="middle" font-size="10" fill="var(--text-muted)">디지털 변조!</text>
+
+        <text x="585" y="182" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text-muted)">※ Frequency Reuse (예: 1/7 배분)로 전국에서 832명보다 훨씬 많은 사용자 수용!</text>
+      </svg>
+    </div>
+
+    <div class="analogy-box">
+      <div class="box-label">💡 노베이스 포인트 — 왜 Control 채널만 디지털 변조일까?</div>
+      1G는 아날로그 음성이 주력이지만, "전화 걸기·끊기·채널 배정" 같은 제어 신호는 사람 목소리로 말해서 기계에 전달할 수 없습니다. 그래서 일부 <strong>Control 채널</strong>만큼은 0과 1의 <strong>디지털 신호</strong>로 변조해 전송했습니다.
+    </div>
+  </section>
+
+  <!-- SLIDE 4: 2G D-AMPS & GSM -->
+  <section class="slide" data-title="2G: D-AMPS &amp; GSM (FDD/TDD)">
+    <div class="slide-meta">
+      <span class="slide-tag">1.2 (2)~(3) 2G 디지털 음성: D-AMPS &amp; GSM</span>
+      <span class="slide-time">⏱️ 09:15 ~ 20:33</span>
+    </div>
+    <h2>2G: 미국 D-AMPS vs 유럽 GSM — FDD/TDD &amp; 숫자의 비밀</h2>
+
+    <div class="grid-2">
+      <div class="card primary">
+        <h3>🇺🇸 D-AMPS (IS-54 / IS-136)</h3>
+        <ul>
+          <li><strong>핵심 목표 — 하위 호환성(Backward-compatibility):</strong> 같은 셀 안에서 기존 1G AMPS 폰과 신형 D-AMPS 폰이 공존하도록 <strong>30 kHz 채널 폭을 그대로 유지!</strong></li>
+          <li><strong>다중 접속:</strong> <code>FDMA + TDMA</code> (30 kHz 채널 하나를 시간 슬롯으로 쪼개 여러 사용자가 번갈아 사용, QPSK 변조).</li>
+        </ul>
+        <div class="formula">7.95 kbps × 6 = 47.7 kbps + Control bits = 48.6 kbps</div>
+        <p class="small muted">음성을 PCM + 압축해 <code>7.95 kbps</code>로 만든 뒤 6개를 묶어도 48 kbps 미만인데, 사용자 구분·동기화용 <strong>Control 비트</strong>가 붙어 <strong>48.6 kbps</strong>가 됩니다.</p>
+      </div>
+
+      <div class="card secondary">
+        <h3>🇪🇺 GSM (2G 최대 메인스트림!)</h3>
+        <ul>
+          <li><strong>위상:</strong> 유럽 통합 2G 표준으로 전 세계가 채택했으며, <strong>LTE → 5G로 이어지는 정통 계보</strong>의 시초!</li>
+          <li><strong>채널:</strong> 25 MHz ÷ <strong>200 kHz</strong> = <strong>124개 채널</strong> (Uplink <code>890–915 MHz</code> / Downlink <code>935–960 MHz</code>).</li>
+          <li><strong>TDMA 프레임 계층:</strong> 8명 음성(각 13 kbps) → 1 슬롯 <strong>156.25 bits</strong> → Frame → Multiframe(120 ms 등) → Superframe.</li>
+        </ul>
+        <div class="formula">0.25 bit는 물리적으로 존재 X → 4프레임당 1비트 삽입의 평균치!</div>
+      </div>
+    </div>
+
+    <div class="prof-box">
+      <div class="box-label">💬 교수님 한마디 — ① 슬라이드 오타 정정 &amp; ② Multiplexing vs Duplexing (시험 단골!)</div>
+      <p><strong>① 오타 정정:</strong> 슬라이드 20 제목에 <code>GMS</code>라고 적혀 있으나 오타입니다. 정확한 표준명은 <strong>GSM</strong>(Global System for Mobile Communications)입니다.</p>
+      <p style="margin-bottom:0;"><strong>② Multiplexing vs Duplexing 구분:</strong> <strong>FDMA/TDMA/CDMA</strong>는 <em>여러 사용자</em>를 나누는 <strong>Multiplexing</strong>이고, <strong>FDD/TDD</strong>는 <em>Uplink와 Downlink</em>를 구분하는 <strong>Duplexing(이중화)</strong>입니다! 그래서 실제 규격은 <code>TDMA/FDD</code>, <code>CDMA/TDD</code>처럼 짝지어 표기합니다.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card success">
+        <h3>↔️ FDD (Frequency Division Duplex)</h3>
+        <p class="small" style="margin-bottom:0;">올라가는 길(Uplink: 890–915 MHz)과 내려오는 길(Downlink: 935–960 MHz)에 <strong>서로 다른 주파수</strong>를 배정. (왕복 차선이 물리적으로 분리된 고속도로)</p>
+      </div>
+      <div class="card amber">
+        <h3>⏱️ TDD (Time Division Duplex)</h3>
+        <p class="small" style="margin-bottom:0;"><strong>같은 주파수</strong>를 쓰되, 앞 시간은 Uplink, 뒤 시간은 Downlink로 <strong>시간을 나누어</strong> 교대 전송. (신호등으로 교대 통행하는 1차선 터널)</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: 2G IS-95 CDMA -->
+  <section class="slide" data-title="2G (IS-95 CDMA): 다국어 파티장">
+    <div class="slide-meta">
+      <span class="slide-tag">1.2 (4) 2G 한국 상용화: IS-95 (CDMA)</span>
+      <span class="slide-time">⏱️ 20:33 ~ 26:10</span>
+    </div>
+    <h2>2G: IS-95 (CDMA) — 다국어 파티장 &amp; Soft Handoff</h2>
+
+    <div class="warn-box">
+      <div class="box-label">⚠️ 용어 바로잡기 (교수님 강조)</div>
+      슬라이드 17에 <code>D-AMPS, GSM, and CDMA</code>라고 적혀 있지만, D-AMPS와 GSM은 <strong>시스템명</strong>이고 CDMA는 <strong>기술명</strong>입니다. 정확한 2G 시스템명은 <strong>IS-95</strong>입니다! (미국 <strong>퀄컴</strong>이 원천 기술 보유, <strong>대한민국</strong>이 세계 최초로 상용화!)
+    </div>
+
+    <div class="analogy-box">
+      <div class="box-label">🎉 교수님 비유 — 다국어 파티장 (Multi-language Party) &amp; Soft Capacity</div>
+      <p><strong>FDMA/TDMA = Hard Capacity:</strong> 방을 칸막이로 4칸 쪼개면 최대 4명만 들어갈 수 있어 수용 인원이 딱 고정(Fixed)됩니다.</p>
+      <p style="margin-bottom:0;"><strong>CDMA = Soft Capacity:</strong> 칸막이 없는 한 방에서 한국어·영어·포르투갈어 쌍이 <strong>같은 시간·같은 주파수로 동시에</strong> 말합니다(각 단말 고유 코드 W<sub>0</sub>, W<sub>1</sub>, W<sub>2</sub>로 DSSS 확산). 한국어 화자는 다른 언어를 잡음(Noise)으로 무시하고 한국어만 알아듣습니다. 몇 명까지 대화할 수 있는지는 고정되어 있지 않고 <strong>남들이 얼마나 조용히 말하느냐(전력 제어, Power Control)</strong>에 따라 유동적입니다!</p>
+    </div>
+
+    <div class="svg-box">
+      <svg viewBox="0 0 820 205" role="img" aria-label="CDMA 다국어 파티장 및 Soft Handoff 비교">
+        <!-- Left: Multi-language party -->
+        <rect x="14" y="14" width="390" height="176" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+        <text x="209" y="38" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--text)">CDMA: 같은 시간 · 같은 주파수 (코드로 구분)</text>
+        <rect x="34" y="54" width="115" height="36" rx="8" fill="var(--primary-soft)" stroke="var(--primary)"/>
+        <text x="91" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary)">🇰🇷 한국어 (W₀)</text>
+        <rect x="34" y="98" width="115" height="36" rx="8" fill="var(--secondary-soft)" stroke="var(--secondary)"/>
+        <text x="91" y="120" text-anchor="middle" font-size="12" font-weight="700" fill="var(--secondary)">🇺🇸 영어 (W₁)</text>
+        <rect x="34" y="142" width="115" height="36" rx="8" fill="var(--amber-soft)" stroke="var(--amber)"/>
+        <text x="91" y="164" text-anchor="middle" font-size="12" font-weight="700" fill="var(--amber)">🇵🇹 포르투갈 (W₂)</text>
+
+        <line x1="150" y1="72" x2="210" y2="114" stroke="var(--primary)" stroke-width="2"/>
+        <line x1="150" y1="116" x2="210" y2="116" stroke="var(--secondary)" stroke-width="2"/>
+        <line x1="150" y1="160" x2="210" y2="118" stroke="var(--amber)" stroke-width="2"/>
+
+        <circle cx="242" cy="116" r="32" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2"/>
+        <text x="242" y="112" text-anchor="middle" font-size="12" font-weight="800" fill="var(--success)">MIX</text>
+        <text x="242" y="128" text-anchor="middle" font-size="10" fill="var(--text-muted)">DSSS 확산</text>
+
+        <line x1="274" y1="116" x2="306" y2="116" stroke="var(--text-muted)" stroke-width="2"/>
+        <polygon points="306,111 315,116 306,121" fill="var(--text-muted)"/>
+
+        <rect x="316" y="78" width="74" height="76" rx="8" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+        <text x="353" y="106" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--primary)">W₀ 디코딩</text>
+        <text x="353" y="124" text-anchor="middle" font-size="10" fill="var(--text-muted)">한국어만</text>
+        <text x="353" y="139" text-anchor="middle" font-size="10" fill="var(--text-muted)">선명 복원!</text>
+
+        <!-- Right: Soft Handoff -->
+        <rect x="418" y="14" width="388" height="176" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+        <text x="612" y="38" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--text)">Soft Handoff (Make-before-Break)</text>
+
+        <!-- Two overlapping cells -->
+        <circle cx="530" cy="115" r="58" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2" stroke-dasharray="5,4"/>
+        <circle cx="694" cy="115" r="58" fill="var(--secondary-soft)" stroke="var(--secondary)" stroke-width="2" stroke-dasharray="5,4"/>
+        <text x="498" y="110" text-anchor="middle" font-size="18">📡</text>
+        <text x="498" y="130" text-anchor="middle" font-size="11" font-weight="800" fill="var(--primary)">기지국 A</text>
+        <text x="726" y="110" text-anchor="middle" font-size="18">📡</text>
+        <text x="726" y="130" text-anchor="middle" font-size="11" font-weight="800" fill="var(--secondary)">기지국 B</text>
+
+        <!-- Phone in overlap -->
+        <rect x="590" y="92" width="44" height="44" rx="10" fill="var(--success)" />
+        <text x="612" y="119" text-anchor="middle" font-size="20">📱</text>
+        <line x1="518" y1="108" x2="588" y2="112" stroke="var(--success)" stroke-width="2.5"/>
+        <line x1="706" y1="108" x2="636" y2="112" stroke="var(--success)" stroke-width="2.5"/>
+
+        <text x="612" y="176" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--success)">양쪽 기지국 신호를 동시에 잡은 채 부드럽게 전환!</text>
+      </svg>
+    </div>
+    <p class="small muted">※ FDMA/TDMA는 기존 채널을 끊고 새 채널로 옮기는 <strong>Hard Handoff</strong>지만, CDMA는 양쪽을 동시에 잡는 <strong>Soft Handoff</strong>가 가능해 통화 품질이 뛰어났고 이 장점 덕분에 3G까지 주력으로 쓰였습니다.</p>
+  </section>
+
+  <!-- SLIDE 6: 2.5G GPRS -> 3G UMTS & USIM -->
+  <section class="slide" data-title="2.5G(GPRS) → 3G(UMTS) &amp; USIM">
+    <div class="slide-meta">
+      <span class="slide-tag">1.3 (1) 음성에서 데이터로 넘어가는 다리</span>
+      <span class="slide-time">⏱️ 26:10 ~ 32:22</span>
+    </div>
+    <h2>2.5G (GPRS) → 3G (UMTS) 이원화 구조 &amp; USIM 로밍 혁신</h2>
+
+    <div class="grid-3">
+      <div class="card primary">
+        <span class="chip">2.5G</span>
+        <h3>GPRS의 등장</h3>
+        <p class="small">2G는 유선 전화망(PSTN)에 무선 기지국만 붙인 <strong>서킷 스위칭(CS)</strong>이라 작은 뉴스·게시판 데이터를 보내기엔 회선 낭비가 심했습니다.</p>
+        <p class="small" style="margin-bottom:0;">그래서 GSM 위에 <strong>P(Packet) + R(Radio)</strong>, 즉 <strong>무선 패킷 스위칭 전용망</strong>을 덧댄 <strong>GPRS</strong>가 등장했습니다.</p>
+      </div>
+
+      <div class="card secondary">
+        <span class="chip sec">3G</span>
+        <h3>CS + PS 이원화 &amp; UMTS</h3>
+        <p class="small">3G는 2G의 <strong>음성망(CS → PSTN)</strong>과 2.5G의 <strong>데이터망(PS → Internet)</strong> 두 도메인을 함께 운영하는 <strong>이원화 구조</strong>입니다.</p>
+        <p class="small" style="margin-bottom:0;"><strong>W-CDMA</strong>는 기술명이고, 이를 채택한 유럽(GSM 계보)의 3G 시스템명이 <strong>UMTS</strong>입니다. (아이폰 초기 시절!)</p>
+      </div>
+
+      <div class="card success">
+        <span class="chip ok">혁신</span>
+        <h3>USIM과 글로벌 로밍</h3>
+        <p class="small">2G 시절엔 한국(IS-95)과 유럽(GSM) 방식이 달라 출국 시 공항 로밍 센터에서 <strong>해외용 단말기 자체를 대여</strong>해야 했습니다.</p>
+        <p class="small" style="margin-bottom:0;">3G부터 통일 규격과 <strong>USIM(Universal SIM)</strong>을 도입해 칩 하나만으로 세계 어디서나 가입자를 식별·로밍하게 되었습니다.</p>
+      </div>
+    </div>
+
+    <div class="svg-box">
+      <svg viewBox="0 0 820 160" role="img" aria-label="3G CS와 PS 이원화 네트워크 구조">
+        <rect x="20" y="52" width="110" height="58" rx="10" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>
+        <text x="75" y="77" text-anchor="middle" font-size="13" font-weight="800" fill="var(--primary)">📱 3G 단말</text>
+        <text x="75" y="96" text-anchor="middle" font-size="11" fill="var(--text-muted)">+ USIM 칩</text>
+
+        <line x1="130" y1="81" x2="188" y2="81" stroke="var(--text-muted)" stroke-width="2"/>
+        <polygon points="188,76 198,81 188,86" fill="var(--text-muted)"/>
+
+        <rect x="200" y="46" width="130" height="70" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="2"/>
+        <text x="265" y="76" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">📡 기지국</text>
+        <text x="265" y="95" text-anchor="middle" font-size="11" fill="var(--text-muted)">Node B (W-CDMA)</text>
+
+        <!-- Split to CS and PS -->
+        <path d="M330,68 L415,42" stroke="var(--amber)" stroke-width="2.5" fill="none"/>
+        <polygon points="412,37 422,40 415,47" fill="var(--amber)"/>
+        <path d="M330,94 L415,120" stroke="var(--success)" stroke-width="2.5" fill="none"/>
+        <polygon points="415,115 422,122 412,125" fill="var(--success)"/>
+
+        <rect x="424" y="16" width="180" height="50" rx="9" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.8"/>
+        <text x="514" y="38" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--amber)">Circuit Switching (CS)</text>
+        <text x="514" y="55" text-anchor="middle" font-size="11" fill="var(--text-muted)">음성 통화 전용 도메인</text>
+
+        <rect x="424" y="94" width="180" height="50" rx="9" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.8"/>
+        <text x="514" y="116" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--success)">Packet Switching (PS)</text>
+        <text x="514" y="133" text-anchor="middle" font-size="11" fill="var(--text-muted)">GPRS 기반 데이터 도메인</text>
+
+        <line x1="604" y1="41" x2="658" y2="41" stroke="var(--amber)" stroke-width="2"/>
+        <line x1="604" y1="119" x2="658" y2="119" stroke="var(--success)" stroke-width="2"/>
+
+        <rect x="660" y="18" width="140" height="46" rx="9" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+        <text x="730" y="46" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--text)">☎️ 유선 전화망 (PSTN)</text>
+
+        <rect x="660" y="96" width="140" height="46" rx="9" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+        <text x="730" y="124" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--text)">🌐 Internet</text>
+      </svg>
+      <div class="svg-caption">3G(UMTS)는 음성(CS)과 데이터(PS) 길이 따로 나뉘어 있던 '과도기적 이원화 구조'였습니다.</div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: 4G LTE & STANDARDS WAR -->
+  <section class="slide" data-title="4G LTE, 표준화 전쟁 &amp; LG U+ 비화">
+    <div class="slide-meta">
+      <span class="slide-tag">1.3 (2)~(4) 4G LTE &amp; 글로벌 표준화 전쟁</span>
+      <span class="slide-time">⏱️ 32:22 ~ 46:18</span>
+    </div>
+    <h2>4G (LTE) All-IP 완성 &amp; 표준화 전쟁 (LG U+ '100% LTE' 비화)</h2>
+
+    <div class="grid-2">
+      <div class="card primary">
+        <h3>🚀 4G LTE (Long Term Evolution) 핵심 기술</h3>
+        <ul class="small">
+          <li><strong>All-IP (Packet Switching Only):</strong> 서킷 스위칭(CS)을 없애고 <strong>음성까지도 인터넷 패킷으로 변환</strong>해 전송! (5G·6G도 LTE 기반 위에서 발전)</li>
+          <li><strong>OFDMA 도입:</strong> 대용량 데이터에 불리한 CDMA를 버리고 시간·주파수 격자형 <strong>OFDMA</strong>(업링크 IFDMA 등)로 전환.</li>
+          <li><strong>고차 변조 (64-QAM 등) &amp; MIMO/MU-MIMO:</strong> 다중 안테나로 독립 스트림을 동시 전송해 속도 배가.</li>
+          <li><span class="muted">※ 교재의 <strong>SDR(Software Defined Radio)</strong>은 상용망보다 실험용에 가까워 애매한 항목이며, 슬라이드 34 Application은 위성 설명 오기재로 스킵!</span></li>
+        </ul>
+      </div>
+
+      <div class="card secondary">
+        <h3>🏛️ 표준 기구 지형: ITU vs 3GPP/3GPP2 &amp; IEEE</h3>
+        <ul class="small">
+          <li><strong>ITU (UN 산하 공적 기구, 국가 대표):</strong> 세대별 비전과 주파수 분배(<code>ITU-R</code>) 선언.<br>
+            <span class="chip">3G: IMT-2000</span> <span class="chip sec">4G: IMT-Advanced</span> <span class="chip ok">5G: IMT-2020</span>
+          </li>
+          <li><strong>3GPP vs 3GPP2 (기업 연합, 삼성·에릭슨·화웨이):</strong> 3G 시절 유럽 3GPP(UMTS) vs 미국 3GPP2로 갈렸으나 <strong>4G부터 3GPP로 천하 통일</strong>(3GPP2 소멸).</li>
+          <li><strong>IEEE 802.16 (Mobile WiMAX / KT WiBro):</strong> 인텔·삼성·KT가 국산 기술로 홍보하며 4G에 도전했으나 LTE에 밀려 도태(802.20도 소멸).</li>
+          <li>이후 <strong>5G(NR)</strong>와 <strong>6G</strong>도 6GPP 없이 계속 <strong>3GPP</strong>가 주도!</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="prof-box">
+      <div class="box-label">💬 교수님 직강 스토리 — LG U+ "우리는 100% LTE다!" 광고의 진짜 속사정</div>
+      3G 사업권 배분 당시 공정경쟁을 위해 <strong>SKT·KT는 3GPP(UMTS)</strong>를, 후발주자 <strong>LG U+는 3GPP2</strong>를 선택했습니다. 4G LTE(3GPP)가 도입되자 SKT·KT는 같은 3GPP 계열이라 과도기에 기존 3G 망과 연동(데이터는 LTE, 통화는 3G)할 수 있었지만, <strong>LG U+의 3G(3GPP2)는 LTE(3GPP)와 연동이 불가능</strong>했습니다. 즉, "우리는 100% LTE" 광고는 사실 3G 연동이 안 돼서 <strong>어쩔 수 없이 100% LTE로 깔아야 했던 구조적 배경</strong>을 마케팅으로 승화한 것입니다!
+    </div>
+  </section>
+
+  <!-- SLIDE 8: 5G 3대 KPI & 20 Gbps 현실 -->
+  <section class="slide" data-title="5G 3대 KPI &amp; 20 Gbps의 현실">
+    <div class="slide-meta">
+      <span class="slide-tag">1.4 (2) 5G 도입부: KPI &amp; 속도 비교</span>
+      <span class="slide-time">⏱️ 50:24 ~ 58:33</span>
+    </div>
+    <h2>5G 3대 KPI (eMBB · URLLC · mMTC) &amp; 20 Gbps의 현실</h2>
+
+    <div class="grid-3">
+      <div class="card primary">
+        <span class="chip">초고속 광대역</span>
+        <h3>eMBB</h3>
+        <p class="small" style="margin-bottom:0;"><strong>Enhanced Mobile Broadband</strong><br>초고화질 스트리밍·VR/AR 등 대용량 데이터 초고속 전송 (이론 비전 최대 20 Gbps).</p>
+      </div>
+      <div class="card danger">
+        <span class="chip bad">초저지연·고신뢰</span>
+        <h3>URLLC</h3>
+        <p class="small" style="margin-bottom:0;"><strong>Ultra-Reliable Low-Latency</strong><br>자율주행·원격 수술·스마트 팩토리 로봇 제어 등 1 ms급 초저지연과 극강의 신뢰성.</p>
+      </div>
+      <div class="card success">
+        <span class="chip ok">초연결 IoT</span>
+        <h3>mMTC</h3>
+        <p class="small" style="margin-bottom:0;"><strong>Massive Machine-Type Comm.</strong><br>스마트 시티 센서·계량기 등 좁은 면적에 수백만 개의 저전력 IoT 기기 동시 연결.</p>
+      </div>
+    </div>
+
+    <div class="svg-box">
+      <svg viewBox="0 0 820 195" role="img" aria-label="5G 육각형 KPI 레이더와 Wi-Fi 5G 위성 속도 비교">
+        <!-- Left: Hexagon KPI concept -->
+        <rect x="14" y="12" width="320" height="170" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+        <text x="174" y="34" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">세대별 KPI 육각형 레이더 차트</text>
+        <polygon points="174,52 224,78 224,128 174,154 124,128 124,78" fill="none" stroke="var(--border)" stroke-width="1.5"/>
+        <polygon points="174,62 216,84 212,122 174,142 136,122 138,84" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>
+        <text x="174" y="48" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--primary)">User Data Rate</text>
+        <text x="232" y="80" text-anchor="start" font-size="10" font-weight="700" fill="var(--text-muted)">Mobility</text>
+        <text x="232" y="132" text-anchor="start" font-size="10" font-weight="700" fill="var(--text-muted)">Latency</text>
+        <text x="174" y="168" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-muted)">Energy / bit</text>
+        <text x="116" y="132" text-anchor="end" font-size="10" font-weight="700" fill="var(--text-muted)">Density</text>
+        <text x="116" y="80" text-anchor="end" font-size="10" font-weight="700" fill="var(--secondary)">Anywhere(6G)</text>
+
+        <!-- Right: Data Rate vs Coverage -->
+        <rect x="350" y="12" width="456" height="170" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+        <text x="578" y="34" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">Data Rate vs Coverage 현실 비교 (교수님 팩트체크)</text>
+
+        <!-- Bars -->
+        <text x="368" y="66" font-size="11.5" font-weight="700" fill="var(--text)">5G 비전 (홍보)</text>
+        <rect x="478" y="52" width="290" height="20" rx="5" fill="var(--border)"/>
+        <rect x="478" y="52" width="290" height="20" rx="5" fill="var(--primary-soft)" stroke="var(--primary)" stroke-dasharray="4,3"/>
+        <text x="760" y="66" text-anchor="end" font-size="11" font-weight="800" fill="var(--primary)">20 Gbps (이론치)</text>
+
+        <text x="368" y="98" font-size="11.5" font-weight="700" fill="var(--text)">5G 상용 현실</text>
+        <rect x="478" y="84" width="290" height="20" rx="5" fill="var(--border)"/>
+        <rect x="478" y="84" width="112" height="20" rx="5" fill="var(--primary)"/>
+        <text x="598" y="98" font-size="11" font-weight="800" fill="var(--text)">잘 나와야 7~8 Gbps</text>
+
+        <text x="368" y="130" font-size="11.5" font-weight="700" fill="var(--text)">Wi-Fi (802.11ax)</text>
+        <rect x="478" y="116" width="290" height="20" rx="5" fill="var(--border)"/>
+        <rect x="478" y="116" width="203" height="20" rx="5" fill="var(--secondary)"/>
+        <text x="688" y="130" font-size="11" font-weight="800" fill="var(--text)">최대 14 Gbps (11M→54M→)</text>
+
+        <text x="368" y="162" font-size="11.5" font-weight="700" fill="var(--text)">위성 (Starlink)</text>
+        <rect x="478" y="148" width="290" height="20" rx="5" fill="var(--border)"/>
+        <rect x="478" y="148" width="38" height="20" rx="5" fill="var(--success)"/>
+        <text x="524" y="162" font-size="11" font-weight="800" fill="var(--success)">~100 Mbps (커버리지는 우주급!)</text>
+      </svg>
+    </div>
+
+    <div class="prof-box">
+      <div class="box-label">💬 교수님 한마디 — 스마트폰 안의 수많은 라디오 &amp; 20 Gbps의 진실</div>
+      <ul class="small" style="margin-bottom:0;">
+        <li><strong>단말(UE, User Equipment) 내부:</strong> 스마트폰 1대 안에는 하위 호환용 2G~5G Cellular 라디오가 <strong>5개 안팎</strong> 들어가고, 여기에 Wi-Fi, Bluetooth, UWB, NFC, 위성 모듈까지 함께 탑재됩니다.</li>
+        <li><strong>5G 20 Gbps의 허와 실:</strong> IMT-2020 비전과 광고에선 최대 20 Gbps를 외쳤지만, <code>28 GHz</code> 광대역 운용이 현실적으로 어려워 상용화 6~7년이 지난 지금도 <strong>7~8 Gbps도 잘 나와야 나오는 수준</strong>입니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: 6G Q&A -->
+  <section class="slide" data-title="6G Q&amp;A &amp; 기술·수요 딜레마">
+    <div class="slide-meta">
+      <span class="slide-tag">1.4 (1) 미래 통신: 6G 현황 Q&amp;A</span>
+      <span class="slide-time">⏱️ 46:18 ~ 50:24</span>
+    </div>
+    <h2>6G 현황 Q&amp;A: 무엇이 달라지고, 왜 서두르지 않을까?</h2>
+
+    <div class="grid-3">
+      <div class="card primary">
+        <h3>🛰️ ① 저궤도 위성 (LEO)</h3>
+        <p class="small" style="margin-bottom:0;">지상 기지국을 세우기 어려운 아마존 밀림·아프리카·해상·국방 영역까지 커버하는 <strong>3차원 통신(Anywhere Access)</strong> 연계.</p>
+      </div>
+      <div class="card secondary">
+        <h3>📡 ② 기지국 센싱 (ISAC)</h3>
+        <p class="small" style="margin-bottom:0;">전파를 단순 통신뿐 아니라 주변 물체·움직임을 감지하는 <strong>센싱(레이더처럼)</strong>에도 동시 활용해 새로운 수익 모델 발굴.</p>
+      </div>
+      <div class="card success">
+        <h3>🤖 ③ AI 지원 (AI-Native)</h3>
+        <p class="small" style="margin-bottom:0;">네트워크 트래픽 제어·자원 스케줄링·전력 최적화 전반에 <strong>AI</strong>를 네이티브로 결합.</p>
+      </div>
+    </div>
+
+    <div class="card amber" style="margin-top:14px;">
+      <h3>📻 6G 유력 주파수: 왜 28 GHz가 아니라 6~7 GHz일까?</h3>
+      <p class="small" style="margin-bottom:0;">5G에서 시도했던 <strong>28 GHz (mmWave)</strong>는 직진성이 너무 강하고 장애물에 약해 아웃도어(야외) 운용이 극도로 어렵습니다(실내·공장 등 제한 영역만 활용). 그래서 6G는 전파 도달성과 대역폭의 균형이 맞는 <strong>6~7 GHz 대역</strong>이 가장 유력합니다.</p>
+    </div>
+
+    <div class="prof-box">
+      <div class="box-label">💬 학생 Q&amp;A &amp; 교수님 통찰 — "월 5만 원 내던 통신비를 15만 원 낼까요?"</div>
+      <p>인터넷이 없다가 처음 생긴 시절이나 LTE의 임팩트와 달리, 이제는 속도만 더 빨라진다고 소비자가 월 <strong>5만 원</strong> 내던 요금을 <strong>15만 원</strong>씩 지불하지 않습니다. 그래서 6G 표준을 만드는 것 자체보다 <strong>시장 성공·비용 절감·에너지 절감</strong>이 핵심이며, 업계도 페이스를 조절 중입니다.</p>
+      <p style="margin-bottom:0;"><strong>명언:</strong> <em>"기술이 앞서고 수요가 안 따라오면 애매하지만, 수요가 먼저 가면 기술은 자연스럽게 따라온다."</em></p>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: OFDMA & PRB INTERACTIVE WIDGET -->
+  <section class="slide" data-title="OFDMA &amp; 4G vs 5G PRB 인터랙티브">
+    <div class="slide-meta">
+      <span class="slide-tag">1.4 (3) Multiple Access &amp; OFDMA PRB 스케줄링</span>
+      <span class="slide-time">⏱️ 58:33 ~ 64:43</span>
+    </div>
+    <h2>OFDMA &amp; 4G vs 5G PRB 격자 (인터랙티브 비교)</h2>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>🧩 Multiple Access 3대 분류</h3>
+        <ol class="small" style="margin-bottom:0;">
+          <li><strong>Channel partitioning:</strong> FDMA, TDMA (자원 분할)</li>
+          <li><strong>Random access:</strong> ALOHA, Wi-Fi의 CSMA/CA</li>
+          <li><strong>Taking turns:</strong> Controller가 차례를 할당</li>
+        </ol>
+      </div>
+      <div class="card primary">
+        <h3>🌊 FDM vs OFDM (직교성의 마법)</h3>
+        <p class="small" style="margin-bottom:0;">FDM은 간섭을 막으려 채널 사이를 넓게 띄우지만, <strong>OFDM</strong>은 서브캐리어 스펙트럼이 살짝 <strong>중첩(Overlap)</strong>되어도 신호 처리로 <strong>직교성(Orthogonality)</strong>을 보장해 훨씬 촘촘하게 채워 넣습니다.</p>
+      </div>
+    </div>
+
+    <!-- Interactive Widget 2 -->
+    <div class="widget-panel">
+      <div class="widget-header">
+        <span class="widget-title">🎛️ 인터랙티브 위젯 2: 4G LTE vs 5G NR OFDMA PRB 그리드</span>
+        <span class="small muted">세대와 5G 서브캐리어 간격(SCS)을 눌러 격자 변화를 확인하세요!</span>
+      </div>
+
+      <div class="prb-controls">
+        <button type="button" class="toggle-btn active" id="btnPrb4g">4G LTE PRB (84 RE)</button>
+        <button type="button" class="toggle-btn" id="btnPrb5g">5G NR PRB (168 RE)</button>
+        <span class="small muted" style="margin-left:6px;">5G SCS 선택:</span>
+        <button type="button" class="toggle-btn sec scs-btn active" data-scs="15" disabled>15 kHz</button>
+        <button type="button" class="toggle-btn sec scs-btn" data-scs="30" disabled>30 kHz</button>
+        <button type="button" class="toggle-btn sec scs-btn" data-scs="60" disabled>60 kHz</button>
+        <button type="button" class="toggle-btn sec scs-btn" data-scs="120" disabled>120 kHz</button>
+      </div>
+
+      <div class="svg-box" style="margin:0;">
+        <svg id="prbSvg" viewBox="0 0 820 265" role="img" aria-label="4G vs 5G OFDMA PRB 인터랙티브 그리드"></svg>
+      </div>
+
+      <div class="prb-stats" id="prbStats">
+        <div class="stat-pill"><div class="lbl">시간 길이 (심볼)</div><div class="val" id="statTime">0.5 ms (7 심볼)</div></div>
+        <div class="stat-pill"><div class="lbl">주파수 (서브캐리어)</div><div class="val" id="statSub">12개 (15 kHz 고정)</div></div>
+        <div class="stat-pill"><div class="lbl">총 자원 요소 (RE)</div><div class="val" id="statRe">7 × 12 = 84 RE</div></div>
+        <div class="stat-pill"><div class="lbl">기본 대역폭 / 용도</div><div class="val" id="statBw">20 MHz (스마트폰)</div></div>
+      </div>
+    </div>
+
+    <div class="prof-box">
+      <div class="box-label">💬 교수님 한마디 — 장비 벤더(삼성·화웨이·에릭슨)의 진짜 경쟁력은?</div>
+      <code>15 / 30 / 60 / 120 kHz</code> SCS와 PRB 격자 규격은 <strong>표준</strong>이라 모든 회사가 똑같습니다. 하지만 이 PRB 격자를 누구에게 어떤 순서로 배분할지 정하는 <strong>스케줄링 알고리즘</strong>은 <strong>비표준(기업 노하우)</strong> 영역이며, 이것이 기지국 장비의 성능과 가격을 좌우합니다!
+    </div>
+  </section>
+
+  <!-- SLIDE 11: 5G ARCHITECTURE RAN / CORE / CUPS -->
+  <section class="slide" data-title="5G 구조: RAN vs Core &amp; CUPS">
+    <div class="slide-meta">
+      <span class="slide-tag">1.4 (4) 5G 전체 네트워크 아키텍처</span>
+      <span class="slide-time">⏱️ 64:43 ~ 73:24</span>
+    </div>
+    <h2>5G 아키텍처: RAN (gNB) vs 5G Core &amp; CUPS (CP/UP 분리)</h2>
+
+    <div class="grid-2">
+      <div class="card primary">
+        <h3>📡 RAN (Radio Access Network, Edge)</h3>
+        <ul class="small" style="margin-bottom:0;">
+          <li>단말 입장 First wireless hop / 망 입장 Last hop (무선 Link Layer).</li>
+          <li>구성: <strong>UE</strong>(단말) ↔ <strong>NR</strong>(5G 무선) ↔ <strong>gNB</strong>(5G 기지국).</li>
+          <li><strong>기지국 명칭 변천사 (암기!):</strong><br>
+            <code>BS</code> (초기) → <code>Node B</code> (3G) → <code>eNB</code> (4G LTE) → <strong><code>gNB</code></strong> (5G, next-gen Node B). 삼성·에릭슨·노키아·화웨이의 주무대!</li>
+        </ul>
+      </div>
+      <div class="card secondary">
+        <h3>🧠 5G Core Network (All-IP 중심망)</h3>
+        <ul class="small" style="margin-bottom:0;">
+          <li>사업자(SKT·KT·LGU+)가 관리하며, <strong>하나의 Core에 다수의 RAN</strong>이 연결되고 뒤로 인터넷이 이어짐.</li>
+          <li><strong>Control Plane (CP):</strong> 초기 접속 제어 <strong><code>AMF</code></strong>, 인증 <strong><code>AUSF</code></strong>, 과금·시그널링 담당.</li>
+          <li><strong>User Plane (UP):</strong> 실제 사용자 데이터 패킷이 흘러가는 고속도로.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Interactive CUPS Demo -->
+    <div class="widget-panel">
+      <div class="widget-header">
+        <span class="widget-title">⚡ 인터랙티브 데모: CUPS (Control &amp; User Plane Separation)</span>
+        <div>
+          <button type="button" class="toggle-btn active" id="btnCupsNormal">평상시 트래픽</button>
+          <button type="button" class="toggle-btn sec" id="btnCupsSpike">🔥 유튜브·데이터 트래픽 폭증!</button>
+        </div>
+      </div>
+
+      <div class="svg-box" style="margin:0;">
+        <svg id="cupsSvg" viewBox="0 0 820 195" role="img" aria-label="5G RAN Core CUPS 아키텍처"></svg>
+      </div>
+      <p class="small" id="cupsDesc" style="margin:10px 0 0; font-weight:600; color:var(--text-muted);">
+        CUPS 분리 이유 ① <strong>독립적 Scale-in / Scale-out:</strong> 트래픽 폭증 시 UP만 독립 증설(CP 유지로 비용 절감) · ② <strong>배치 탄력성:</strong> UP는 엣지 가까이, CP는 중앙에 자유 배치!
+      </p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>구분</th>
+            <th>1G (AMPS)</th>
+            <th>2G (D-AMPS / GSM / IS-95)</th>
+            <th>3G (UMTS)</th>
+            <th>4G (LTE)</th>
+            <th>5G (NR)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>스위칭</strong></td>
+            <td>Circuit</td>
+            <td>Circuit (2.5G GPRS: Packet)</td>
+            <td>CS + PS 이원화</td>
+            <td>All-IP (Packet Only)</td>
+            <td>Packet + <strong>CUPS</strong></td>
+          </tr>
+          <tr>
+            <td><strong>다중접속</strong></td>
+            <td>FDMA</td>
+            <td>FDMA+TDMA / <strong>CDMA</strong></td>
+            <td>W-CDMA</td>
+            <td><strong>OFDMA</strong> (84 RE)</td>
+            <td><strong>OFDMA</strong> (168 RE, 유연 SCS)</td>
+          </tr>
+          <tr>
+            <td><strong>기지국 / 비전</strong></td>
+            <td>BS / 지역 독자</td>
+            <td>BS / 북미·유럽 분화</td>
+            <td>Node B / IMT-2000</td>
+            <td>eNB / IMT-Advanced</td>
+            <td><strong>gNB</strong> / IMT-2020</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SLIDE 12: 30초 복습 퀴즈 -->
+  <section class="slide" data-title="⏱️ 30초 복습 퀴즈">
+    <div class="slide-meta">
+      <span class="slide-tag">마무리 점검 · 4문항</span>
+      <span class="slide-time">카드를 클릭하면 정답과 해설이 펼쳐집니다</span>
+    </div>
+    <h2>⏱️ 30초 복습 퀴즈 (09강 핵심 체크)</h2>
+
+    <div class="quiz-card" onclick="this.classList.toggle('open')">
+      <div class="quiz-q">Q1. 다음 중 링크 방향과 이중화(Duplexing) 방식에 대한 설명으로 <u>틀린</u> 것은?</div>
+      <ul class="quiz-opts">
+        <li>① 기지국에서 단말로 내려가는 방향을 Downlink 또는 Forward link라고 한다.</li>
+        <li>② FDD는 Uplink와 Downlink에 서로 다른 주파수 대역을 할당하는 방식이다.</li>
+        <li>③ TDD는 같은 주파수 대역을 사용하되 시간을 나누어 Uplink와 Downlink를 구분한다.</li>
+        <li>④ FDMA와 TDMA는 Uplink와 Downlink를 구분하는 Duplexing 기법이고, FDD와 TDD는 다중 사용자를 구분하는 Multiplexing 기법이다.</li>
+      </ul>
+      <div class="quiz-hint">👉 클릭해서 정답 확인하기</div>
+      <div class="quiz-ans"><strong>정답: ④</strong><br>정반대입니다! <strong>FDMA/TDMA/CDMA</strong>가 여러 사용자를 구분하는 <strong>Multiplexing(다중 접속)</strong>이고, <strong>FDD/TDD</strong>가 Uplink/Downlink를 구분하는 <strong>Duplexing(이중화)</strong>입니다.</div>
+    </div>
+
+    <div class="quiz-card" onclick="this.classList.toggle('open')">
+      <div class="quiz-q">Q2. 2G 이동통신 표준들에 대한 설명으로 <u>옳은</u> 것을 모두 고르면?</div>
+      <ul class="quiz-opts">
+        <li>(가) D-AMPS는 기존 아날로그 AMPS와의 하위 호환성을 유지하기 위해 30 kHz 채널을 그대로 쓰고 TDMA를 결합했다.</li>
+        <li>(나) GSM 프레임 계산에서 나오는 156.25 bits는 실제로 0.25 bit 단위의 물리 신호를 전송하기 때문이다.</li>
+        <li>(다) IS-95(CDMA)는 타 사용자의 신호가 곧 노이즈로 작용하므로 수용 용량이 유동적인 Soft Capacity 특성을 가진다.</li>
+        <li>(라) CDMA는 셀 이동 시 기존 연결을 끊고 새 채널을 잡는 Hard Handoff만 가능하다.</li>
+      </ul>
+      <div class="quiz-hint">👉 클릭해서 정답 확인하기</div>
+      <div class="quiz-ans"><strong>정답: (가), (다)</strong><br>(나) 0.25 bit는 물리적으로 존재하지 않으며, 여러 프레임에 걸쳐 제어 비트가 들어가 1프레임당 <strong>평균</strong>을 낸 값입니다. (라) CDMA는 양쪽 기지국 신호를 동시에 잡은 채 전환하는 <strong>Soft Handoff</strong>가 가능합니다.</div>
+    </div>
+
+    <div class="quiz-card" onclick="this.classList.toggle('open')">
+      <div class="quiz-q">Q3. 3G에서 LG U+가 4G LTE를 도입하면서 "100% LTE" 마케팅을 펼칠 수밖에 없었던 근본적인 기술·표준적 배경은?</div>
+      <ul class="quiz-opts">
+        <li>① LG U+가 채택했던 3G(3GPP2) 망이 4G LTE(3GPP) 망과 호환·연동되지 않는 다른 계열이었기 때문이다.</li>
+        <li>② LG U+가 당시 IEEE 802.16(WiBro)을 메인 3G 망으로 운영하고 있었기 때문이다.</li>
+        <li>③ SKT와 KT는 All-IP를 지원하지 않는 2.5G GPRS만 사용했기 때문이다.</li>
+        <li>④ LG U+만 단독으로 28 GHz 밀리미터웨이브 대역을 할당받았기 때문이다.</li>
+      </ul>
+      <div class="quiz-hint">👉 클릭해서 정답 확인하기</div>
+      <div class="quiz-ans"><strong>정답: ①</strong><br>SKT/KT는 같은 3GPP 계열(UMTS)이라 3G-LTE 연동이 가능했지만, LG U+는 3GPP2 계열이라 LTE(3GPP)와 연동이 불가능해 100% LTE 망으로 구축해야 했습니다.</div>
+    </div>
+
+    <div class="quiz-card" onclick="this.classList.toggle('open')">
+      <div class="quiz-q">Q4. 5G 네트워크의 PRB 및 코어 구조에 관한 설명으로 <u>틀린</u> 것은?</div>
+      <ul class="quiz-opts">
+        <li>① 4G PRB는 0.5 ms × 12 서브캐리어로 84개의 RE를 가지며, 5G PRB는 1 ms × 12 서브캐리어로 168개의 RE를 가진다.</li>
+        <li>② 5G는 다양한 산업 도메인(로봇, IoT 등)을 수용하기 위해 15 / 30 / 60 / 120 kHz 등 다양한 서브캐리어 간격(SCS)을 지원한다.</li>
+        <li>③ 5G 기지국은 eNB라 부르며, 4G LTE 기지국은 gNB라 부른다.</li>
+        <li>④ CUPS를 통해 Control Plane과 User Plane을 분리하면 사용자 데이터 폭증 시 User Plane 용량만 독립적으로 확장할 수 있다.</li>
+      </ul>
+      <div class="quiz-hint">👉 클릭해서 정답 확인하기</div>
+      <div class="quiz-ans"><strong>정답: ③</strong><br>반대입니다! <strong>4G LTE 기지국이 <code>eNB</code></strong>이고, <strong>5G 기지국이 <code>gNB</code></strong>(next-generation Node B)입니다. (3G는 Node B).</div>
+    </div>
+
+    <div class="quiz-actions">
+      <button type="button" class="nav-btn" id="btnToggleAllQuiz">📖 전체 정답 펼치기</button>
+      <button type="button" class="btn-success" id="btnCompleteBottom">🎉 이 회차 학습 완료 표시</button>
+      <a class="btn-primary" href="10_261208.html">다음 회차 (10강) 바로가기 →</a>
+    </div>
+  </section>
+
+</main>
+
+<nav class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button type="button" class="nav-btn" id="btnPrev">← 이전</button>
+    <div class="dots-bar" id="dotsBar"></div>
+    <button type="button" class="nav-btn" id="btnNext">다음 →</button>
+  </div>
+</nav>
+
+<script>
+(function () {
+  var LECTURE_ID = '09';
+  var THEME_KEY = 'dn_final_theme_v1';
+  var COMP_KEY = 'dn_final_completed_v1';
+
+  // --- Theme ---
+  var btnTheme = document.getElementById('btnTheme');
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    btnTheme.textContent = theme === 'dark' ? '☀️' : '🌙';
+  }
+  var savedTheme = localStorage.getItem(THEME_KEY) || 'light';
+  applyTheme(savedTheme);
+  btnTheme.addEventListener('click', function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(THEME_KEY, next);
+    applyTheme(next);
+  });
+
+  // --- Completion ---
+  var btnCompTop = document.getElementById('btnCompleteTop');
+  var btnCompBot = document.getElementById('btnCompleteBottom');
+  function getCompletedMap() {
+    try { return JSON.parse(localStorage.getItem(COMP_KEY) || '{}'); }
+    catch (e) { return {}; }
+  }
+  function renderCompleted() {
+    var done = !!getCompletedMap()[LECTURE_ID];
+    btnCompTop.classList.toggle('done', done);
+    btnCompTop.textContent = done ? '✓ 학습 완료됨' : '✓ 학습 완료';
+    if (btnCompBot) {
+      btnCompBot.classList.toggle('done', done);
+      btnCompBot.textContent = done ? '✅ 09강 학습 완료!' : '🎉 이 회차 학습 완료 표시';
+    }
+  }
+  function toggleCompleted() {
+    var map = getCompletedMap();
+    map[LECTURE_ID] = !map[LECTURE_ID];
+    localStorage.setItem(COMP_KEY, JSON.stringify(map));
+    renderCompleted();
+  }
+  btnCompTop.addEventListener('click', toggleCompleted);
+  if (btnCompBot) btnCompBot.addEventListener('click', toggleCompleted);
+  renderCompleted();
+
+  // --- Slides ---
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var dotsBar = document.getElementById('dotsBar');
+  var progressFill = document.getElementById('progressFill');
+  var btnPrev = document.getElementById('btnPrev');
+  var btnNext = document.getElementById('btnNext');
+  var cur = 0;
+
+  slides.forEach(function (s, idx) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dot-btn';
+    b.textContent = String(idx + 1);
+    b.title = (idx + 1) + '. ' + (s.getAttribute('data-title') || '');
+    b.addEventListener('click', function () { goSlide(idx); });
+    dotsBar.appendChild(b);
+  });
+  var counter = document.createElement('span');
+  counter.className = 'page-counter';
+  dotsBar.appendChild(counter);
+
+  function goSlide(idx) {
+    if (idx < 0) idx = 0;
+    if (idx >= slides.length) idx = slides.length - 1;
+    cur = idx;
+    slides.forEach(function (s, i) {
+      s.classList.toggle('active', i === cur);
+    });
+    var dots = dotsBar.querySelectorAll('.dot-btn');
+    for (var i = 0; i < dots.length; i++) {
+      dots[i].classList.toggle('active', i === cur);
+    }
+    counter.textContent = (cur + 1) + ' / ' + slides.length;
+    progressFill.style.width = (((cur + 1) / slides.length) * 100).toFixed(2) + '%';
+    btnPrev.disabled = cur === 0;
+    btnNext.disabled = cur === slides.length - 1;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  window.goSlide = goSlide;
+
+  btnPrev.addEventListener('click', function () { goSlide(cur - 1); });
+  btnNext.addEventListener('click', function () { goSlide(cur + 1); });
+
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target && e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); goSlide(cur + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goSlide(cur - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); goSlide(0); }
+    else if (e.key === 'End') { e.preventDefault(); goSlide(slides.length - 1); }
+  });
+
+  goSlide(0);
+
+  // --- Widget 1: 1G -> 5G Evolution Timeline ---
+  var GEN_DATA = {
+    '1g': {
+      title: '1G — AMPS (아날로그 음성 시대)',
+      coreTech: '아날로그 FM 음성 변조 · Circuit Switching · 25 MHz → 30 kHz × 832채널 (800 MHz 대역)',
+      access: 'FDMA (통화 1건당 30 kHz 주파수 1칸 독점)',
+      paradigm: '순수 음성 통화 전용 ("회장님들의 벽돌폰", Control 채널만 디지털 변조)',
+      profNote: '"1G에서 2G로 넘어갈 때의 핵심 변화는 아날로그에서 디지털 통신으로의 전환입니다. 기지국→단말은 Downlink(Forward), 반대는 Uplink(Reverse)!"'
+    },
+    '2g': {
+      title: '2G — D-AMPS · GSM · IS-95 (디지털 음성 시대)',
+      coreTech: '디지털 음성 압축 · Circuit Switching (2.5G GPRS로 패킷 덧대기) · FDD/TDD 이중화',
+      access: 'D-AMPS & GSM: FDMA + TDMA / IS-95: CDMA (DSSS, Soft Capacity & Soft Handoff)',
+      paradigm: '고품질 디지털 음성 + 문자(SMS) · 한국은 IS-95(CDMA) 세계 최초 상용화, 유럽 GSM이 글로벌 메인스트림',
+      profNote: '"CDMA는 다국어 파티장! 다른 언어는 잡음으로 무시하고 내 코드만 듣기 때문에 수용 인원이 유동적인 Soft Capacity가 됩니다."'
+    },
+    '3g': {
+      title: '3G — UMTS / IMT-2000 (음성 + 데이터 이원화)',
+      coreTech: 'CS(음성→PSTN) + PS(데이터→Internet) 이원화 코어 · USIM 글로벌 로밍 · 기지국 Node B',
+      access: 'W-CDMA (유럽 3GPP UMTS) vs CDMA2000 (미국 3GPP2)',
+      paradigm: 'Voice뿐 아니라 본격적인 Data 지원 시작 (아이폰 초기 시절, 여전히 음성이 중심)',
+      profNote: '"2G 때는 해외 갈 때 공항에서 단말기 자체를 빌렸지만, 3G부터 USIM 카드 하나로 전 세계 로밍이 가능해졌습니다."'
+    },
+    '4g': {
+      title: '4G — LTE / IMT-Advanced (All-IP 데이터 중심)',
+      coreTech: 'All-IP (Packet Switching Only, 음성도 패킷화) · 64-QAM 고차 변조 · MIMO · 기지국 eNB',
+      access: 'OFDMA (PRB: 0.5 ms × 12 서브캐리어 = 84 RE, 15 kHz 고정)',
+      paradigm: 'Data 중심 서비스 완성 · 3GPP로 천하 통일 (3GPP2 및 IEEE 802.16 WiMAX/WiBro 도태)',
+      profNote: '"LTE는 정말 잘 설계된 망이라 5G·6G도 모두 LTE 기반 위에서 발전합니다. LG U+의 100% LTE 광고는 3GPP2 비호환성 때문이었죠!"'
+    },
+    '5g': {
+      title: '5G — NR / IMT-2020 (초고속·초저지연·초연결 산업 융합)',
+      coreTech: '3대 KPI (eMBB/URLLC/mMTC) · 5G Core + CUPS (CP/UP 분리) · 기지국 gNB · 기본 100 MHz',
+      access: 'OFDMA + 유연한 SCS (15/30/60/120 kHz, PRB: 1 ms × 12 = 168 RE)',
+      paradigm: '스마트폰을 넘어 자율주행·로봇·스마트 팩토리·IoT 등 다양한 산업 도메인 수용',
+      profNote: '"홍보치 20 Gbps와 달리 현실은 7~8 Gbps 수준! 5G의 진짜 강점은 유연한 PRB 스케줄링과 CP/UP 분리(CUPS)입니다."'
+    }
+  };
+
+  var genDetail = document.getElementById('genDetail');
+  var genTabs = document.querySelectorAll('#genTabs .gen-tab');
+  function renderGen(key) {
+    var d = GEN_DATA[key];
+    genDetail.innerHTML =
+      '<h3>' + d.title + '</h3>' +
+      '<div class="gen-detail-grid">' +
+        '<div class="gen-kv"><div class="gen-k">🔧 핵심 기술</div><div class="gen-v">' + d.coreTech + '</div></div>' +
+        '<div class="gen-kv"><div class="gen-k">📶 다중접속 방식</div><div class="gen-v">' + d.access + '</div></div>' +
+        '<div class="gen-kv" style="grid-column: 1 / -1;"><div class="gen-k">🌍 서비스 패러다임</div><div class="gen-v">' + d.paradigm + '</div></div>' +
+      '</div>' +
+      '<div class="prof-box" style="margin:0;"><div class="box-label">💬 교수님 한줄 요약</div>' + d.profNote + '</div>';
+  }
+  for (var g = 0; g < genTabs.length; g++) {
+    genTabs[g].addEventListener('click', function () {
+      for (var k = 0; k < genTabs.length; k++) genTabs[k].classList.remove('active');
+      this.classList.add('active');
+      renderGen(this.getAttribute('data-gen'));
+    });
+  }
+  renderGen('1g');
+
+  // --- Widget 2: 4G vs 5G OFDMA PRB Interactive SVG ---
+  var prbSvg = document.getElementById('prbSvg');
+  var btnPrb4g = document.getElementById('btnPrb4g');
+  var btnPrb5g = document.getElementById('btnPrb5g');
+  var scsBtns = document.querySelectorAll('.scs-btn');
+  var statTime = document.getElementById('statTime');
+  var statSub = document.getElementById('statSub');
+  var statRe = document.getElementById('statRe');
+  var statBw = document.getElementById('statBw');
+
+  var prbMode = '4g';
+  var prbScs = 15;
+  var SCS_INFO = {
+    15: { slot: '1 ms (14 심볼)', use: '100 MHz · 넓은 커버리지 (mMTC/기본)' },
+    30: { slot: '0.5 ms 슬롯×2 (1 ms 기준 14심볼)', use: '100 MHz · 3.5 GHz 주력 (eMBB)' },
+    60: { slot: '0.25 ms 슬롯 (초저지연 유리)', use: '100 MHz · 고속/저지연 (URLLC)' },
+    120: { slot: '0.125 ms 슬롯 (mmWave용)', use: '28 GHz 등 초광대역 · 초저지연' }
+  };
+
+  function renderPrb() {
+    var cols = prbMode === '4g' ? 7 : 14;
+    var rows = 12;
+    var startX = 95;
+    var startY = 38;
+    var cellW = prbMode === '4g' ? 46 : 42;
+    var cellH = 14;
+    var gridW = cols * cellW;
+    var gridH = rows * cellH;
+    var accent = prbMode === '4g' ? 'var(--primary)' : 'var(--secondary)';
+    var fillSoft = prbMode === '4g' ? 'var(--primary-soft)' : 'var(--secondary-soft)';
+
+    var svg = [];
+    // Axes
+    svg.push('<line x1="75" y1="' + (startY - 12) + '" x2="75" y2="' + (startY + gridH + 10) + '" stroke="var(--text-muted)" stroke-width="2"/>');
+    svg.push('<polygon points="75,' + (startY - 18) + ' 70,' + (startY - 8) + ' 80,' + (startY - 8) + '" fill="var(--text-muted)"/>');
+    svg.push('<text x="36" y="' + (startY + gridH / 2) + '" text-anchor="middle" font-size="12" font-weight="800" fill="var(--text)">주파수</text>');
+    svg.push('<text x="36" y="' + (startY + gridH / 2 + 16) + '" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">12 서브캐리어</text>');
+
+    svg.push('<line x1="75" y1="' + (startY + gridH + 10) + '" x2="' + (startX + gridW + 30) + '" y2="' + (startY + gridH + 10) + '" stroke="var(--text-muted)" stroke-width="2"/>');
+    svg.push('<polygon points="' + (startX + gridW + 36) + ',' + (startY + gridH + 10) + ' ' + (startX + gridW + 26) + ',' + (startY + gridH + 5) + ' ' + (startX + gridW + 26) + ',' + (startY + gridH + 15) + '" fill="var(--text-muted)"/>');
+    svg.push('<text x="' + (startX + gridW / 2) + '" y="' + (startY + gridH + 34) + '" text-anchor="middle" font-size="12" font-weight="800" fill="' + accent + '">시간축 (Time): ' + (prbMode === '4g' ? '0.5 ms (7 심볼)' : '1 ms (14 심볼, 4G의 2배 길이)') + '</text>');
+
+    // Title
+    var titleTxt = prbMode === '4g'
+      ? '4G LTE PRB = 7 심볼 × 12 서브캐리어 (15 kHz 고정) = 84 RE'
+      : '5G NR PRB = 14 심볼 × 12 서브캐리어 (SCS ' + prbScs + ' kHz 선택) = 168 RE';
+    svg.push('<text x="410" y="20" text-anchor="middle" font-size="13.5" font-weight="800" fill="' + accent + '">' + titleTxt + '</text>');
+
+    // Grid cells (REs)
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        var x = startX + c * cellW;
+        var y = startY + r * cellH;
+        var isControl = (c === 0 && (r % 3 === 0));
+        var cFill = isControl ? 'var(--amber-soft)' : fillSoft;
+        var cStroke = isControl ? 'var(--amber)' : accent;
+        svg.push('<rect x="' + x + '" y="' + y + '" width="' + (cellW - 2) + '" height="' + (cellH - 2) + '" rx="2.5" fill="' + cFill + '" stroke="' + cStroke + '" stroke-width="1"/>');
+      }
+    }
+
+    // Side annotation for 4G to show extra space vs 5G
+    if (prbMode === '4g') {
+      var boxX = startX + gridW + 36;
+      svg.push('<rect x="' + boxX + '" y="56" width="330" height="128" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>');
+      svg.push('<text x="' + (boxX + 165) + '" y="84" text-anchor="middle" font-size="13" font-weight="800" fill="var(--primary)">4G LTE PRB 특징</text>');
+      svg.push('<text x="' + (boxX + 20) + '" y="110" font-size="11.5" fill="var(--text)">• 격자 점 1개 = 변조 심볼 1개 (RE)</text>');
+      svg.push('<text x="' + (boxX + 20) + '" y="132" font-size="11.5" fill="var(--text)">• 서브캐리어 간격 15 kHz 고정</text>');
+      svg.push('<text x="' + (boxX + 20) + '" y="154" font-size="11.5" fill="var(--text)">• 기본 대역폭 20 MHz (40/60/80 확장)</text>');
+      svg.push('<text x="' + (boxX + 20) + '" y="174" font-size="11" fill="var(--amber)">■ 주황 칸: 제어/참조 신호 예시</text>');
+    } else {
+      var infoX = startX + gridW + 18;
+      svg.push('<rect x="' + infoX + '" y="50" width="110" height="142" rx="10" fill="var(--surface)" stroke="var(--secondary)" stroke-width="1.5"/>');
+      svg.push('<text x="' + (infoX + 55) + '" y="76" text-anchor="middle" font-size="12" font-weight="800" fill="var(--secondary)">SCS</text>');
+      svg.push('<text x="' + (infoX + 55) + '" y="102" text-anchor="middle" font-size="18" font-weight="800" fill="var(--text)">' + prbScs + ' kHz</text>');
+      svg.push('<text x="' + (infoX + 55) + '" y="128" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">12×' + prbScs + ' kHz</text>');
+      svg.push('<text x="' + (infoX + 55) + '" y="146" text-anchor="middle" font-size="11" font-weight="800" fill="var(--success)">= ' + (12 * prbScs) + ' kHz</text>');
+      svg.push('<text x="' + (infoX + 55) + '" y="172" text-anchor="middle" font-size="10" fill="var(--text-muted)">1 PRB 대역폭</text>');
+    }
+
+    prbSvg.innerHTML = svg.join('');
+
+    if (prbMode === '4g') {
+      statTime.textContent = '0.5 ms (7 심볼)';
+      statSub.textContent = '12개 (15 kHz 고정)';
+      statRe.textContent = '7 × 12 = 84 RE';
+      statBw.textContent = '20 MHz (스마트폰)';
+    } else {
+      statTime.textContent = SCS_INFO[prbScs].slot;
+      statSub.textContent = '12개 (' + prbScs + ' kHz 유연)';
+      statRe.textContent = '14 × 12 = 168 RE';
+      statBw.textContent = SCS_INFO[prbScs].use;
+    }
+  }
+
+  btnPrb4g.addEventListener('click', function () {
+    prbMode = '4g';
+    btnPrb4g.classList.add('active');
+    btnPrb5g.classList.remove('active');
+    for (var i = 0; i < scsBtns.length; i++) scsBtns[i].disabled = true;
+    renderPrb();
+  });
+  btnPrb5g.addEventListener('click', function () {
+    prbMode = '5g';
+    btnPrb5g.classList.add('active');
+    btnPrb4g.classList.remove('active');
+    for (var i = 0; i < scsBtns.length; i++) scsBtns[i].disabled = false;
+    renderPrb();
+  });
+  for (var s = 0; s < scsBtns.length; s++) {
+    scsBtns[s].addEventListener('click', function () {
+      prbScs = parseInt(this.getAttribute('data-scs'), 10);
+      for (var j = 0; j < scsBtns.length; j++) scsBtns[j].classList.remove('active');
+      this.classList.add('active');
+      renderPrb();
+    });
+  }
+  renderPrb();
+
+  // --- Bonus Interactive Demo: CUPS ---
+  var cupsSvg = document.getElementById('cupsSvg');
+  var btnCupsNormal = document.getElementById('btnCupsNormal');
+  var btnCupsSpike = document.getElementById('btnCupsSpike');
+  var cupsDesc = document.getElementById('cupsDesc');
+
+  function renderCups(spike) {
+    var upBoxes = spike
+      ? '<rect x="430" y="96" width="175" height="32" rx="7" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2"/>' +
+        '<text x="517" y="116" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--success)">UP #1 (사용자 데이터)</text>' +
+        '<rect x="430" y="132" width="175" height="24" rx="6" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2"/>' +
+        '<text x="517" y="148" text-anchor="middle" font-size="11" font-weight="800" fill="var(--success)">UP #2 (자동 증설!)</text>' +
+        '<rect x="430" y="160" width="175" height="24" rx="6" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2"/>' +
+        '<text x="517" y="176" text-anchor="middle" font-size="11" font-weight="800" fill="var(--success)">UP #3 (자동 증설!)</text>'
+      : '<rect x="430" y="114" width="175" height="54" rx="9" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2"/>' +
+        '<text x="517" y="138" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--success)">User Plane (UP)</text>' +
+        '<text x="517" y="156" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">실제 데이터 패킷 전송</text>';
+
+    var svg = [
+      // RAN box
+      '<rect x="16" y="34" width="286" height="136" rx="12" fill="var(--surface)" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="5,4"/>',
+      '<text x="159" y="54" text-anchor="middle" font-size="12" font-weight="800" fill="var(--primary)">RAN (Radio Access Network / Edge)</text>',
+      '<rect x="34" y="76" width="84" height="68" rx="9" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.8"/>',
+      '<text x="76" y="106" text-anchor="middle" font-size="20">📱</text>',
+      '<text x="76" y="128" text-anchor="middle" font-size="12" font-weight="800" fill="var(--primary)">UE (단말)</text>',
+
+      '<line x1="118" y1="110" x2="176" y2="110" stroke="var(--primary)" stroke-width="2.5"/>',
+      '<text x="147" y="102" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--primary)">NR</text>',
+
+      '<rect x="180" y="76" width="104" height="68" rx="9" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.8"/>',
+      '<text x="232" y="106" text-anchor="middle" font-size="20">📡</text>',
+      '<text x="232" y="128" text-anchor="middle" font-size="12" font-weight="800" fill="var(--primary)">gNB (5G 기지국)</text>',
+
+      // Core box
+      '<rect x="372" y="10" width="270" height="180" rx="12" fill="var(--surface)" stroke="var(--secondary)" stroke-width="1.5" stroke-dasharray="5,4"/>',
+      '<text x="507" y="28" text-anchor="middle" font-size="12" font-weight="800" fill="var(--secondary)">5G Core Network (CUPS 분리)</text>',
+
+      // CP
+      '<rect x="430" y="38" width="175" height="48" rx="9" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2"/>',
+      '<text x="517" y="59" text-anchor="middle" font-size="12" font-weight="800" fill="var(--amber)">Control Plane (CP)</text>',
+      '<text x="517" y="76" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">AMF · AUSF (인증/접속 유지!)</text>',
+
+      // UP
+      upBoxes,
+
+      // Connections
+      '<path d="M284,96 L426,62" stroke="var(--amber)" stroke-width="2" fill="none" stroke-dasharray="4,3"/>',
+      '<path d="M284,124 L426,140" stroke="var(--success)" stroke-width="' + (spike ? '4.5' : '2.5') + '" fill="none"/>',
+
+      // Internet
+      '<line x1="605" y1="140" x2="676" y2="140" stroke="var(--success)" stroke-width="' + (spike ? '4.5' : '2.5') + '"/>',
+      '<polygon points="676,134 686,140 676,146" fill="var(--success)"/>',
+      '<rect x="688" y="104" width="114" height="72" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="2"/>',
+      '<text x="745" y="136" text-anchor="middle" font-size="20">🌐</text>',
+      '<text x="745" y="158" text-anchor="middle" font-size="12" font-weight="800" fill="var(--text)">Internet</text>'
+    ];
+    cupsSvg.innerHTML = svg.join('');
+
+    cupsDesc.innerHTML = spike
+      ? '🔥 <strong>트래픽 폭증 상태!</strong> CUPS 덕분에 <strong>User Plane(UP)만 독립적으로 3배 증설(Scale-out)</strong>하고, Control Plane(CP: AMF/AUSF)은 그대로 두어 비용을 아낍니다!'
+      : 'CUPS 분리 이유 ① <strong>독립적 Scale-in / Scale-out:</strong> 트래픽 폭증 시 UP만 독립 증설(CP 유지로 비용 절감) · ② <strong>배치 탄력성:</strong> UP는 엣지 가까이, CP는 중앙에 자유 배치!';
+  }
+
+  btnCupsNormal.addEventListener('click', function () {
+    btnCupsNormal.classList.add('active');
+    btnCupsSpike.classList.remove('active');
+    renderCups(false);
+  });
+  btnCupsSpike.addEventListener('click', function () {
+    btnCupsSpike.classList.add('active');
+    btnCupsNormal.classList.remove('active');
+    renderCups(true);
+  });
+  renderCups(false);
+
+  // --- Quiz toggle all ---
+  var btnToggleAllQuiz = document.getElementById('btnToggleAllQuiz');
+  var allOpen = false;
+  btnToggleAllQuiz.addEventListener('click', function () {
+    allOpen = !allOpen;
+    var cards = document.querySelectorAll('.quiz-card');
+    for (var i = 0; i < cards.length; i++) {
+      cards[i].classList.toggle('open', allOpen);
+    }
+    btnToggleAllQuiz.textContent = allOpen ? '📕 전체 정답 접기' : '📖 전체 정답 펼치기';
+  });
+})();
+</script>
+</body>
+</html>

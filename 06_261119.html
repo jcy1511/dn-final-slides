@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>06강 · Ch4 WLAN 추가강의: MAC 프레임, 4-주소 체계 &amp; Bluetooth</title>
+<style>
+:root {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --primary: #2563eb;
+  --primary-soft: #eff6ff;
+  --secondary: #7c3aed;
+  --secondary-soft: #f5f3ff;
+  --success: #059669;
+  --success-soft: #ecfdf5;
+  --amber: #d97706;
+  --amber-soft: #fffbeb;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --shadow: 0 6px 24px rgba(15, 23, 42, 0.07);
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #334155;
+  --primary: #60a5fa;
+  --primary-soft: rgba(59, 130, 246, 0.16);
+  --secondary: #a78bfa;
+  --secondary-soft: rgba(139, 92, 246, 0.16);
+  --success: #34d399;
+  --success-soft: rgba(16, 185, 129, 0.16);
+  --amber: #fbbf24;
+  --amber-soft: rgba(245, 158, 11, 0.16);
+  --danger: #f87171;
+  --danger-soft: rgba(239, 68, 68, 0.16);
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: background 0.2s, color 0.2s;
+}
+
+/* Header */
+.top-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+.header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn-primary:hover { filter: brightness(1.08); color: #fff; }
+.btn-success { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+.btn-done-active { background: var(--success); color: #fff; border-color: var(--success); }
+.btn-done-active:hover { color: #fff; filter: brightness(1.08); }
+.btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+
+.session-badge {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 0.8rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.header-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.progress-track {
+  height: 4px;
+  background: var(--border);
+  width: 100%;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  width: 0%;
+  transition: width 0.25s ease;
+}
+
+/* Stage */
+main.stage {
+  flex: 1;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 18px 96px;
+}
+.slide {
+  display: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 32px 34px;
+  box-shadow: var(--shadow);
+  animation: fadeIn 0.22s ease;
+}
+.slide.active { display: block; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.slide-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--primary);
+  background: var(--primary-soft);
+  padding: 4px 11px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+.slide h1 {
+  font-size: 1.85rem;
+  line-height: 1.3;
+  margin-bottom: 10px;
+  letter-spacing: -0.02em;
+}
+.slide h2 {
+  font-size: 1.48rem;
+  line-height: 1.35;
+  margin-bottom: 12px;
+  letter-spacing: -0.02em;
+}
+.slide h3 {
+  font-size: 1.08rem;
+  margin-bottom: 8px;
+}
+.subtitle {
+  color: var(--text-muted);
+  font-size: 0.96rem;
+  margin-bottom: 20px;
+}
+
+/* Common Boxes */
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 16px 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 16px 0; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
+
+.card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+.card-primary { background: var(--primary-soft); border-color: var(--primary); }
+.card-secondary { background: var(--secondary-soft); border-color: var(--secondary); }
+.card-success { background: var(--success-soft); border-color: var(--success); }
+.card-amber { background: var(--amber-soft); border-color: var(--amber); }
+.card-danger { background: var(--danger-soft); border-color: var(--danger); }
+
+.big-picture {
+  background: linear-gradient(135deg, var(--primary-soft), var(--secondary-soft));
+  border: 1.5px solid var(--primary);
+  border-radius: 16px;
+  padding: 18px 22px;
+  margin: 18px 0;
+}
+.big-picture-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--primary);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.analogy-box {
+  background: var(--amber-soft);
+  border-left: 4px solid var(--amber);
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin: 16px 0;
+}
+.analogy-box .box-label {
+  font-weight: 800;
+  color: var(--amber);
+  font-size: 0.88rem;
+  margin-bottom: 4px;
+}
+
+.prof-box {
+  background: var(--secondary-soft);
+  border: 1px solid var(--secondary);
+  border-left: 5px solid var(--secondary);
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin: 16px 0;
+}
+.prof-box .prof-label {
+  font-weight: 800;
+  color: var(--secondary);
+  font-size: 0.88rem;
+  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.term-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+.term-item {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.term-item .term-name {
+  font-weight: 800;
+  color: var(--primary);
+  font-size: 0.92rem;
+  margin-bottom: 3px;
+}
+.term-item p { font-size: 0.86rem; color: var(--text-muted); }
+
+.formula {
+  background: var(--surface-2);
+  border: 1px dashed var(--primary);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.92rem;
+  text-align: center;
+  margin: 12px 0;
+  color: var(--text);
+}
+
+/* Tables */
+.table-wrap { overflow-x: auto; margin: 14px 0; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+th, td {
+  border: 1px solid var(--border);
+  padding: 9px 11px;
+  text-align: left;
+}
+th {
+  background: var(--surface-2);
+  font-weight: 700;
+  color: var(--text);
+}
+tr:nth-child(even) td { background: rgba(148, 163, 184, 0.05); }
+
+/* Lists */
+ul.clean-list {
+  padding-left: 20px;
+  margin: 8px 0;
+}
+ul.clean-list li {
+  margin-bottom: 6px;
+  font-size: 0.93rem;
+}
+
+/* TOC on Slide 1 */
+.toc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.toc-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 0.86rem;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+.toc-btn:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  transform: translateY(-1px);
+}
+.toc-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* SVG Wrapper */
+.svg-wrap {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  margin: 14px 0;
+  overflow-x: auto;
+}
+.svg-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Widget 1: 4-Address */
+.widget-box {
+  background: var(--surface-2);
+  border: 1.5px solid var(--primary);
+  border-radius: 16px;
+  padding: 18px 20px;
+  margin: 14px 0;
+}
+.widget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.widget-badge {
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.flag-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.flag-toggle.on {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.flag-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--border);
+  color: var(--text);
+  font-family: ui-monospace, monospace;
+  font-weight: 800;
+}
+.flag-toggle.on .flag-pill {
+  background: var(--primary);
+  color: #fff;
+}
+.preset-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.preset-btn {
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.preset-btn.active {
+  background: var(--secondary);
+  border-color: var(--secondary);
+  color: #fff;
+}
+.addr-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+.addr-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  transition: all 0.2s;
+}
+.addr-card.highlight { border-color: var(--primary); background: var(--primary-soft); }
+.addr-card.na { opacity: 0.55; border-style: dashed; }
+.addr-card .addr-title { font-size: 0.76rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; }
+.addr-card .addr-val { font-size: 1.02rem; font-weight: 800; color: var(--text); margin: 4px 0 2px; }
+.addr-card .addr-desc { font-size: 0.78rem; color: var(--text-muted); }
+
+/* Widget 2: Aggregation Simulator */
+.agg-sim-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-top: 12px;
+}
+.agg-lane {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+.agg-lane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.agg-blocks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 6px;
+}
+.agg-hdr, .agg-fcs {
+  padding: 8px 9px;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+.agg-hdr { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary); }
+.agg-fcs { background: var(--secondary-soft); color: var(--secondary); border: 1px solid var(--secondary); }
+.agg-sdu {
+  padding: 8px 11px;
+  border-radius: 8px;
+  border: 2px solid var(--success);
+  background: var(--success-soft);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 72px;
+}
+.agg-sdu:hover { transform: translateY(-2px); box-shadow: 0 3px 10px rgba(0,0,0,0.12); }
+.agg-sdu.err-origin {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: #fff;
+}
+.agg-sdu.err-collateral {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.agg-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 10px;
+  border: 1.5px dashed var(--border);
+  background: var(--surface-2);
+}
+.agg-group.group-failed {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+.stat-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.stat-pill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.stat-pill.bad { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+.stat-pill.good { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+
+/* Quiz */
+.quiz-card {
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+.quiz-card.open { border-color: var(--primary); }
+.quiz-q {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 15px 18px;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.quiz-a {
+  display: none;
+  padding: 0 18px 16px;
+  border-top: 1px dashed var(--border);
+  margin-top: 2px;
+  padding-top: 12px;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+.quiz-card.open .quiz-a { display: block; }
+.quiz-tag {
+  display: inline-block;
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 6px;
+  margin-right: 6px;
+}
+
+/* Bottom Nav */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  z-index: 100;
+  padding: 10px 16px;
+}
+.bottom-nav-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dots-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.dot-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.dot-btn:hover { border-color: var(--primary); color: var(--primary); }
+.dot-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.slide-counter {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-left: 6px;
+  white-space: nowrap;
+}
+
+@media (max-width: 780px) {
+  .slide { padding: 22px 18px; }
+  .grid-2, .grid-3, .grid-4, .addr-cards { grid-template-columns: 1fr; }
+  .header-title { display: none; }
+  .dot-btn { width: 24px; height: 24px; font-size: 0.7rem; }
+}
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <div class="header-inner">
+    <div class="header-left">
+      <a class="btn btn-sm" href="index.html">🏠 전체 목차</a>
+      <span class="session-badge">06강 · 2026-11-19</span>
+      <span class="header-title">Ch4 WLAN 추가강의: MAC 프레임, 4-주소 체계 &amp; Bluetooth</span>
+    </div>
+    <div class="header-right">
+      <a class="btn btn-sm" href="05_261117.html">← 05강</a>
+      <a class="btn btn-sm" href="07_261124.html">07강 →</a>
+      <button id="doneToggleBtn" class="btn btn-sm" type="button">✓ 학습 완료</button>
+      <button id="themeToggleBtn" class="btn btn-sm" type="button" title="테마 전환">🌙</button>
+    </div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+</header>
+
+<main class="stage">
+
+  <!-- ==================== SLIDE 1 ==================== -->
+  <section class="slide active" data-title="커버 & 큰 그림">
+    <div class="slide-kicker">📡 06강 · Ch4.2 &amp; Ch4.3 · 재생시간 39분 01초</div>
+    <h1>Ch4 Wireless LAN 추가강의:<br />MAC 프레임, 4-주소 체계, 프레임 집약 &amp; Bluetooth</h1>
+    <p class="subtitle">강의 날짜: 2026-11-19 | 다룬 범위: Wi-Fi MAC 프레임 구조 · 4-Address 체계 · PHY &amp; Frame Aggregation · Bluetooth</p>
+
+    <div class="big-picture">
+      <div class="big-picture-title">⏱️ 오늘 배울 큰 그림 30초</div>
+      <p style="font-size:0.95rem;">
+        지난 시간(05강)에 Wi-Fi가 무선에서 충돌을 피하는 법(CSMA/CA)을 배웠다면, 오늘은 <strong>실제 Wi-Fi 택배 상자(MAC 프레임)가 어떻게 생겼는지</strong> 뜯어봅니다.
+        유선은 주소가 2개면 되지만 무선은 공유기(AP)를 거쳐야 해서 <strong>주소를 최대 4개</strong>나 쓰고, 전파 에러와 대기 시간 딜레마를 풀기 위해 <strong>택배를 봉고차에 합배송(Frame Aggregation)</strong>합니다.
+        마지막으로 같은 2.4 GHz를 쓰지만 속도보다 <strong>초저전력(BLE)과 메뚜기 도약(Frequency Hopping)</strong>으로 승부하는 <strong>Bluetooth</strong>까지 한 번에 정리합니다!
+      </p>
+    </div>
+
+    <div class="prof-box">
+      <div class="prof-label">💬 교수님 한마디 — 오늘 수업의 비중 안내</div>
+      <p style="font-size:0.92rem;">
+        지난 시간(11/17)에 다룬 <strong>CSMA/CA, Hidden Node, Exposed Node</strong>가 본 수업의 진짜 핵심입니다.
+        오늘 추가 강의 내용은 주로 <strong>표준 스펙·규격(Specification) 디테일</strong>이므로, 세부 비트를 달달 외우려 하지 말고 <strong>“왜 이렇게 설계했을까?”</strong>라는 원리 위주로 부담 없이 참고용으로 이해하세요!
+      </p>
+    </div>
+
+    <h3 style="margin-top:18px;">📑 오늘의 목차 (클릭하면 해당 슬라이드로 바로 이동)</h3>
+    <div class="toc-grid" id="tocGrid"></div>
+  </section>
+
+  <!-- ==================== SLIDE 2 ==================== -->
+  <section class="slide" data-title="802.11 MAC 프레임 구조">
+    <div class="slide-kicker">📦 Ch4.2 · 00:33 ~ 02:08</div>
+    <h2>802.11 MAC 프레임 구조 (9개 필드) &amp; FC 서브필드</h2>
+    <p class="subtitle">L2(데이터 링크 계층)가 L3(네트워크 계층)의 데이터를 무선으로 실어 나르기 위해 포장하는 9칸짜리 택배 상자입니다.</p>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 920 155" aria-label="802.11 MAC 프레임 9개 필드 구조">
+        <defs>
+          <marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,1 L9,5 L0,9 z" fill="var(--text-muted)" />
+          </marker>
+        </defs>
+        <text x="16" y="22" font-size="13" font-weight="700" fill="var(--text-muted)">Figure 4.12 — 802.11 MAC 프레임 (총 9개 필드)</text>
+        <!-- Boxes -->
+        <rect x="16" y="38" width="56" height="62" rx="8" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2" />
+        <text x="44" y="66" text-anchor="middle" font-size="13" font-weight="800" fill="var(--primary)">FC</text>
+        <text x="44" y="85" text-anchor="middle" font-size="11" fill="var(--text-muted)">2 B</text>
+
+        <rect x="78" y="38" width="46" height="62" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+        <text x="101" y="66" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">D</text>
+        <text x="101" y="85" text-anchor="middle" font-size="11" fill="var(--text-muted)">2 B</text>
+
+        <rect x="130" y="38" width="84" height="62" rx="8" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2" />
+        <text x="172" y="66" text-anchor="middle" font-size="13" font-weight="800" fill="var(--amber)">Addr 1</text>
+        <text x="172" y="85" text-anchor="middle" font-size="11" fill="var(--text-muted)">6 B</text>
+
+        <rect x="220" y="38" width="84" height="62" rx="8" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2" />
+        <text x="262" y="66" text-anchor="middle" font-size="13" font-weight="800" fill="var(--amber)">Addr 2</text>
+        <text x="262" y="85" text-anchor="middle" font-size="11" fill="var(--text-muted)">6 B</text>
+
+        <rect x="310" y="38" width="84" height="62" rx="8" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2" />
+        <text x="352" y="66" text-anchor="middle" font-size="13" font-weight="800" fill="var(--amber)">Addr 3</text>
+        <text x="352" y="85" text-anchor="middle" font-size="11" fill="var(--text-muted)">6 B</text>
+
+        <rect x="400" y="38" width="52" height="62" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="2" />
+        <text x="426" y="66" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">SC</text>
+        <text x="426" y="85" text-anchor="middle" font-size="11" fill="var(--text-muted)">2 B</text>
+
+        <rect x="458" y="38" width="84" height="62" rx="8" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2" stroke-dasharray="4 3" />
+        <text x="500" y="66" text-anchor="middle" font-size="13" font-weight="800" fill="var(--amber)">Addr 4</text>
+        <text x="500" y="85" text-anchor="middle" font-size="11" fill="var(--text-muted)">6 B (선택)</text>
+
+        <rect x="548" y="38" width="270" height="62" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2" />
+        <text x="683" y="66" text-anchor="middle" font-size="14" font-weight="800" fill="var(--success)">Frame Body (Payload)</text>
+        <text x="683" y="85" text-anchor="middle" font-size="12" fill="var(--text-muted)">0 ~ 2,312 bytes (실제 L3 데이터)</text>
+
+        <rect x="824" y="38" width="80" height="62" rx="8" fill="var(--secondary-soft)" stroke="var(--secondary)" stroke-width="2" />
+        <text x="864" y="66" text-anchor="middle" font-size="13" font-weight="800" fill="var(--secondary)">FCS</text>
+        <text x="864" y="85" text-anchor="middle" font-size="11" fill="var(--text-muted)">4 B (CRC)</text>
+
+        <!-- Labels below -->
+        <text x="44" y="122" text-anchor="middle" font-size="11" fill="var(--primary)">제어 정보</text>
+        <text x="310" y="122" text-anchor="middle" font-size="11" fill="var(--amber)">무선 릴레이를 위한 최대 4개 주소</text>
+        <text x="683" y="122" text-anchor="middle" font-size="11" fill="var(--success)">실제 실어 나르는 알맹이</text>
+        <text x="864" y="122" text-anchor="middle" font-size="11" fill="var(--secondary)">에러 검증</text>
+      </svg>
+    </div>
+
+    <div class="term-grid">
+      <div class="term-item">
+        <div class="term-name">FC (Frame Control)</div>
+        <p>프레임의 종류·버전·절전·보안 등 <strong>메타데이터(운송장 옵션 체크박스)</strong>가 담긴 2바이트 필드</p>
+      </div>
+      <div class="term-item">
+        <div class="term-name">Pwr mgt (Power Management)</div>
+        <p>FC 내부 비트. 모바일 기기 배터리 절약을 위해 통신이 없을 때 <strong>Sleep 모드</strong> 진입 여부 표시</p>
+      </div>
+      <div class="term-item">
+        <div class="term-name">WEP (Wired Equivalent Privacy)</div>
+        <p>FC 내부 비트. 무선은 누구나 도청 가능하므로 <strong>보안 키(암호화) 적용 여부</strong>를 표시</p>
+      </div>
+      <div class="term-item">
+        <div class="term-name">FCS (Frame Check Sequence)</div>
+        <p>Ethernet과 동일하게 <strong>CRC 나머지 값(4B)</strong>을 맨 뒤에 붙여 수신 측에서 비트 에러 여부를 검증</p>
+      </div>
+    </div>
+
+    <div class="prof-box">
+      <div class="prof-label">💬 교수님 한마디 — FC 세부 비트 암기 금지!</div>
+      <p style="font-size:0.9rem;">
+        Table 4.5에 나오는 <code>Protocol Version</code>, <code>Type</code>, <code>Subtype</code>, <code>Pwr mgt</code>, <code>WEP</code> 등의 <strong>세부 비트 값을 일일이 암기할 필요는 전혀 없습니다.</strong> “무선 기기라 배터리 절약(Sleep)이나 보안(WEP) 표시가 헤더에 들어가는구나” 정도로 이해하면 충분합니다.
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 3 ==================== -->
+  <section class="slide" data-title="Management vs Control & 경량화">
+    <div class="slide-kicker">⏱️ Ch4.2 · 02:08 ~ 07:16</div>
+    <h2>Management vs Control 구분 기준 &amp; Control 프레임 경량화</h2>
+    <p class="subtitle">일상에서는 비슷해 보이는 ‘관리’와 ‘제어’를 무선 네트워크에서는 <strong>시간 척도(Time Scale)</strong>로 칼같이 구분합니다.</p>
+
+    <div class="grid-2">
+      <div class="card card-primary">
+        <h3>🗓️ Management Frame (장기: Long-term)</h3>
+        <ul class="clean-list">
+          <li>한 번 설정해 두면 쭉 유지되고, 바뀐다 해도 며칠·몇 달 단위로 드물게 발생</li>
+          <li><strong>예시</strong>: 처음 Wi-Fi에 접속할 때의 <strong>Association(연결 요청)</strong>, 초기 보안 키 교환</li>
+          <li><em>데이터 1개 보낼 때마다 매번 새로 Wi-Fi 로그인하지 않죠!</em></li>
+        </ul>
+      </div>
+      <div class="card card-secondary">
+        <h3>⚡ Control Frame (단기: Short-term)</h3>
+        <ul class="clean-list">
+          <li><strong>매 데이터 프레임 하나를 보낼 때마다(per data frame)</strong> 수반되는 초단기 제어</li>
+          <li><strong>예시</strong>: 채널 예약용 <strong>RTS / CTS</strong>, 잘 받았다는 확인용 <strong>ACK</strong></li>
+          <li>자주 보내야 하므로 <strong>극단적으로 가볍게(Payload 0B)</strong> 설계!</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 900 185" aria-label="Control 프레임 경량화 크기 비교">
+        <text x="16" y="22" font-size="13" font-weight="700" fill="var(--text-muted)">Figure 4.13 — Control 프레임 경량화 (불필요한 필드 + Payload 0 bytes 제거!)</text>
+
+        <!-- RTS 20B -->
+        <text x="16" y="58" font-size="13" font-weight="800" fill="var(--primary)">RTS (20 B)</text>
+        <text x="16" y="74" font-size="11" fill="var(--text-muted)">Subtype: 1011</text>
+        <rect x="130" y="40" width="60" height="40" rx="6" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.8" />
+        <text x="160" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary)">FC (2)</text>
+        <rect x="195" y="40" width="55" height="40" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.8" />
+        <text x="222" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">D (2)</text>
+        <rect x="255" y="40" width="135" height="40" rx="6" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.8" />
+        <text x="322" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="var(--amber)">Addr 1 · 수신 (6)</text>
+        <rect x="395" y="40" width="135" height="40" rx="6" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.8" />
+        <text x="462" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="var(--amber)">Addr 2 · 송신 (6)</text>
+        <rect x="535" y="40" width="95" height="40" rx="6" fill="var(--secondary-soft)" stroke="var(--secondary)" stroke-width="1.8" />
+        <text x="582" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="var(--secondary)">FCS (4)</text>
+        <text x="645" y="65" font-size="12" font-weight="700" fill="var(--text-muted)">= 총 20 bytes (Payload 없음!)</text>
+
+        <!-- CTS / ACK 14B -->
+        <text x="16" y="132" font-size="13" font-weight="800" fill="var(--success)">CTS / ACK (14 B)</text>
+        <text x="16" y="148" font-size="11" fill="var(--text-muted)">CTS: 1100 / ACK: 1101</text>
+        <rect x="130" y="114" width="60" height="40" rx="6" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.8" />
+        <text x="160" y="139" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary)">FC (2)</text>
+        <rect x="195" y="114" width="55" height="40" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.8" />
+        <text x="222" y="139" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">D (2)</text>
+        <rect x="255" y="114" width="135" height="40" rx="6" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.8" />
+        <text x="322" y="139" text-anchor="middle" font-size="12" font-weight="700" fill="var(--amber)">Addr 1 · 수신 (6)</text>
+        <rect x="395" y="114" width="95" height="40" rx="6" fill="var(--secondary-soft)" stroke="var(--secondary)" stroke-width="1.8" />
+        <text x="442" y="139" text-anchor="middle" font-size="12" font-weight="700" fill="var(--secondary)">FCS (4)</text>
+        <text x="505" y="139" font-size="12" font-weight="700" fill="var(--success)">= 총 14 bytes (Addr 2도 빼서 6B 더 절약!)</text>
+      </svg>
+    </div>
+
+    <div class="prof-box">
+      <div class="prof-label">💬 교수님 한마디 — Control 프레임이 작은 진짜 이유</div>
+      <p style="font-size:0.9rem;">
+        <code>D</code>(Duration) 필드가 정확히 뭔지는 가볍게 넘어가도 좋습니다. 핵심 논리는 하나입니다:
+        <strong>“Payload가 0바이트라 RTS(20B)·CTS/ACK(14B)가 극도로 작기 때문에, 거대한 본 데이터(최대 2,312B)를 보내기 전에 미리 짧게 주고받아 채널을 예약해도 부담이 적다!”</strong>
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 4 ==================== -->
+  <section class="slide" data-title="4-Address 체계의 대원칙">
+    <div class="slide-kicker">📮 Ch4.2 · 07:16 ~ 11:53</div>
+    <h2>왜 Wi-Fi는 주소가 4개나 필요할까? (4-Address 대원칙)</h2>
+    <p class="subtitle">유선 Ethernet은 출발지·도착지 2개면 충분하지만, 무선은 <strong>공유기(AP)와 유선 백본망(DS)</strong>을 경유하기 때문에 주소가 최대 4개 필요합니다.</p>
+
+    <div class="analogy-box">
+      <div class="box-label">🚚 노베이스 비유 — 택배 물류센터 경유 송장</div>
+      <p style="font-size:0.92rem;">
+        민수(A)가 서울 물류센터(AP1) → 부산 물류센터(AP2)를 거쳐 영희(B)에게 택배를 보낸다고 해봅시다.
+        중간 트럭 구간(<code>AP1 → AP2</code>)에서는 <strong>“지금 당장 트럭이 갈 곳(AP2)”</strong>과 <strong>“지금 트럭이 출발한 곳(AP1)”</strong>도 적어야 하지만,
+        상자 어딘가에 <strong>“최종 수령인(영희 B)”</strong>과 <strong>“원래 보낸 사람(민수 A, 반품/답장용)”</strong>도 꼭 남아 있어야 합니다! 그래서 주소가 4개입니다.
+      </p>
+    </div>
+
+    <div class="grid-3">
+      <div class="card card-primary">
+        <h3>1️⃣ Address 1 (현재 수신자)</h3>
+        <p style="font-size:0.88rem;">무선에서는 프레임을 받은 기기가 <strong>“어, 이거 내 건가?”</strong>를 가장 먼저 판별해야 하므로 <strong>Destination을 맨 앞(1번)</strong>에 둡니다.</p>
+      </div>
+      <div class="card card-amber">
+        <h3>2️⃣ Address 2 (현재 송신자)</h3>
+        <p style="font-size:0.88rem;">지금 이 무선 구간에서 실제로 전파를 쏜 <strong>바로 앞 송신 기기(Source)</strong>의 MAC 주소입니다.</p>
+      </div>
+      <div class="card card-secondary">
+        <h3>3️⃣·4️⃣ Address 3 &amp; 4 (원본/최종)</h3>
+        <p style="font-size:0.88rem;">다음 구간으로 <strong>전달(Forwarding)</strong>하거나, 나중에 상대에게 <strong>답장(Response)</strong>하기 위해 보존하는 원래 송신지·최종 목적지(또는 BSS ID)입니다.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>To DS</th>
+            <th>From DS</th>
+            <th>시나리오 (구간)</th>
+            <th>Address 1 (수신)</th>
+            <th>Address 2 (송신)</th>
+            <th>Address 3</th>
+            <th>Address 4</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>0</strong></td><td><strong>0</strong></td>
+            <td><strong>Case 1</strong>: Ad-hoc (<code>A → B</code> 직접)</td>
+            <td>Destination (<code>B</code>)</td>
+            <td>Source (<code>A</code>)</td>
+            <td><strong>BSS ID</strong> (예: IPTIME)</td>
+            <td>N/A</td>
+          </tr>
+          <tr>
+            <td><strong>0</strong></td><td><strong>1</strong></td>
+            <td><strong>Case 2</strong>: AP에서 내려올 때 (<code>AP → B</code>)</td>
+            <td>Destination (<code>B</code>)</td>
+            <td>Sending AP (<code>AP</code>)</td>
+            <td><strong>Original Source (<code>A</code>)</strong></td>
+            <td>N/A</td>
+          </tr>
+          <tr>
+            <td><strong>1</strong></td><td><strong>0</strong></td>
+            <td><strong>Case 3</strong>: AP로 올라갈 때 (<code>A → AP</code>)</td>
+            <td>Receiving AP (<code>AP</code>)</td>
+            <td>Source (<code>A</code>)</td>
+            <td><strong>Final Dest (<code>B</code>)</strong></td>
+            <td>N/A</td>
+          </tr>
+          <tr>
+            <td><strong>1</strong></td><td><strong>1</strong></td>
+            <td><strong>Case 4</strong>: ESS AP 간 릴레이 (<code>AP1 → AP2</code>)</td>
+            <td>Receiving AP (<code>AP2</code>)</td>
+            <td>Sending AP (<code>AP1</code>)</td>
+            <td><strong>Final Dest (<code>B</code>)</strong></td>
+            <td><strong>Original Source (<code>A</code>)</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 5 ==================== -->
+  <section class="slide" data-title="인터랙티브 ①: 4-Address 시뮬레이터">
+    <div class="slide-kicker">🧪 인터랙티브 위젯 ① · 09:49 ~ 14:15</div>
+    <h2>4-Address (`To DS` / `From DS`) 자동 매핑 시뮬레이터</h2>
+    <p class="subtitle"><code>To DS</code>와 <code>From DS</code> 플래그를 클릭하거나 아래 ESS 3단계 여정 버튼을 눌러, Address 1~4가 어떻게 바뀌는지 직접 확인하세요!</p>
+
+    <div class="widget-box">
+      <div class="widget-header">
+        <span class="widget-badge">⚡ INTERACTIVE LAB 1</span>
+        <span id="w1CaseTitle" style="font-weight:800; font-size:0.95rem; color:var(--primary);">Case 3 (1, 0): AP로 올라가는 구간 (A → AP)</span>
+      </div>
+
+      <div class="toggle-row">
+        <button id="toggleToDs" class="flag-toggle on" type="button">
+          <span>To DS</span>
+          <span class="flag-pill" id="toDsVal">1</span>
+        </button>
+        <button id="toggleFromDs" class="flag-toggle" type="button">
+          <span>From DS</span>
+          <span class="flag-pill" id="fromDsVal">0</span>
+        </button>
+        <div style="margin-left:auto; display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="preset-btn" data-ds="00" type="button">00 (Ad-hoc)</button>
+          <button class="preset-btn active" data-ds="10" type="button">10 (여정 ① A→AP1)</button>
+          <button class="preset-btn" data-ds="11" type="button">11 (여정 ② AP1→AP2)</button>
+          <button class="preset-btn" data-ds="01" type="button">01 (여정 ③ AP2→B)</button>
+        </div>
+      </div>
+
+      <!-- Dynamic Network Path SVG -->
+      <div class="svg-wrap" style="margin:10px 0;">
+        <svg id="w1Svg" viewBox="0 0 880 170" aria-label="4-Address 네트워크 경로 다이어그램"></svg>
+      </div>
+
+      <!-- Address 1~4 Cards -->
+      <div class="addr-cards">
+        <div class="addr-card highlight" id="addrCard1">
+          <div class="addr-title">Address 1 (현재 수신)</div>
+          <div class="addr-val" id="addrVal1">AP1</div>
+          <div class="addr-desc" id="addrDesc1">Receiving AP</div>
+        </div>
+        <div class="addr-card highlight" id="addrCard2">
+          <div class="addr-title">Address 2 (현재 송신)</div>
+          <div class="addr-val" id="addrVal2">단말 A</div>
+          <div class="addr-desc" id="addrDesc2">Source</div>
+        </div>
+        <div class="addr-card highlight" id="addrCard3">
+          <div class="addr-title">Address 3 (보조/핵심)</div>
+          <div class="addr-val" id="addrVal3">단말 B</div>
+          <div class="addr-desc" id="addrDesc3">Final Destination</div>
+        </div>
+        <div class="addr-card na" id="addrCard4">
+          <div class="addr-title">Address 4 (확장)</div>
+          <div class="addr-val" id="addrVal4">N/A</div>
+          <div class="addr-desc" id="addrDesc4">사용 안 함</div>
+        </div>
+      </div>
+
+      <div id="w1Explain" class="analogy-box" style="margin:10px 0 0;">
+        <div class="box-label">💡 왜 이 주소가 꼭 필요할까요?</div>
+        <p id="w1ExplainText" style="font-size:0.9rem;"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 6 ==================== -->
+  <section class="slide" data-title="PHY 스펙, 2.4 vs 5 GHz & OFDMA">
+    <div class="slide-kicker">📶 Ch4.2 · 14:15 ~ 19:00</div>
+    <h2>PHY 현실: ISM 대역, 2.4 vs 5 GHz, Rate Adaptation &amp; OFDMA</h2>
+    <p class="subtitle">공유기 스펙표의 ‘최대 속도’가 현실에서 그대로 안 나오는 이유와, 공유기 뒤 스티커에 숨은 전파 공학을 배웁니다.</p>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>📻 비면허 ISM Band &amp; 동적 속도 조절</h3>
+        <ul class="clean-list">
+          <li><strong>ISM Band</strong> (902–928 MHz, 2.4 GHz, 5 GHz, 60 GHz): 누구나 허가 없이 쓰는 공용 대역 → 간섭이 많지만 “적당히 잘 쓰는 것”이 목표!</li>
+          <li><strong>Adaptive Rate Control</strong>: 802.11b(11 Mbps), 802.11n(600 Mbps), 최신 2.3 Gbps+는 모두 <strong>최대치</strong>일 뿐!</li>
+          <li>채널이 나쁘면 <strong>변조(Modulation)·코딩률</strong>을 낮춰 안정성을 확보 → 속도가 동적으로 하락:</li>
+        </ul>
+        <div class="formula">11 Mbps &rarr; 5.5 Mbps &rarr; 2 Mbps &rarr; 1 Mbps (멀어질수록 자동 감속!)</div>
+      </div>
+
+      <div class="card">
+        <h3>🎛️ OFDMA vs CSMA/CA (현실의 선택)</h3>
+        <ul class="clean-list">
+          <li>최신 Wi-Fi 규격에는 이동통신처럼 <strong>시간–주파수 격자(Subcarrier, Resource Block)</strong>를 쪼개 여러 단말을 동시에 스케줄링하는 <strong>OFDMA</strong>가 도입됨.</li>
+          <li>하지만 Wi-Fi는 본래 <strong>단순·저가 장비</strong> 지향이고 실시간 음성 보장 비중이 낮음.</li>
+          <li><strong>결론</strong>: 단가 상승을 피하기 위해 실제 Wi-Fi MAC은 여전히 <strong>CSMA/CA가 대다수</strong>! (단, 초밀집·고예산 환경에서는 OFDMA 활용)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 880 150" aria-label="2.4 GHz vs 5 GHz 투과율 및 속도 비교">
+        <text x="16" y="22" font-size="13" font-weight="700" fill="var(--text-muted)">2.4 GHz vs 5 GHz 전파 특성 비교 (벽·장애물 통과 시)</text>
+        <!-- 2.4 GHz -->
+        <rect x="16" y="38" width="120" height="44" rx="8" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2" />
+        <text x="76" y="65" text-anchor="middle" font-size="13" font-weight="800" fill="var(--amber)">2.4 GHz</text>
+        <path d="M145,60 Q185,35 225,60 T305,60 T385,60 T465,60 T545,60" fill="none" stroke="var(--amber)" stroke-width="3" />
+        <!-- Wall -->
+        <rect x="330" y="34" width="22" height="104" rx="4" fill="var(--border)" stroke="var(--text-muted)" stroke-width="1.5" />
+        <text x="341" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-muted)">콘크리트 벽</text>
+        <text x="565" y="56" font-size="12" font-weight="800" fill="var(--amber)">✅ 벽 투과율 우수! 방 안쪽까지 안정 연결</text>
+        <text x="565" y="74" font-size="11" fill="var(--text-muted)">단, Bluetooth 등 기기가 몰려 간섭 심함 · 속도 보통</text>
+
+        <!-- 5 GHz -->
+        <rect x="16" y="94" width="120" height="44" rx="8" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2" />
+        <text x="76" y="121" text-anchor="middle" font-size="13" font-weight="800" fill="var(--primary)">5 GHz</text>
+        <path d="M145,116 Q160,98 175,116 T205,116 T235,116 T265,116 T295,116 T325,116" fill="none" stroke="var(--primary)" stroke-width="3" />
+        <path d="M358,116 Q373,110 388,116 T418,116 T448,116" fill="none" stroke="var(--primary)" stroke-width="2" stroke-dasharray="4 4" opacity="0.55" />
+        <text x="565" y="112" font-size="12" font-weight="800" fill="var(--primary)">⚡ 넓은 대역폭 + 고차 변조 → 최고 속도 매우 빠름!</text>
+        <text x="565" y="130" font-size="11" fill="var(--text-muted)">단, 장애물 투과에 약해 벽을 지나면 속도 급감</text>
+      </svg>
+    </div>
+
+    <div class="prof-box">
+      <div class="prof-label">💬 교수님 한마디 — 공유기 뒤 통신사(SK브로드밴드) 스티커의 공학적 원리</div>
+      <p style="font-size:0.9rem;">
+        집 공유기 뒤에 보면 <strong>“안정적인 연결은 2.4 GHz, 빠른 속도는 5 GHz”</strong>라고 적혀 있죠? 그게 바로 물리 계층 원리 때문입니다.
+        주파수가 낮을수록(2.4 GHz) 벽을 잘 뚫고 멀리 가고, 주파수가 높을수록(5 GHz) 넓은 도로(대역폭)를 써서 초고속이지만 벽에 막히면 감도가 뚝 떨어집니다!
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 7 ==================== -->
+  <section class="slide" data-title="Fragmentation 딜레마 & TXOP">
+    <div class="slide-kicker">⚖️ Ch4.2 · 19:00 ~ 22:33</div>
+    <h2>Fragmentation(파편화)의 딜레마 &amp; 해결책 ① TXOP</h2>
+    <p class="subtitle">Wi-Fi 프레임은 너무 길게 보내도 망하고, 너무 작게 쪼개 보내도 속도가 반토막 납니다!</p>
+
+    <div class="grid-2">
+      <div class="card card-danger">
+        <h3>📏 너무 긴 프레임의 문제</h3>
+        <p style="font-size:0.9rem;">
+          무선에서는 비트 에러가 랜덤하게 발생합니다(<strong>BER</strong>, Bit Error Rate).
+          프레임이 길어질수록 그 어딘가에 에러 1비트라도 찍힐 확률인 <strong>FER(Frame Error Rate)</strong>이 치솟아 통째로 깨집니다.
+          → 적당한 크기(약 <code>2,312 B</code>)로 자르는 <strong>Fragmentation</strong>이 필요!
+        </p>
+      </div>
+      <div class="card card-amber">
+        <h3>✂️ 너무 작은 프레임의 역설</h3>
+        <p style="font-size:0.9rem;">
+          반대로 1개를 10조각으로 잘게 쪼개면, <strong>매 조각마다 MAC Header + FCS</strong>가 붙고 <strong>CSMA/CA 대기(DIFS + Backoff)</strong>도 10배로 소모됩니다!
+          → PHY 속도가 <code>1 Gbps</code>(또는 <code>600 Mbps</code>)여도 실제 유효 속도는 <strong>400 Mbps 이하(절반 이하)</strong>로 급감!
+        </p>
+      </div>
+    </div>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 880 165" aria-label="기존 CSMA/CA 매번 대기 vs TXOP 연속 전송">
+        <text x="16" y="22" font-size="13" font-weight="700" fill="var(--text-muted)">해결책 ① TXOP (Transmission Opportunity): 한 번 채널을 따내면 상한선 안에서 연속 전송!</text>
+
+        <!-- Traditional -->
+        <text x="16" y="58" font-size="12" font-weight="800" fill="var(--danger)">기존 방식 (매번 경쟁)</text>
+        <rect x="155" y="40" width="75" height="32" rx="6" fill="var(--amber-soft)" stroke="var(--amber)" />
+        <text x="192" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber)">DIFS+대기</text>
+        <rect x="235" y="40" width="70" height="32" rx="6" fill="var(--primary-soft)" stroke="var(--primary)" />
+        <text x="270" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary)">Data 1</text>
+
+        <rect x="315" y="40" width="75" height="32" rx="6" fill="var(--amber-soft)" stroke="var(--amber)" />
+        <text x="352" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber)">DIFS+대기</text>
+        <rect x="395" y="40" width="70" height="32" rx="6" fill="var(--primary-soft)" stroke="var(--primary)" />
+        <text x="430" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary)">Data 2</text>
+
+        <rect x="475" y="40" width="75" height="32" rx="6" fill="var(--amber-soft)" stroke="var(--amber)" />
+        <text x="512" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber)">DIFS+대기</text>
+        <rect x="555" y="40" width="70" height="32" rx="6" fill="var(--primary-soft)" stroke="var(--primary)" />
+        <text x="590" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary)">Data 3</text>
+        <text x="640" y="60" font-size="11" font-weight="700" fill="var(--danger)">← 대기 시간 낭비 극심!</text>
+
+        <!-- TXOP -->
+        <text x="16" y="124" font-size="12" font-weight="800" fill="var(--success)">TXOP 방식 (연속 전송)</text>
+        <rect x="155" y="104" width="75" height="36" rx="6" fill="var(--amber-soft)" stroke="var(--amber)" />
+        <text x="192" y="126" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber)">1회 경쟁</text>
+
+        <rect x="236" y="98" width="338" height="48" rx="9" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2" stroke-dasharray="5 3" />
+        <rect x="246" y="106" width="74" height="32" rx="6" fill="var(--success)" />
+        <text x="283" y="126" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Data 1</text>
+        <rect x="326" y="106" width="74" height="32" rx="6" fill="var(--success)" />
+        <text x="363" y="126" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Data 2</text>
+        <rect x="406" y="106" width="74" height="32" rx="6" fill="var(--success)" />
+        <text x="443" y="126" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Data 3</text>
+        <rect x="486" y="106" width="74" height="32" rx="6" fill="var(--success)" />
+        <text x="523" y="126" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Data 4</text>
+
+        <text x="588" y="118" font-size="12" font-weight="800" fill="var(--success)">✅ 허용 시간 상한선(Upper bound) 내</text>
+        <text x="588" y="135" font-size="11" fill="var(--text-muted)">최대 4개 등 제한된 수만 연달아 전송!</text>
+      </svg>
+    </div>
+
+    <div class="prof-box">
+      <div class="prof-label">💬 교수님 한마디 — 왜 TXOP에 상한선(Upper bound)을 둘까?</div>
+      <p style="font-size:0.9rem;">
+        한 번 채널을 잡았다고 무제한으로 <strong>40개씩</strong> 연달아 보내게 두면, 다른 기기들은 영원히 차례를 못 받아 <strong>공정성(Fairness)</strong>이 완전히 깨집니다.
+        그래서 TXOP는 반드시 정해진 시간 상한선(예: 최대 4개 수준) 안에서만 연속 전송을 허용합니다.
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 8 ==================== -->
+  <section class="slide" data-title="Frame Aggregation (봉고차 비유)">
+    <div class="slide-kicker">🚐 Ch4.2 · 22:33 ~ 32:50</div>
+    <h2>해결책 ② Frame Aggregation (프레임 집약) — 봉고차 합배송 비유</h2>
+    <p class="subtitle">먼저 <strong>SDU</strong>(순수 알맹이)와 <strong>PDU</strong>(헤더+FCS 포장 완성본)의 차이를 잡고, 3가지 합배송 기법을 비교해 봅시다.</p>
+
+    <div class="analogy-box">
+      <div class="box-label">🚐 노베이스 비유 — 택배 30개를 나르는 봉고차(Frame Aggregation)</div>
+      <p style="font-size:0.92rem;">
+        택배 상자 1개 배달할 때마다 매번 톨게이트(CSMA/CA 대기)를 통과하면 시간 낭비가 너무 큽니다.
+        그래서 <strong>봉고차 한 대에 택배 30개를 한꺼번에 실어 나르는 것</strong>이 바로 <strong>Frame Aggregation(프레임 집약)</strong>입니다!
+        이때 <strong>포장(Header+FCS)을 어떻게 하느냐</strong>에 따라 3가지 방식으로 나뉩니다.
+      </p>
+    </div>
+
+    <div class="grid-3">
+      <div class="card card-primary">
+        <h3>1. A-MSDU (통째 합포장)</h3>
+        <p style="font-size:0.86rem;">목적지가 같은 여러 <strong>MSDU</strong>를 먼저 쭉 이어 붙인 뒤, 전체에 <strong>Header 1개 + FCS 1개</strong>만 부착.</p>
+        <ul class="clean-list" style="font-size:0.84rem;">
+          <li><strong>장점</strong>: 포장비(오버헤드) 최소!</li>
+          <li><strong>단점</strong>: 1비트만 깨져도 <strong>전체 통째 재전송</strong></li>
+        </ul>
+      </div>
+      <div class="card card-success">
+        <h3>2. A-MPDU (개별 포장 합적)</h3>
+        <p style="font-size:0.86rem;">각 SDU마다 개별 Header+FCS를 붙여 <strong>MPDU</strong>를 만든 뒤, 이 MPDU들을 이어 붙여 전송.</p>
+        <ul class="clean-list" style="font-size:0.84rem;">
+          <li><strong>장점</strong>: 에러 난 <strong>1개만 재전송(Block ACK)</strong>, 나머지 생존!</li>
+          <li><strong>단점</strong>: Header·FCS 오버헤드가 개수만큼 증가</li>
+        </ul>
+      </div>
+      <div class="card card-secondary">
+        <h3>3. Two-Tier (절충형)</h3>
+        <p style="font-size:0.86rem;">A-MSDU와 A-MPDU의 장점만 결합! <strong>소그룹(예: 10개)</strong>씩 A-MSDU로 묶고, 이를 다시 A-MPDU로 집약.</p>
+        <ul class="clean-list" style="font-size:0.84rem;">
+          <li><strong>결과</strong>: 오버헤드 대폭 절감 + 에러 시 <strong>해당 그룹만 재전송</strong>!</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>30개 SDU 전송 시 (SDU #1 에러 가정)</th>
+            <th>A-MSDU (30개 통째)</th>
+            <th>A-MPDU (개별 30개)</th>
+            <th>Two-Tier (10개씩 3그룹 · 교수님 예시)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Header &amp; FCS 수</strong></td>
+            <td><strong>1세트</strong> (최소 오버헤드)</td>
+            <td><strong>30세트</strong> (최대 오버헤드)</td>
+            <td><strong>3세트</strong> (절충형)</td>
+          </tr>
+          <tr>
+            <td><strong>SDU #1 에러 시 손실</strong></td>
+            <td style="color:var(--danger); font-weight:700;">30개 전부 손실 (통째 재전송)</td>
+            <td style="color:var(--success); font-weight:700;">1개만 손실 (29개 생존)</td>
+            <td style="color:var(--secondary); font-weight:700;">10개만 손실 (20개 생존)</td>
+          </tr>
+          <tr>
+            <td><strong>유리한 환경</strong></td>
+            <td>채널이 매우 깨끗할 때</td>
+            <td>에러가 잦고 SDU가 클 때</td>
+            <td>오버헤드 vs 손실 <strong>최적 절충안</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="prof-box">
+      <div class="prof-label">💬 교수님 한마디 — 용어 정정 &amp; 엔지니어링 감각</div>
+      <p style="font-size:0.9rem;">
+        강의 중 잠깐 “캐리어 애그리게이션”이라 발음하셨다가 바로 <strong>프레임 집약(Frame Aggregation)</strong>으로 정정해 주셨습니다.
+        무선 공학에는 무조건 완벽한 만능 방식은 없으며, <strong>오버헤드(A-MSDU 유리)</strong>와 <strong>에러 복구력(A-MPDU 유리)</strong> 사이의 트레이드오프를 <strong>Two-Tier</strong>로 절충하는 감각이 핵심입니다!
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 9 ==================== -->
+  <section class="slide" data-title="인터랙티브 ②: A-MSDU vs A-MPDU 시뮬레이터">
+    <div class="slide-kicker">🧪 인터랙티브 위젯 ② · 26:10 ~ 32:22</div>
+    <h2>`A-MSDU` vs `A-MPDU` 에러 발생 시 손실 비교 시뮬레이터</h2>
+    <p class="subtitle">아래 <strong>SDU #1 ~ #6 블록 중 아무거나 클릭해 비트 에러(💥)를 유발</strong>해 보세요! 같은 에러 1개가 났을 때 3가지 방식의 운명이 어떻게 갈리는지 실시간으로 비교됩니다.</p>
+
+    <div class="widget-box">
+      <div class="widget-header">
+        <span class="widget-badge">⚡ INTERACTIVE LAB 2</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <span id="w2StatusMsg" style="font-size:0.86rem; font-weight:700; color:var(--primary);">👆 SDU 블록을 클릭해 1-bit 에러를 만들어 보세요!</span>
+          <button id="w2ResetBtn" class="btn btn-sm" type="button">↺ 에러 초기화</button>
+        </div>
+      </div>
+
+      <div class="agg-sim-grid">
+        <!-- Lane 1: A-MSDU -->
+        <div class="agg-lane">
+          <div class="agg-lane-head">
+            <div><strong>① A-MSDU</strong> <span style="font-size:0.82rem; color:var(--text-muted);">(Header 1개 + FCS 1개)</span></div>
+            <div class="stat-pills" id="w2StatMsdu"></div>
+          </div>
+          <div class="agg-blocks" id="w2LaneMsdu"></div>
+        </div>
+
+        <!-- Lane 2: A-MPDU -->
+        <div class="agg-lane">
+          <div class="agg-lane-head">
+            <div><strong>② A-MPDU + Block ACK</strong> <span style="font-size:0.82rem; color:var(--text-muted);">(각 SDU마다 개별 Header + FCS)</span></div>
+            <div class="stat-pills" id="w2StatMpdu"></div>
+          </div>
+          <div class="agg-blocks" id="w2LaneMpdu"></div>
+        </div>
+
+        <!-- Lane 3: Two-Tier -->
+        <div class="agg-lane">
+          <div class="agg-lane-head">
+            <div><strong>③ Two-Tier 절충형</strong> <span style="font-size:0.82rem; color:var(--text-muted);">(3개씩 2그룹 · 그룹별 Header + FCS)</span></div>
+            <div class="stat-pills" id="w2StatTwo"></div>
+          </div>
+          <div class="agg-blocks" id="w2LaneTwo"></div>
+        </div>
+      </div>
+
+      <div id="w2Summary" class="card" style="margin-top:14px; font-size:0.88rem;">
+        현재 모든 서브프레임이 정상 수신되었습니다. 가운데 <strong>SDU #3</strong> 등을 클릭해 보세요!
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 10 ==================== -->
+  <section class="slide" data-title="Bluetooth: Piconet, Scatternet & BLE">
+    <div class="slide-kicker">🎧 Ch4.3 · 32:53 ~ 36:15</div>
+    <h2>Bluetooth (4.3) 핵심: Piconet, Scatternet &amp; BLE 저전력</h2>
+    <p class="subtitle">Wi-Fi와 같은 2.4 GHz ISM 대역을 쓰지만, 공유기 없이 키보드·마우스·헤드폰을 <strong>10m 초근거리 Ad-hoc</strong>으로 연결합니다.</p>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 880 205" aria-label="Piconet과 Scatternet 구조 다이어그램">
+        <text x="16" y="22" font-size="13" font-weight="700" fill="var(--text-muted)">Piconet (최대 8대, Wi-Fi의 BSS에 해당) &amp; Scatternet (여러 Piconet 연결)</text>
+
+        <!-- Piconet 1 -->
+        <ellipse cx="230" cy="118" rx="185" ry="74" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2" stroke-dasharray="6 4" />
+        <text x="80" y="64" font-size="12" font-weight="800" fill="var(--primary)">Piconet 1</text>
+
+        <!-- Piconet 2 -->
+        <ellipse cx="640" cy="118" rx="195" ry="74" fill="var(--secondary-soft)" stroke="var(--secondary)" stroke-width="2" stroke-dasharray="6 4" />
+        <text x="735" y="64" font-size="12" font-weight="800" fill="var(--secondary)">Piconet 2</text>
+
+        <!-- Lines P1 -->
+        <line x1="215" y1="118" x2="110" y2="96" stroke="var(--primary)" stroke-width="2" />
+        <line x1="215" y1="118" x2="125" y2="152" stroke="var(--primary)" stroke-width="2" />
+        <line x1="215" y1="118" x2="435" y2="118" stroke="var(--amber)" stroke-width="2.5" />
+
+        <!-- Lines P2 -->
+        <line x1="435" y1="118" x2="625" y2="85" stroke="var(--secondary)" stroke-width="2" />
+        <line x1="435" y1="118" x2="645" y2="152" stroke="var(--secondary)" stroke-width="2" />
+        <line x1="435" y1="118" x2="760" y2="118" stroke="var(--secondary)" stroke-width="2" />
+
+        <!-- Nodes P1 -->
+        <circle cx="215" cy="118" r="28" fill="var(--primary)" />
+        <text x="215" y="115" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Primary</text>
+        <text x="215" y="130" text-anchor="middle" font-size="10" fill="#fff">(대표)</text>
+
+        <circle cx="110" cy="96" r="21" fill="var(--surface)" stroke="var(--primary)" stroke-width="2" />
+        <text x="110" y="100" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">Sec 1</text>
+
+        <circle cx="125" cy="152" r="21" fill="var(--surface)" stroke="var(--primary)" stroke-width="2" />
+        <text x="125" y="156" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">Sec 2</text>
+
+        <!-- Bridge Node -->
+        <rect x="374" y="92" width="122" height="52" rx="12" fill="var(--amber)" />
+        <text x="435" y="114" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">Bridge 노드</text>
+        <text x="435" y="131" text-anchor="middle" font-size="10" fill="#fff">P1의 Sec / P2의 Pri</text>
+
+        <!-- Nodes P2 -->
+        <circle cx="625" cy="85" r="21" fill="var(--surface)" stroke="var(--secondary)" stroke-width="2" />
+        <text x="625" y="89" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">Sec A</text>
+
+        <circle cx="645" cy="152" r="21" fill="var(--surface)" stroke="var(--secondary)" stroke-width="2" />
+        <text x="645" y="156" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">Sec B</text>
+
+        <circle cx="760" cy="118" r="21" fill="var(--surface)" stroke="var(--secondary)" stroke-width="2" />
+        <text x="760" y="122" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">Sec C</text>
+      </svg>
+    </div>
+
+    <div class="grid-2">
+      <div class="card card-success">
+        <h3>🔋 Bluetooth Classic vs BLE (저전력)</h3>
+        <ul class="clean-list">
+          <li>기본 속도는 <strong>1 Mbps</strong> 수준(Wi-Fi보다 훨씬 느림).</li>
+          <li>하지만 블루투스의 본질은 속도 경쟁이 아니라, 한 번 충전해서 <strong>30일·60일 오래 쓰는 저전력(BLE, Bluetooth Low Energy)</strong>이 핵심!</li>
+          <li>키보드·마우스·센서·웨어러블에 최적화.</li>
+        </ul>
+      </div>
+      <div class="card card-amber">
+        <h3>🤔 같은 2.4 GHz인데 Wi-Fi랑 안 싸울까?</h3>
+        <ul class="clean-list">
+          <li>사람이 키보드를 아무리 빨리 쳐도 기계 입장에선 데이터가 <strong>매우 간헐적(Intermittent)·소량</strong>으로 발생합니다.</li>
+          <li>그래서 Wi-Fi와 심각한 간섭이 잘 일어나지 않으며, 게다가 물리 계층에서 주파수를 계속 옮겨 다닙니다!</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="prof-box">
+      <div class="prof-label">💬 교수님 한마디 — Scatternet은 언제 쓰나요?</div>
+      <p style="font-size:0.9rem;">
+        일상에서 노트북에 마우스·이어폰 2~3개만 연결할 때는 Piconet 하나면 충분해 Scatternet을 볼 일이 드뭅니다.
+        하지만 <strong>건물 전체에 수많은 IoT 센서를 깔아 네트워크를 넓게 엮을 때</strong> Piconet들을 이어주는 Scatternet이 유용하게 쓰입니다.
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 11 ==================== -->
+  <section class="slide" data-title="Bluetooth 스택 & Frequency Hopping">
+    <div class="slide-kicker">🦗 Ch4.3 · 36:15 ~ 38:55</div>
+    <h2>Bluetooth 프로토콜 스택 &amp; Frequency Hopping (메뚜기 비유)</h2>
+    <p class="subtitle">블루투스 계층은 일반 LAN(LLC / MAC / PHY)과 1:1로 닮아 있고, 물리 계층에서는 <strong>메뚜기처럼 주파수를 점프</strong>해 간섭을 피합니다.</p>
+
+    <div class="grid-2">
+      <div class="svg-wrap" style="margin:0;">
+        <svg viewBox="0 0 420 230" aria-label="Bluetooth 프로토콜 스택">
+          <text x="12" y="20" font-size="13" font-weight="700" fill="var(--text-muted)">Bluetooth 프로토콜 스택 ↔ LAN 비교</text>
+
+          <rect x="14" y="34" width="210" height="40" rx="8" fill="var(--secondary-soft)" stroke="var(--secondary)" stroke-width="1.8" />
+          <text x="119" y="59" text-anchor="middle" font-size="13" font-weight="800" fill="var(--secondary)">Profiles (Voice, Text...)</text>
+          <text x="236" y="59" font-size="12" fill="var(--text-muted)">← 응용 목적별 규격</text>
+
+          <rect x="14" y="82" width="210" height="40" rx="8" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.8" />
+          <text x="119" y="107" text-anchor="middle" font-size="13" font-weight="800" fill="var(--primary)">L2CAP</text>
+          <text x="236" y="107" font-size="12" font-weight="700" fill="var(--primary)">≈ LAN의 LLC sublayer</text>
+
+          <rect x="14" y="130" width="210" height="40" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.8" />
+          <text x="119" y="155" text-anchor="middle" font-size="13" font-weight="800" fill="var(--success)">Baseband Layer</text>
+          <text x="236" y="155" font-size="12" font-weight="700" fill="var(--success)">≈ LAN의 MAC (Polling)</text>
+
+          <rect x="14" y="178" width="210" height="40" rx="8" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.8" />
+          <text x="119" y="203" text-anchor="middle" font-size="13" font-weight="800" fill="var(--amber)">Radio Layer (PHY)</text>
+          <text x="236" y="203" font-size="12" font-weight="700" fill="var(--amber)">Frequency Hopping!</text>
+        </svg>
+      </div>
+
+      <div class="svg-wrap" style="margin:0;">
+        <svg viewBox="0 0 420 230" aria-label="Frequency Hopping 메뚜기 도약 시각화">
+          <text x="12" y="20" font-size="13" font-weight="700" fill="var(--text-muted)">Radio Layer: Frequency Hopping (주파수 도약)</text>
+          <!-- Axes -->
+          <line x1="46" y1="36" x2="46" y2="195" stroke="var(--text-muted)" stroke-width="1.5" />
+          <line x1="46" y1="195" x2="400" y2="195" stroke="var(--text-muted)" stroke-width="1.5" />
+          <text x="20" y="120" font-size="11" fill="var(--text-muted)" transform="rotate(-90 20 120)">주파수 채널 (F)</text>
+          <text x="225" y="216" text-anchor="middle" font-size="11" fill="var(--text-muted)">시간 (Time Slot)</text>
+
+          <!-- Channels -->
+          <text x="38" y="62" text-anchor="end" font-size="10" fill="var(--text-muted)">F4</text>
+          <text x="38" y="96" text-anchor="end" font-size="10" fill="var(--text-muted)">F3</text>
+          <text x="38" y="130" text-anchor="end" font-size="10" fill="var(--text-muted)">F2</text>
+          <text x="38" y="164" text-anchor="end" font-size="10" fill="var(--text-muted)">F1</text>
+
+          <!-- Interference band on F3 -->
+          <rect x="48" y="81" width="348" height="24" fill="var(--danger-soft)" opacity="0.8" />
+          <text x="390" y="97" text-anchor="end" font-size="10" font-weight="700" fill="var(--danger)">Wi-Fi 간섭 구간</text>
+
+          <!-- Hopping blocks -->
+          <rect x="60" y="148" width="52" height="24" rx="5" fill="var(--primary)" />
+          <text x="86" y="164" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">Hop 1</text>
+
+          <rect x="132" y="46" width="52" height="24" rx="5" fill="var(--primary)" />
+          <text x="158" y="62" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">Hop 2</text>
+
+          <rect x="204" y="114" width="52" height="24" rx="5" fill="var(--primary)" />
+          <text x="230" y="130" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">Hop 3</text>
+
+          <rect x="276" y="46" width="52" height="24" rx="5" fill="var(--primary)" />
+          <text x="302" y="62" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">Hop 4</text>
+
+          <!-- Jump arcs -->
+          <path d="M112,155 Q122,95 132,58" fill="none" stroke="var(--amber)" stroke-width="2" stroke-dasharray="3 2" />
+          <path d="M184,58 Q194,92 204,126" fill="none" stroke="var(--amber)" stroke-width="2" stroke-dasharray="3 2" />
+          <path d="M256,126 Q266,85 276,58" fill="none" stroke="var(--amber)" stroke-width="2" stroke-dasharray="3 2" />
+        </svg>
+      </div>
+    </div>
+
+    <div class="term-grid">
+      <div class="term-item">
+        <div class="term-name">L2CAP (≈ LLC)</div>
+        <p>Logical Link Control and Adaptation Protocol. 상위 계층 데이터를 패킷화하고 흐름 제어(Flow Control) 수행.</p>
+      </div>
+      <div class="term-item">
+        <div class="term-name">Baseband Layer (≈ MAC)</div>
+        <p>복잡한 경쟁 대신, <strong>Primary가 중재자</strong>가 되어 Secondary들을 차례로 부르는 <strong>Polling 방식</strong>으로 단순하게 통신.</p>
+      </div>
+      <div class="term-item">
+        <div class="term-name">Frequency Hopping (Radio)</div>
+        <p>사전 협의된 패턴(예: <code>1, 4, 5, 8</code> Shuffling)대로 <strong>메뚜기(Grasshopper)</strong>처럼 주파수 채널을 계속 점프해 간섭을 회피!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 12 ==================== -->
+  <section class="slide" data-title="30초 복습 퀴즈">
+    <div class="slide-kicker">✅ 06강 마무리 · 30초 복습 퀴즈</div>
+    <h2>⏱️ 30초 복습 퀴즈 (4문항)</h2>
+    <p class="subtitle">각 질문을 클릭하면 정답과 노베이스 친화 해설이 펼쳐집니다. 머릿속으로 먼저 떠올려 보고 눌러보세요!</p>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+      <button id="toggleAllQuizBtn" class="btn btn-sm" type="button">📖 전체 정답 펼치기</button>
+    </div>
+
+    <div id="quizContainer">
+      <div class="quiz-card">
+        <button class="quiz-q" type="button">
+          <span><span class="quiz-tag">Q1</span> Wi-Fi MAC 프레임의 <strong>Management 프레임</strong>과 <strong>Control 프레임</strong>을 구분하는 무선 도메인에서의 핵심 기준은 무엇이며, Control 프레임(RTS, CTS, ACK)의 크기가 각각 <strong>20B, 14B</strong>로 매우 작은 이유는 무엇인가?</span>
+          <span>▼</span>
+        </button>
+        <div class="quiz-a">
+          <p><strong>① 구분 기준: Time Scale (시간 척도)</strong> — Management는 최초 연결(Association)·보안 설정처럼 한 번 해두면 오래 가는 <strong>Long-term scale</strong>이고, Control은 매 데이터 프레임 전송마다 수반되는 <strong>Short-term scale</strong>(RTS/CTS, ACK)입니다.</p>
+          <p style="margin-top:6px;"><strong>② 크기가 작은 이유:</strong> 실어 나르는 <strong>Payload가 0 bytes</strong>이고, 채널 예약과 확인에 꼭 필요한 최소 필드(FC, D, 주소 1~2개, FCS)만 남겼기 때문입니다. 덕분에 큰 본 데이터를 보내기 전에 가볍게 채널을 예약할 수 있습니다.</p>
+        </div>
+      </div>
+
+      <div class="quiz-card">
+        <button class="quiz-q" type="button">
+          <span><span class="quiz-tag">Q2</span> <code>A</code>가 <code>AP</code>를 거쳐 <code>B</code>에게 데이터를 보낼 때, (1) <code>A → AP</code> 구간(<code>To DS=1, From DS=0</code>)과 (2) <code>AP → B</code> 구간(<code>To DS=0, From DS=1</code>) 각각에서 <strong>Address 3</strong>에 어떤 주소가 들어가며, 빠지면 어떤 문제가 생기는가?</span>
+          <span>▼</span>
+        </button>
+        <div class="quiz-a">
+          <p><strong>(1) <code>A → AP</code> 구간 (To DS=1, From DS=0):</strong> Address 3에는 <strong>Final Destination (<code>B</code>)</strong>이 들어갑니다. 이게 빠지면 AP가 프레임을 받은 뒤 최종적으로 누구(<code>B</code>인지 <code>C</code>인지)에게 전달해야 할지 알 수 없습니다.</p>
+          <p style="margin-top:6px;"><strong>(2) <code>AP → B</code> 구간 (To DS=0, From DS=1):</strong> Address 3에는 <strong>Original Source (<code>A</code>)</strong>가 들어갑니다. 이게 빠지면 수신자 <code>B</code>가 원래 누가 보냈는지 몰라 <code>A</code>에게 답장(Response)을 보낼 수 없습니다.</p>
+        </div>
+      </div>
+
+      <div class="quiz-card">
+        <button class="quiz-q" type="button">
+          <span><span class="quiz-tag">Q3</span> 무선 LAN의 <strong>Fragmentation 딜레마</strong>를 설명하고, 802.11n 이후 도입된 <strong>Two-Tier Frame Aggregation</strong>이 <code>A-MSDU</code>와 <code>A-MPDU</code>의 장단점을 어떻게 절충하는지 서술하시오.</span>
+          <span>▼</span>
+        </button>
+        <div class="quiz-a">
+          <p><strong>① Fragmentation 딜레마:</strong> 프레임이 너무 길면 랜덤 BER 때문에 FER(프레임 에러율)이 치솟아 통째로 깨지고, 반대로 너무 작게 쪼개면 매 조각마다 MAC Header·FCS와 CSMA/CA(DIFS+Backoff) 대기 시간이 반복되어 유효 속도가 절반 이하로 급감합니다.</p>
+          <p style="margin-top:6px;"><strong>② Two-Tier 절충:</strong> SDU를 소그룹(예: 10개 단위)으로 묶어 A-MSDU처럼 FCS 하나를 붙여 <strong>헤더 오버헤드를 대폭 줄이면서도</strong>, 에러 발생 시 전체(30개)가 아닌 <strong>해당 소그룹(10개)만 재전송</strong>하도록 해 A-MPDU의 부분 복구 장점을 절충합니다.</p>
+        </div>
+      </div>
+
+      <div class="quiz-card">
+        <button class="quiz-q" type="button">
+          <span><span class="quiz-tag">Q4</span> Bluetooth가 Wi-Fi와 동일한 2.4 GHz ISM 대역을 사용함에도 실사용에서 심각한 간섭이 적고 배터리가 오래가는 이유 2가지와, <strong>Radio Layer</strong>에서 간섭을 회피하기 위해 사용하는 핵심 기법은?</span>
+          <span>▼</span>
+        </button>
+        <div class="quiz-a">
+          <p><strong>① 간섭이 적고 오래가는 이유:</strong> 키보드·마우스 등 데이터 전송량이 소량이고 <strong>간헐적(Intermittent)</strong>이며, 속도보다 초저전력에 최적화된 <strong>BLE (Bluetooth Low Energy)</strong> 구조를 지향하기 때문입니다.</p>
+          <p style="margin-top:6px;"><strong>② 간섭 회피 기법:</strong> Radio Layer에서 사전에 약속된 패턴대로 메뚜기처럼 주파수 채널을 계속 바꿔가며 통신하는 <strong>Frequency Hopping (주파수 도약)</strong> 기법을 사용합니다.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-success" style="margin-top:18px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+      <div>
+        <h3 style="margin-bottom:2px;">🎉 06강 학습을 모두 마쳤습니다!</h3>
+        <p style="font-size:0.88rem; color:var(--text-muted);">완료 버튼을 누르면 전체 목차(index.html)에 06강 완료가 자동 기록됩니다.</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="finalDoneBtn" class="btn btn-primary" type="button">🎉 이 회차 학습 완료 표시</button>
+        <a class="btn" href="07_261124.html">07강으로 이동 →</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button id="prevSlideBtn" class="btn" type="button">← 이전</button>
+    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:center;">
+      <div class="dots-bar" id="dotsBar"></div>
+      <span class="slide-counter" id="slideCounter">1 / 12</span>
+    </div>
+    <button id="nextSlideBtn" class="btn btn-primary" type="button">다음 →</button>
+  </div>
+</nav>
+
+<script>
+(function () {
+  'use strict';
+
+  var SESSION_ID = '06';
+  var THEME_KEY = 'dn_final_theme_v1';
+  var DONE_KEY = 'dn_final_completed_v1';
+
+  // ==================== 1. Theme & Completion Sync ====================
+  function getTheme() {
+    return localStorage.getItem(THEME_KEY) || 'light';
+  }
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem(THEME_KEY, theme);
+    var btn = document.getElementById('themeToggleBtn');
+    if (btn) btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+  }
+  applyTheme(getTheme());
+
+  var themeBtn = document.getElementById('themeToggleBtn');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function () {
+      applyTheme(getTheme() === 'dark' ? 'light' : 'dark');
+    });
+  }
+
+  function getCompletedMap() {
+    try {
+      return JSON.parse(localStorage.getItem(DONE_KEY) || '{}') || {};
+    } catch (e) {
+      return {};
+    }
+  }
+  function isCompleted() {
+    return !!getCompletedMap()[SESSION_ID];
+  }
+  function setCompleted(val) {
+    var map = getCompletedMap();
+    map[SESSION_ID] = !!val;
+    localStorage.setItem(DONE_KEY, JSON.stringify(map));
+    renderDoneButtons();
+  }
+  function renderDoneButtons() {
+    var done = isCompleted();
+    var topBtn = document.getElementById('doneToggleBtn');
+    var finalBtn = document.getElementById('finalDoneBtn');
+    if (topBtn) {
+      topBtn.textContent = done ? '✓ 학습 완료됨' : '✓ 학습 완료';
+      topBtn.classList.toggle('btn-done-active', done);
+    }
+    if (finalBtn) {
+      finalBtn.textContent = done ? '✅ 06강 학습 완료됨 (클릭 시 해제)' : '🎉 이 회차 학습 완료 표시';
+      finalBtn.classList.toggle('btn-done-active', done);
+    }
+  }
+  renderDoneButtons();
+
+  var doneToggleBtn = document.getElementById('doneToggleBtn');
+  if (doneToggleBtn) {
+    doneToggleBtn.addEventListener('click', function () {
+      setCompleted(!isCompleted());
+    });
+  }
+  var finalDoneBtn = document.getElementById('finalDoneBtn');
+  if (finalDoneBtn) {
+    finalDoneBtn.addEventListener('click', function () {
+      setCompleted(!isCompleted());
+    });
+  }
+
+  // ==================== 2. Slide Navigation & TOC ====================
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var currentIdx = 0;
+  var dotsBar = document.getElementById('dotsBar');
+  var tocGrid = document.getElementById('tocGrid');
+  var slideCounter = document.getElementById('slideCounter');
+  var progressFill = document.getElementById('progressFill');
+  var prevBtn = document.getElementById('prevSlideBtn');
+  var nextBtn = document.getElementById('nextSlideBtn');
+
+  slides.forEach(function (slide, idx) {
+    var title = slide.getAttribute('data-title') || ('슬라이드 ' + (idx + 1));
+    // Dot button
+    var dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'dot-btn';
+    dot.textContent = String(idx + 1);
+    dot.title = (idx + 1) + '. ' + title;
+    dot.addEventListener('click', function () { goToSlide(idx); });
+    dotsBar.appendChild(dot);
+
+    // TOC button (skip cover slide 0)
+    if (idx > 0 && tocGrid) {
+      var tbtn = document.createElement('button');
+      tbtn.type = 'button';
+      tbtn.className = 'toc-btn';
+      tbtn.innerHTML = '<span class="toc-num">' + (idx + 1) + '</span><span>' + title + '</span>';
+      tbtn.addEventListener('click', function () { goToSlide(idx); });
+      tocGrid.appendChild(tbtn);
+    }
+  });
+
+  function goToSlide(idx) {
+    if (idx < 0) idx = 0;
+    if (idx >= slides.length) idx = slides.length - 1;
+    currentIdx = idx;
+    slides.forEach(function (s, i) {
+      s.classList.toggle('active', i === currentIdx);
+    });
+    var dots = dotsBar.querySelectorAll('.dot-btn');
+    dots.forEach(function (d, i) {
+      d.classList.toggle('active', i === currentIdx);
+    });
+    slideCounter.textContent = (currentIdx + 1) + ' / ' + slides.length;
+    progressFill.style.width = (((currentIdx + 1) / slides.length) * 100) + '%';
+    prevBtn.disabled = currentIdx === 0;
+    nextBtn.disabled = currentIdx === slides.length - 1;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  prevBtn.addEventListener('click', function () { goToSlide(currentIdx - 1); });
+  nextBtn.addEventListener('click', function () { goToSlide(currentIdx + 1); });
+
+  document.addEventListener('keydown', function (e) {
+    var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+      goToSlide(currentIdx + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      goToSlide(currentIdx - 1);
+    } else if (e.key === 'Home') {
+      goToSlide(0);
+    } else if (e.key === 'End') {
+      goToSlide(slides.length - 1);
+    }
+  });
+
+  goToSlide(0);
+
+  // ==================== 3. Interactive Widget 1: 4-Address ====================
+  var toDs = 1;
+  var fromDs = 0;
+
+  var CASES = {
+    '00': {
+      title: 'Case 1 (To DS=0, From DS=0): Ad-hoc BSS 직접 통신 (A → B)',
+      a1: { val: '단말 B', desc: 'Destination (현재 수신)' },
+      a2: { val: '단말 A', desc: 'Source (현재 송신)' },
+      a3: { val: 'BSS ID', desc: '네트워크 식별 ID (예: IPTIME)' },
+      a4: { val: 'N/A', desc: '사용 안 함', na: true },
+      explain: 'AP를 거치지 않고 A가 B에게 직접 전파를 쏘므로 Address 1·2에 B와 A만 적으면 됩니다. Address 3에는 두 기기가 속한 Ad-hoc 네트워크 이름(BSS ID)만 적어 구분합니다.'
+    },
+    '10': {
+      title: 'Case 3 (To DS=1, From DS=0): AP로 올라갈 때 — ESS 여정 ① (A → AP1)',
+      a1: { val: 'AP1', desc: 'Receiving AP (현재 수신)' },
+      a2: { val: '단말 A', desc: 'Source (현재 송신)' },
+      a3: { val: '단말 B', desc: 'Final Destination (최종 목적지)' },
+      a4: { val: 'N/A', desc: '사용 안 함', na: true },
+      explain: 'A가 AP1으로 올리는 구간입니다. 만약 Address 3(최종 목적지 B)이 없다면 AP1은 이 프레임을 받은 뒤 최종적으로 B에게 보내야 할지 C에게 보내야 할지 알 수 없습니다!'
+    },
+    '11': {
+      title: 'Case 4 (To DS=1, From DS=1): ESS 내 AP 간 릴레이 — ESS 여정 ② (AP1 → AP2)',
+      a1: { val: 'AP2', desc: 'Receiving AP (현재 수신)' },
+      a2: { val: 'AP1', desc: 'Sending AP (현재 송신)' },
+      a3: { val: '단말 B', desc: 'Final Destination (최종 목적지)' },
+      a4: { val: '단말 A', desc: 'Original Source (원래 송신지)', na: false },
+      explain: '현재 무선 링크는 AP1 → AP2이지만, 이후 AP2가 B에게 전달해야 하고(Address 3 = B), 나중에 B가 원래 보낸 A에게 답장해야 하므로(Address 4 = A) 4개 주소를 모두 사용합니다!'
+    },
+    '01': {
+      title: 'Case 2 (To DS=0, From DS=1): AP에서 내려올 때 — ESS 여정 ③ (AP2 → B)',
+      a1: { val: '단말 B', desc: 'Destination (현재 수신)' },
+      a2: { val: 'AP2', desc: 'Sending AP (현재 송신)' },
+      a3: { val: '단말 A', desc: 'Original Source (원래 송신지)' },
+      a4: { val: 'N/A', desc: '사용 안 함', na: true },
+      explain: 'AP2가 최종 수신자 B에게 내려주는 구간입니다. Address 1·2에 B와 AP2만 적혀 있으면 B 입장에서 “원래 누가 보낸 메시지인지(A)” 몰라 답장을 보낼 수 없으므로 Address 3에 A를 기록합니다!'
+    }
+  };
+
+  function renderW1Svg(key) {
+    var svg = document.getElementById('w1Svg');
+    if (!svg) return;
+    if (key === '00') {
+      svg.innerHTML =
+        '<defs><marker id="w1Arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--primary)" /></marker></defs>' +
+        '<rect x="150" y="24" width="580" height="122" rx="18" fill="var(--primary-soft)" stroke="var(--primary)" stroke-dasharray="6 4" stroke-width="1.8" />' +
+        '<text x="440" y="48" text-anchor="middle" font-size="12" font-weight="800" fill="var(--primary)">Ad-hoc BSS (BSS ID: "IPTIME") — AP 없이 직접 통신</text>' +
+        '<rect x="200" y="68" width="120" height="54" rx="12" fill="var(--surface)" stroke="var(--primary)" stroke-width="2.5" />' +
+        '<text x="260" y="92" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">📱 단말 A</text>' +
+        '<text x="260" y="110" text-anchor="middle" font-size="11" fill="var(--primary)">Addr 2 (송신)</text>' +
+        '<rect x="560" y="68" width="120" height="54" rx="12" fill="var(--surface)" stroke="var(--success)" stroke-width="2.5" />' +
+        '<text x="620" y="92" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">💻 단말 B</text>' +
+        '<text x="620" y="110" text-anchor="middle" font-size="11" fill="var(--success)">Addr 1 (수신)</text>' +
+        '<line x1="328" y1="95" x2="548" y2="95" stroke="var(--primary)" stroke-width="4" marker-end="url(#w1Arr)" />' +
+        '<text x="440" y="84" text-anchor="middle" font-size="12" font-weight="800" fill="var(--primary)">직접 무선 전송 (To DS=0, From DS=0)</text>';
+      return;
+    }
+
+    var active1 = key === '10';
+    var active2 = key === '11';
+    var active3 = key === '01';
+
+    svg.innerHTML =
+      '<defs>' +
+      '<marker id="w1ArrOn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--primary)" /></marker>' +
+      '<marker id="w1ArrOff" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--border)" /></marker>' +
+      '</defs>' +
+      '<text x="440" y="24" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-muted)">ESS 3단계 전체 여정: 단말 A → AP1 → (DS/무선 릴레이) → AP2 → 단말 B</text>' +
+      // Node A
+      '<rect x="26" y="56" width="115" height="62" rx="12" fill="' + (active1 ? 'var(--primary-soft)' : 'var(--surface)') + '" stroke="' + (active1 ? 'var(--primary)' : 'var(--border)') + '" stroke-width="2.5" />' +
+      '<text x="83" y="83" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">📱 단말 A</text>' +
+      '<text x="83" y="102" text-anchor="middle" font-size="11" fill="var(--text-muted)">Original Src</text>' +
+      // Node AP1
+      '<rect x="256" y="56" width="115" height="62" rx="12" fill="' + (active1 || active2 ? 'var(--primary-soft)' : 'var(--surface)') + '" stroke="' + (active1 || active2 ? 'var(--primary)' : 'var(--border)') + '" stroke-width="2.5" />' +
+      '<text x="313" y="83" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">📡 AP1</text>' +
+      '<text x="313" y="102" text-anchor="middle" font-size="11" fill="var(--text-muted)">BSS 1</text>' +
+      // Node AP2
+      '<rect x="506" y="56" width="115" height="62" rx="12" fill="' + (active2 || active3 ? 'var(--primary-soft)' : 'var(--surface)') + '" stroke="' + (active2 || active3 ? 'var(--primary)' : 'var(--border)') + '" stroke-width="2.5" />' +
+      '<text x="563" y="83" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">📡 AP2</text>' +
+      '<text x="563" y="102" text-anchor="middle" font-size="11" fill="var(--text-muted)">BSS 2</text>' +
+      // Node B
+      '<rect x="736" y="56" width="115" height="62" rx="12" fill="' + (active3 ? 'var(--success-soft)' : 'var(--surface)') + '" stroke="' + (active3 ? 'var(--success)' : 'var(--border)') + '" stroke-width="2.5" />' +
+      '<text x="793" y="83" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">💻 단말 B</text>' +
+      '<text x="793" y="102" text-anchor="middle" font-size="11" fill="var(--text-muted)">Final Dest</text>' +
+      // Arrow 1: A -> AP1
+      '<line x1="146" y1="87" x2="246" y2="87" stroke="' + (active1 ? 'var(--primary)' : 'var(--border)') + '" stroke-width="' + (active1 ? 4 : 2) + '" marker-end="url(#' + (active1 ? 'w1ArrOn' : 'w1ArrOff') + ')" />' +
+      '<text x="196" y="75" text-anchor="middle" font-size="11" font-weight="800" fill="' + (active1 ? 'var(--primary)' : 'var(--text-muted)') + '">① 1,0</text>' +
+      // Arrow 2: AP1 -> AP2
+      '<line x1="376" y1="87" x2="496" y2="87" stroke="' + (active2 ? 'var(--primary)' : 'var(--border)') + '" stroke-width="' + (active2 ? 4 : 2) + '" marker-end="url(#' + (active2 ? 'w1ArrOn' : 'w1ArrOff') + ')" />' +
+      '<text x="436" y="75" text-anchor="middle" font-size="11" font-weight="800" fill="' + (active2 ? 'var(--primary)' : 'var(--text-muted)') + '">② 1,1 (DS)</text>' +
+      // Arrow 3: AP2 -> B
+      '<line x1="626" y1="87" x2="726" y2="87" stroke="' + (active3 ? 'var(--primary)' : 'var(--border)') + '" stroke-width="' + (active3 ? 4 : 2) + '" marker-end="url(#' + (active3 ? 'w1ArrOn' : 'w1ArrOff') + ')" />' +
+      '<text x="676" y="75" text-anchor="middle" font-size="11" font-weight="800" fill="' + (active3 ? 'var(--primary)' : 'var(--text-muted)') + '">③ 0,1</text>' +
+      // Active caption
+      '<text x="440" y="150" text-anchor="middle" font-size="12" font-weight="800" fill="var(--primary)">' +
+      (active1 ? '현재 활성 구간: ① A → AP1 (Addr 1=AP1, Addr 2=A, Addr 3=B)' :
+       active2 ? '현재 활성 구간: ② AP1 → AP2 (Addr 1=AP2, Addr 2=AP1, Addr 3=B, Addr 4=A)' :
+       '현재 활성 구간: ③ AP2 → B (Addr 1=B, Addr 2=AP2, Addr 3=A)') +
+      '</text>';
+  }
+
+  function updateW1() {
+    var key = String(toDs) + String(fromDs);
+    var data = CASES[key];
+    document.getElementById('toDsVal').textContent = String(toDs);
+    document.getElementById('fromDsVal').textContent = String(fromDs);
+    document.getElementById('toggleToDs').classList.toggle('on', toDs === 1);
+    document.getElementById('toggleFromDs').classList.toggle('on', fromDs === 1);
+    document.getElementById('w1CaseTitle').textContent = data.title;
+
+    document.getElementById('addrVal1').textContent = data.a1.val;
+    document.getElementById('addrDesc1').textContent = data.a1.desc;
+    document.getElementById('addrVal2').textContent = data.a2.val;
+    document.getElementById('addrDesc2').textContent = data.a2.desc;
+    document.getElementById('addrVal3').textContent = data.a3.val;
+    document.getElementById('addrDesc3').textContent = data.a3.desc;
+    document.getElementById('addrVal4').textContent = data.a4.val;
+    document.getElementById('addrDesc4').textContent = data.a4.desc;
+
+    var c4 = document.getElementById('addrCard4');
+    c4.classList.toggle('na', !!data.a4.na);
+    c4.classList.toggle('highlight', !data.a4.na);
+
+    document.getElementById('w1ExplainText').textContent = data.explain;
+
+    var presets = document.querySelectorAll('.preset-btn');
+    presets.forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-ds') === key);
+    });
+    renderW1Svg(key);
+  }
+
+  document.getElementById('toggleToDs').addEventListener('click', function () {
+    toDs = toDs ? 0 : 1;
+    updateW1();
+  });
+  document.getElementById('toggleFromDs').addEventListener('click', function () {
+    fromDs = fromDs ? 0 : 1;
+    updateW1();
+  });
+  document.querySelectorAll('.preset-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var ds = btn.getAttribute('data-ds');
+      toDs = Number(ds[0]);
+      fromDs = Number(ds[1]);
+      updateW1();
+    });
+  });
+  updateW1();
+
+  // ==================== 4. Interactive Widget 2: A-MSDU vs A-MPDU ====================
+  var TOTAL_SDU = 6;
+  var errorSet = {}; // map of 1..6 => boolean
+
+  function toggleSduError(num) {
+    if (errorSet[num]) {
+      delete errorSet[num];
+    } else {
+      errorSet[num] = true;
+    }
+    renderW2();
+  }
+
+  function makeSduBtn(num, stateClass, subText) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'agg-sdu' + (stateClass ? ' ' + stateClass : '');
+    btn.innerHTML = '<span>SDU #' + num + '</span><span style="font-size:0.7rem; opacity:0.9;">' + subText + '</span>';
+    btn.addEventListener('click', function () { toggleSduError(num); });
+    return btn;
+  }
+
+  function renderW2() {
+    var errList = Object.keys(errorSet).map(Number).sort(function (a, b) { return a - b; });
+    var hasAnyErr = errList.length > 0;
+
+    // 1. A-MSDU Lane
+    var laneMsdu = document.getElementById('w2LaneMsdu');
+    laneMsdu.innerHTML = '';
+    var msduWrap = document.createElement('div');
+    msduWrap.className = 'agg-group' + (hasAnyErr ? ' group-failed' : '');
+    var h1 = document.createElement('div');
+    h1.className = 'agg-hdr';
+    h1.textContent = 'MAC H';
+    msduWrap.appendChild(h1);
+
+    for (var i = 1; i <= TOTAL_SDU; i++) {
+      var cls = '';
+      var sub = '✓ 정상';
+      if (errorSet[i]) { cls = 'err-origin'; sub = '💥 에러!'; }
+      else if (hasAnyErr) { cls = 'err-collateral'; sub = '✗ 동반폐기'; }
+      msduWrap.appendChild(makeSduBtn(i, cls, sub));
+    }
+    var f1 = document.createElement('div');
+    f1.className = 'agg-fcs';
+    f1.textContent = hasAnyErr ? 'FCS ✗' : 'FCS ✓';
+    msduWrap.appendChild(f1);
+    laneMsdu.appendChild(msduWrap);
+
+    var msduLost = hasAnyErr ? TOTAL_SDU : 0;
+    document.getElementById('w2StatMsdu').innerHTML =
+      '<span class="stat-pill">H+FCS: 1세트</span>' +
+      '<span class="stat-pill ' + (msduLost ? 'bad' : 'good') + '">재전송: ' + msduLost + ' / ' + TOTAL_SDU + '개 (' + Math.round((msduLost / TOTAL_SDU) * 100) + '%)</span>';
+
+    // 2. A-MPDU Lane
+    var laneMpdu = document.getElementById('w2LaneMpdu');
+    laneMpdu.innerHTML = '';
+    for (var j = 1; j <= TOTAL_SDU; j++) {
+      var g = document.createElement('div');
+      g.className = 'agg-group' + (errorSet[j] ? ' group-failed' : '');
+      var mh = document.createElement('div');
+      mh.className = 'agg-hdr';
+      mh.textContent = 'H';
+      var mf = document.createElement('div');
+      mf.className = 'agg-fcs';
+      mf.textContent = errorSet[j] ? 'FCS✗' : 'FCS✓';
+      g.appendChild(mh);
+      g.appendChild(makeSduBtn(j, errorSet[j] ? 'err-origin' : '', errorSet[j] ? '💥 재전송' : '✓ 생존'));
+      g.appendChild(mf);
+      laneMpdu.appendChild(g);
+    }
+    var mpduLost = errList.length;
+    document.getElementById('w2StatMpdu').innerHTML =
+      '<span class="stat-pill">H+FCS: ' + TOTAL_SDU + '세트</span>' +
+      '<span class="stat-pill ' + (mpduLost ? 'good' : 'good') + '">Block ACK 재전송: ' + mpduLost + ' / ' + TOTAL_SDU + '개 (' + Math.round((mpduLost / TOTAL_SDU) * 100) + '%)</span>';
+
+    // 3. Two-Tier Lane (2 groups of 3)
+    var laneTwo = document.getElementById('w2LaneTwo');
+    laneTwo.innerHTML = '';
+    var twoLost = 0;
+    for (var grp = 0; grp < 2; grp++) {
+      var start = grp * 3 + 1;
+      var end = start + 2;
+      var grpErr = false;
+      for (var k = start; k <= end; k++) {
+        if (errorSet[k]) grpErr = true;
+      }
+      if (grpErr) twoLost += 3;
+      var tg = document.createElement('div');
+      tg.className = 'agg-group' + (grpErr ? ' group-failed' : '');
+      var th = document.createElement('div');
+      th.className = 'agg-hdr';
+      th.textContent = 'H' + (grp + 1);
+      tg.appendChild(th);
+      for (var m = start; m <= end; m++) {
+        var tcls = '';
+        var tsub = '✓ 생존';
+        if (errorSet[m]) { tcls = 'err-origin'; tsub = '💥 에러!'; }
+        else if (grpErr) { tcls = 'err-collateral'; tsub = '✗ 그룹폐기'; }
+        tg.appendChild(makeSduBtn(m, tcls, tsub));
+      }
+      var tf = document.createElement('div');
+      tf.className = 'agg-fcs';
+      tf.textContent = grpErr ? 'FCS✗' : 'FCS✓';
+      tg.appendChild(tf);
+      laneTwo.appendChild(tg);
+    }
+    document.getElementById('w2StatTwo').innerHTML =
+      '<span class="stat-pill">H+FCS: 2세트</span>' +
+      '<span class="stat-pill ' + (twoLost ? 'bad' : 'good') + '">재전송: ' + twoLost + ' / ' + TOTAL_SDU + '개 (' + Math.round((twoLost / TOTAL_SDU) * 100) + '%)</span>';
+
+    // Summary message
+    var summary = document.getElementById('w2Summary');
+    var statusMsg = document.getElementById('w2StatusMsg');
+    if (!hasAnyErr) {
+      statusMsg.textContent = '👆 SDU 블록을 클릭해 1-bit 에러를 만들어 보세요!';
+      summary.innerHTML = '현재 모든 서브프레임이 정상 수신되었습니다. 가운데 <strong>SDU #3</strong> 등을 클릭해 에러를 유발해 보세요!';
+    } else {
+      statusMsg.textContent = '💥 에러 발생 위치: SDU #' + errList.join(', #');
+      summary.innerHTML =
+        '<strong>결과 비교:</strong> SDU #' + errList.join(', #') + '에서 에러가 발생하자 — ' +
+        '<strong style="color:var(--danger);">A-MSDU</strong>는 FCS가 1개뿐이라 <strong>6개 전부(100%) 폐기·재전송</strong>됩니다! 반면 ' +
+        '<strong style="color:var(--success);">A-MPDU</strong>는 Block ACK으로 <strong>에러 난 ' + mpduLost + '개만 재전송</strong>하고 나머지 ' + (TOTAL_SDU - mpduLost) + '개를 살렸습니다. ' +
+        '<strong style="color:var(--secondary);">Two-Tier</strong>는 오버헤드를 2세트로 줄이면서 <strong>' + twoLost + '개만 재전송</strong>하는 절충안을 보여줍니다!';
+    }
+  }
+
+  document.getElementById('w2ResetBtn').addEventListener('click', function () {
+    errorSet = {};
+    renderW2();
+  });
+  // Default demo: pre-trigger SDU #3? Let's start clean so user sees immediate diff on click, or pre-select SDU #3?
+  // Starting with SDU #3 pre-clicked makes the difference immediately obvious on first glance!
+  errorSet[3] = true;
+  renderW2();
+
+  // ==================== 5. Interactive Quiz ====================
+  var quizCards = Array.prototype.slice.call(document.querySelectorAll('.quiz-card'));
+  var toggleAllBtn = document.getElementById('toggleAllQuizBtn');
+  var allOpen = false;
+
+  quizCards.forEach(function (card) {
+    var qBtn = card.querySelector('.quiz-q');
+    qBtn.addEventListener('click', function () {
+      card.classList.toggle('open');
+    });
+  });
+
+  if (toggleAllBtn) {
+    toggleAllBtn.addEventListener('click', function () {
+      allOpen = !allOpen;
+      quizCards.forEach(function (card) {
+        card.classList.toggle('open', allOpen);
+      });
+      toggleAllBtn.textContent = allOpen ? '📕 전체 정답 접기' : '📖 전체 정답 펼치기';
+    });
+  }
+})();
+</script>
+</body>
+</html>

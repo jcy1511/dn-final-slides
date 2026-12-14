@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>04강 (261112) · Ch 6 스위치 STA · VLAN &amp; Ch 4 Wi-Fi 도입</title>
+<style>
+:root {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --primary: #2563eb;
+  --primary-soft: #eff6ff;
+  --secondary: #7c3aed;
+  --secondary-soft: #f5f3ff;
+  --success: #059669;
+  --success-soft: #ecfdf5;
+  --amber: #d97706;
+  --amber-soft: #fffbeb;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --shadow: 0 6px 24px rgba(15, 23, 42, 0.07);
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #334155;
+  --primary: #60a5fa;
+  --primary-soft: rgba(59, 130, 246, 0.16);
+  --secondary: #a78bfa;
+  --secondary-soft: rgba(139, 92, 246, 0.16);
+  --success: #34d399;
+  --success-soft: rgba(16, 185, 129, 0.16);
+  --amber: #fbbf24;
+  --amber-soft: rgba(245, 158, 11, 0.16);
+  --danger: #f87171;
+  --danger-soft: rgba(239, 68, 68, 0.16);
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: background 0.2s, color 0.2s;
+}
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; }
+
+/* Top Header */
+.top-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+}
+.header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.header-left, .header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+.nav-pill:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+.nav-pill.done {
+  background: var(--success-soft);
+  border-color: var(--success);
+  color: var(--success);
+}
+.lec-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.lec-title {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.progress-track {
+  width: 100%;
+  height: 4px;
+  background: var(--border);
+}
+.progress-fill {
+  height: 100%;
+  width: 8.33%;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  transition: width 0.25s ease;
+}
+
+/* Main Stage */
+.stage {
+  flex: 1;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 18px 96px;
+}
+.slide {
+  display: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 32px 34px;
+  box-shadow: var(--shadow);
+  animation: slideIn 0.22s ease;
+}
+.slide.active { display: block; }
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Typography & Sections */
+.slide-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--primary);
+  background: var(--primary-soft);
+  padding: 4px 11px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+.slide h1 {
+  font-size: 1.85rem;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+}
+.slide h2 {
+  font-size: 1.48rem;
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+  margin-bottom: 14px;
+}
+.slide h3 {
+  font-size: 1.06rem;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+.lead {
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+}
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.meta-chip {
+  font-size: 0.82rem;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* Boxes */
+.big-picture {
+  background: linear-gradient(135deg, var(--primary-soft), var(--secondary-soft));
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--primary);
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin-bottom: 22px;
+}
+.big-picture h3 {
+  color: var(--primary);
+  margin-bottom: 8px;
+  font-size: 1.04rem;
+}
+.big-picture ul {
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+  font-size: 0.95rem;
+}
+.prof-box {
+  background: var(--amber-soft);
+  border: 1px solid var(--amber);
+  border-left: 5px solid var(--amber);
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin-top: 16px;
+}
+.prof-box .box-label {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--amber);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.prof-box p { font-size: 0.93rem; }
+
+.analogy-box {
+  background: var(--secondary-soft);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--secondary);
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin: 14px 0;
+}
+.analogy-box .box-label {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--secondary);
+  margin-bottom: 4px;
+}
+.warn-box {
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
+  border-left: 5px solid var(--danger);
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin: 14px 0;
+}
+.warn-box .box-label {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--danger);
+  margin-bottom: 4px;
+}
+.ok-box {
+  background: var(--success-soft);
+  border: 1px solid var(--success);
+  border-left: 5px solid var(--success);
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin: 14px 0;
+}
+.ok-box .box-label {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--success);
+  margin-bottom: 4px;
+}
+
+/* Grids & Cards */
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 14px 0;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 14px 0;
+}
+.card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+.card h3 {
+  font-size: 1rem;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.card p, .card li {
+  font-size: 0.91rem;
+  color: var(--text-muted);
+}
+.card ul, .card ol {
+  padding-left: 18px;
+  display: grid;
+  gap: 5px;
+  margin-top: 6px;
+}
+.card strong { color: var(--text); }
+
+/* TOC Grid */
+.toc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.toc-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  transition: all 0.15s;
+}
+.toc-item:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  transform: translateY(-1px);
+}
+.toc-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 800;
+  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.toc-text { font-size: 0.88rem; font-weight: 600; }
+
+/* Term Grid */
+.term-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.term-chip {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.term-chip .t-key {
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: var(--primary);
+  margin-bottom: 3px;
+}
+.term-chip .t-val {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+/* Tables */
+.table-wrap {
+  overflow-x: auto;
+  margin: 14px 0;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.89rem;
+}
+th, td {
+  padding: 10px 13px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+th {
+  background: var(--surface-2);
+  font-weight: 700;
+  color: var(--text);
+}
+tr:last-child td { border-bottom: none; }
+
+/* Code / Pseudo-code & Formula */
+.formula {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  overflow-x: auto;
+  margin: 12px 0;
+  color: var(--text);
+}
+.kw { color: var(--secondary); font-weight: 700; }
+.cm { color: var(--text-muted); font-style: italic; }
+.hl { color: var(--primary); font-weight: 700; }
+.ok-txt { color: var(--success); font-weight: 700; }
+.bad-txt { color: var(--danger); font-weight: 700; }
+
+/* SVG Wrapper */
+.svg-wrap {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  margin: 14px 0;
+  overflow-x: auto;
+}
+.svg-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  max-width: 920px;
+  margin: 0 auto;
+}
+.svg-caption {
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 8px;
+}
+
+/* Interactive Controls */
+.widget-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  margin: 14px 0;
+}
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+  align-items: center;
+}
+.step-btn {
+  padding: 7px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 700;
+  transition: all 0.15s;
+}
+.step-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.step-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+.step-btn.sec.active {
+  background: var(--secondary);
+  border-color: var(--secondary);
+  color: #ffffff;
+}
+.step-btn.danger.active {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #ffffff;
+}
+.step-info {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 12px;
+  padding: 13px 16px;
+  margin-top: 12px;
+  font-size: 0.9rem;
+}
+.legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  justify-content: center;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* Frame Strip */
+.frame-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 10px 0;
+  align-items: stretch;
+}
+.f-seg {
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+  flex: 1 1 auto;
+}
+.f-seg.tag {
+  background: var(--amber-soft);
+  border-color: var(--amber);
+  color: var(--amber);
+}
+.f-seg.dim {
+  opacity: 0.4;
+  border-style: dashed;
+}
+
+/* Quiz */
+.quiz-list {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+}
+.quiz-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.quiz-q {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 15px 18px;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.quiz-q:hover { background: var(--primary-soft); }
+.quiz-chev {
+  font-size: 0.82rem;
+  color: var(--primary);
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+}
+.quiz-a {
+  display: none;
+  padding: 0 18px 16px;
+  border-top: 1px dashed var(--border);
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+.quiz-card.open .quiz-a { display: block; padding-top: 12px; }
+.quiz-a strong { color: var(--success); }
+
+/* Bottom Bar */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 10px 16px;
+}
+.bottom-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.nav-btn {
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 0.88rem;
+  transition: all 0.15s;
+}
+.nav-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+.nav-btn.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+.nav-btn.primary:hover:not(:disabled) { opacity: 0.92; color: #ffffff; }
+.nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.dots-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.slide-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+.slide-dot:hover { border-color: var(--primary); color: var(--primary); }
+.slide-dot.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+.page-counter {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-left: 4px;
+}
+
+@media (max-width: 760px) {
+  .slide { padding: 22px 18px; }
+  .slide h1 { font-size: 1.45rem; }
+  .slide h2 { font-size: 1.24rem; }
+  .grid-2, .grid-3, .toc-grid { grid-template-columns: 1fr; }
+  .lec-title { display: none; }
+  .slide-dot { width: 24px; height: 24px; font-size: 0.72rem; }
+}
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <div class="header-inner">
+    <div class="header-left">
+      <a class="nav-pill" href="index.html">🏠 전체 목차</a>
+      <span class="lec-badge">04강 · 2026-11-12</span>
+      <span class="lec-title">Ch 6 스위치 STA · VLAN &amp; Ch 4 Wi-Fi 도입</span>
+    </div>
+    <div class="header-right">
+      <a class="nav-pill" href="03_261110.html">← 03강</a>
+      <a class="nav-pill" href="05_261117.html">05강 →</a>
+      <button type="button" class="nav-pill" id="completeBtn">✓ 학습 완료</button>
+      <button type="button" class="nav-pill" id="themeBtn" aria-label="테마 전환">🌙 다크</button>
+    </div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+</header>
+
+<main class="stage">
+
+<!-- ==================== SLIDE 1 ==================== -->
+<section class="slide active" data-title="커버 & 큰 그림">
+  <span class="slide-eyebrow">데이터네트워크 기말고사 · 04회차</span>
+  <h1>Ch 6 스위치 STA · VLAN &amp; Ch 4 Wi-Fi 도입</h1>
+  <div class="meta-row">
+    <span class="meta-chip">📅 2026-11-12</span>
+    <span class="meta-chip">⏱️ 재생시간 69분 35초</span>
+    <span class="meta-chip">📘 범위: Ch 6.1 (Self-Learning Q&amp;A · STA · Routers) · Ch 6.2 (VLAN · 5G Slicing) · Ch 4.2 (Wi-Fi 도입 · Architecture)</span>
+  </div>
+
+  <div class="big-picture">
+    <h3>⏱️ 오늘 배울 큰 그림 30초</h3>
+    <ul>
+      <li><strong>① 스위치의 안전한 길찾기 (Self-Learning &amp; STA):</strong> 스위치가 모르는 목적지로 보낼 때는 하위 스위치를 대비해 <strong>유입 포트만 빼고 전부 Flooding</strong>해야 안전하며, 물리적 루프가 생기면 <strong>STA</strong>로 일부 포트를 막아(Block) 무한 순환을 차단합니다.</li>
+      <li><strong>② 선 없이 묶고 나누는 가상화 (VLAN &amp; 5G Slicing):</strong> 물리적 위치가 달라도 소프트웨어로 같은 팀처럼 묶는 <strong>VLAN</strong>은 <strong>802.1Q 태그</strong>로 구분하며, 이 개념을 5G 이동통신에 확장한 것이 <strong>Network Slicing</strong>입니다(SA 필수!).</li>
+      <li><strong>③ 선 없는 근거리 통신 (Wi-Fi &amp; 802.11):</strong> 표준 규격은 <strong>IEEE 802.11</strong>, 실제 호환성 인증 브랜드는 <strong>Wi-Fi Alliance</strong>! 공유기(AP) 중심의 <strong>Infrastructure BSS</strong>, 단말끼리 직접 붙는 <strong>Ad-hoc</strong>, 여러 BSS를 묶은 <strong>ESS</strong> 구조를 배웁니다.</li>
+    </ul>
+  </div>
+
+  <h3>📑 오늘의 슬라이드 목차 (클릭하여 바로 이동)</h3>
+  <div class="toc-grid" style="margin-top:10px;">
+    <button type="button" class="toc-item" onclick="goSlide(1)"><span class="toc-num">2</span><span class="toc-text">Self-Learning 복습 &amp; 미지 목적지 Q&amp;A</span></button>
+    <button type="button" class="toc-item" onclick="goSlide(2)"><span class="toc-num">3</span><span class="toc-text">루프 문제와 수기 STA 3원칙</span></button>
+    <button type="button" class="toc-item" onclick="goSlide(3)"><span class="toc-num">4</span><span class="toc-text">🛠️ [실습 1] STA 포트 차단 4단계 시뮬레이터</span></button>
+    <button type="button" class="toc-item" onclick="goSlide(4)"><span class="toc-num">5</span><span class="toc-text">분산 STA (R, d, X) · 시험 슈도코드 · Routers</span></button>
+    <button type="button" class="toc-item" onclick="goSlide(5)"><span class="toc-num">6</span><span class="toc-text">Ch 6.2 VLAN 가상화 개념 &amp; 스위치 간 통신</span></button>
+    <button type="button" class="toc-item" onclick="goSlide(6)"><span class="toc-num">7</span><span class="toc-text">🛠️ [실습 2] VLAN 802.1Q 태그 흐름 스텝 뷰어</span></button>
+    <button type="button" class="toc-item" onclick="goSlide(7)"><span class="toc-num">8</span><span class="toc-text">5G Network Slicing · NSA vs SA · 망 중립성</span></button>
+    <button type="button" class="toc-item" onclick="goSlide(8)"><span class="toc-num">9</span><span class="toc-text">Ch 4.2 Wi-Fi 도입: WLAN vs 802.11 vs HiperLAN</span></button>
+    <button type="button" class="toc-item" onclick="goSlide(9)"><span class="toc-num">10</span><span class="toc-text">IEEE 802.11 vs Wi-Fi Alliance vs 3GPP</span></button>
+    <button type="button" class="toc-item" onclick="goSlide(10)"><span class="toc-num">11</span><span class="toc-text">4.2.1 Architecture: BSS · Ad-hoc · ESS</span></button>
+    <button type="button" class="toc-item" onclick="goSlide(11)"><span class="toc-num">12</span><span class="toc-text">⏱️ 30초 복습 퀴즈 (4문항) &amp; 완료</span></button>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 2 ==================== -->
+<section class="slide" data-title="Self-Learning Q&A">
+  <span class="slide-eyebrow">Ch 6.1 복습 · [00:02]~[06:52]</span>
+  <h2>Self-Learning 복습 &amp; 미지 목적지 브로드캐스트 Q&amp;A</h2>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>🔌 Hub (L1) vs Link-Layer Switch (L2)</h3>
+      <ul>
+        <li><strong>Hub (물리 계층, L1):</strong> 들어온 전기 신호를 증폭·리타이밍(Regeneration)해 모든 포트로 뿌리기만 함.</li>
+        <li><strong>Switch (데이터링크 계층, L2):</strong> <strong>Switching Table</strong>을 보고 목적지 MAC 주소에 해당하는 포트로만 내보내는 <strong>Filtering</strong> 수행 (<code>Figure 6.3</code>).</li>
+        <li><strong>Self-Learning (<code>Figure 6.4</code>):</strong> 관리자가 수동 입력할 수 없으므로, 프레임이 들어올 때 <strong>출발지(Source) MAC + 유입 포트</strong>를 자동 학습해 테이블에 기록!</li>
+      </ul>
+    </div>
+    <div class="card" style="border-color: var(--primary);">
+      <h3>🙋 학생 질문 Q&amp;A (핵심!)</h3>
+      <p style="margin-bottom:8px;"><strong>질문:</strong> 테이블에 <code>A → 포트 1</code>, <code>D → 포트 4</code>가 이미 학습된 상태에서 <code>D → B</code> 프레임(포트 4 유입)이 왔을 때, <strong>포트 1엔 이미 A가 있으니 1번은 빼고 2·3번으로만 보내면 되지 않나요?</strong></p>
+      <p><strong style="color:var(--danger);">정답: 절대 안 된다!</strong> 포트 너머에 호스트가 1대만 있는 게 아니라 <strong>또 다른 하위 스위치</strong>가 연결되어 여러 대가 물려 있을 수 있기 때문이다.</p>
+    </div>
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 860 270" role="img" aria-label="계층형 스위치 미학습 목적지 Flooding 반례 다이어그램">
+      <defs>
+        <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"/>
+        </marker>
+        <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--danger)"/>
+        </marker>
+      </defs>
+      <!-- Switch 1 -->
+      <rect x="40" y="95" width="145" height="72" rx="12" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2.2"/>
+      <text x="112" y="126" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">Switch 1</text>
+      <text x="112" y="148" text-anchor="middle" font-size="11" fill="var(--text-muted)">테이블: {A:1, F:4}</text>
+
+      <!-- Hosts A, B, C -->
+      <line x1="85" y1="95" x2="65" y2="48" stroke="var(--border)" stroke-width="2.5"/>
+      <line x1="112" y1="95" x2="112" y2="48" stroke="var(--border)" stroke-width="2.5"/>
+      <line x1="140" y1="95" x2="160" y2="48" stroke="var(--border)" stroke-width="2.5"/>
+      <circle cx="65" cy="34" r="16" fill="var(--surface)" stroke="var(--primary)" stroke-width="2"/>
+      <text x="65" y="39" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">A</text>
+      <text x="58" y="76" font-size="11" font-weight="700" fill="var(--primary)">P1</text>
+
+      <circle cx="112" cy="34" r="16" fill="var(--surface)" stroke="var(--border)" stroke-width="2"/>
+      <text x="112" y="39" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">B</text>
+      <text x="104" y="76" font-size="11" fill="var(--text-muted)">P2</text>
+
+      <circle cx="160" cy="34" r="16" fill="var(--surface)" stroke="var(--border)" stroke-width="2"/>
+      <text x="160" y="39" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">C</text>
+      <text x="155" y="76" font-size="11" fill="var(--text-muted)">P3</text>
+
+      <!-- Link Switch 1 -> Switch 2 -->
+      <line x1="185" y1="131" x2="355" y2="131" stroke="var(--primary)" stroke-width="3" marker-end="url(#arrBlue)"/>
+      <rect x="215" y="103" width="112" height="22" rx="6" fill="var(--amber-soft)" stroke="var(--amber)"/>
+      <text x="271" y="118" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber)">Port 4 (F 학습됨!)</text>
+
+      <!-- Switch 2 -->
+      <rect x="360" y="95" width="130" height="72" rx="12" fill="var(--surface)" stroke="var(--secondary)" stroke-width="2.2"/>
+      <text x="425" y="128" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">Switch 2</text>
+      <text x="425" y="148" text-anchor="middle" font-size="11" fill="var(--text-muted)">하위 스위치</text>
+
+      <!-- Hosts D, E, F under Switch 2 -->
+      <line x1="395" y1="167" x2="375" y2="215" stroke="var(--border)" stroke-width="2"/>
+      <line x1="425" y1="167" x2="425" y2="215" stroke="var(--border)" stroke-width="2"/>
+      <line x1="455" y1="167" x2="475" y2="215" stroke="var(--border)" stroke-width="2"/>
+      <circle cx="375" cy="230" r="16" fill="var(--surface)" stroke="var(--border)" stroke-width="2"/>
+      <text x="375" y="235" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">D</text>
+      <circle cx="425" cy="230" r="16" fill="var(--surface)" stroke="var(--border)" stroke-width="2"/>
+      <text x="425" y="235" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">E</text>
+      <circle cx="475" cy="230" r="16" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2"/>
+      <text x="475" y="235" text-anchor="middle" font-size="13" font-weight="800" fill="var(--amber)">F</text>
+
+      <!-- Link Switch 2 -> Switch 3 -->
+      <line x1="490" y1="131" x2="625" y2="131" stroke="var(--primary)" stroke-width="3" marker-end="url(#arrBlue)"/>
+
+      <!-- Switch 3 -->
+      <rect x="630" y="95" width="130" height="72" rx="12" fill="var(--surface)" stroke="var(--secondary)" stroke-width="2.2"/>
+      <text x="695" y="128" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">Switch 3</text>
+      <text x="695" y="148" text-anchor="middle" font-size="11" fill="var(--text-muted)">더 아래 스위치</text>
+
+      <!-- Hosts G, H, I under Switch 3 -->
+      <line x1="665" y1="167" x2="645" y2="215" stroke="var(--border)" stroke-width="2"/>
+      <line x1="695" y1="167" x2="695" y2="215" stroke="var(--danger)" stroke-width="2.5" marker-end="url(#arrRed)"/>
+      <line x1="725" y1="167" x2="745" y2="215" stroke="var(--border)" stroke-width="2"/>
+      <circle cx="645" cy="230" r="16" fill="var(--surface)" stroke="var(--border)" stroke-width="2"/>
+      <text x="645" y="235" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">G</text>
+      <circle cx="695" cy="230" r="18" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="2.5"/>
+      <text x="695" y="235" text-anchor="middle" font-size="14" font-weight="800" fill="var(--danger)">H</text>
+      <circle cx="745" cy="230" r="16" fill="var(--surface)" stroke="var(--border)" stroke-width="2"/>
+      <text x="745" y="235" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">I</text>
+
+      <!-- Callout -->
+      <rect x="520" y="18" width="320" height="54" rx="10" fill="var(--danger-soft)" stroke="var(--danger)"/>
+      <text x="680" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="var(--danger)">A → H 전송 시: H는 Switch 1 테이블에 없음!</text>
+      <text x="680" y="59" text-anchor="middle" font-size="11.5" fill="var(--text)">F가 학습됐다고 Port 4를 빼면 H는 영원히 못 받음!</text>
+    </svg>
+    <div class="svg-caption">결론: 목적지가 테이블에 없으면 <strong>유입 포트(Incoming port)만 제외</strong>하고 이미 학습된 포트를 포함한 모든 포트로 Flooding해야 안전하다.</div>
+  </div>
+
+  <div class="prof-box">
+    <div class="box-label">💬 교수님 한마디 [05:42]</div>
+    <p>"네트워크는 수학 문제처럼 'Case 1: x &gt; 0, Case 2: x &lt; 0'로 딱 떨어지지 않는다. 이런 질문처럼 생각지 못한 <strong>예외 케이스(Edge case)</strong>를 찾아내고 따져보는 것이 엔지니어의 핵심 능력이다."</p>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 3 ==================== -->
+<section class="slide" data-title="루프 문제와 STA 3원칙">
+  <span class="slide-eyebrow">Ch 6.1 · [06:52]~[12:01]</span>
+  <h2>물리적 루프(Loop) 문제와 수기 STA 3원칙</h2>
+  <p class="lead">장애 대비(백업 경로)를 위해 스위치를 고리 모양(Loop)으로 연결하면, 방금 배운 <strong>Flooding</strong> 때문에 프레임이 영원히 빙글빙글 도는 대참사(Broadcast Storm)가 벌어집니다.</p>
+
+  <div class="analogy-box">
+    <div class="box-label">🌉 노베이스 비유 — 다리가 여러 개인 섬마을의 바리케이드</div>
+    <p>섬과 섬 사이에 다리(링크)를 예비로 여러 개 지어두면 홍수 때는 좋지만, 안내방송(브로드캐스트)을 할 때 사방으로 메아리가 무한 반사됩니다. 그래서 평소에는 <strong>일부 다리 입구(포트)에 바리케이드(Blocking)</strong>를 쳐서 순환 고리가 없는 <strong>나무 모양(Spanning Tree)</strong>으로만 다니게 만듭니다!</p>
+  </div>
+
+  <div class="grid-3">
+    <div class="card">
+      <h3>1️⃣ Root Bridge 선정</h3>
+      <p>네트워크 전체에서 <strong>ID가 가장 작은 브리지(스위치)</strong>를 대장(Root)으로 뽑습니다. (예: <code>B1</code>)</p>
+    </div>
+    <div class="card">
+      <h3>2️⃣ 최단 경로 선택</h3>
+      <p>각 브리지·LAN에서 Root까지 거쳐가는 <strong>홉 수(거리, d)가 가장 짧은 길</strong>만 살리고, 돌아가는 길은 차단합니다.</p>
+    </div>
+    <div class="card">
+      <h3>3️⃣ 동점 시 작은 ID 우선</h3>
+      <p>Root까지의 거리가 똑같다면(Tie), 인접한 브리지 중 <strong>ID가 더 작은 쪽</strong>을 선택합니다. (예: <code>B5</code> vs <code>B7</code> → <code>B5</code> 승)</p>
+    </div>
+  </div>
+
+  <div class="term-grid">
+    <div class="term-chip">
+      <div class="t-key">Root Bridge (루트 브리지)</div>
+      <div class="t-val">ID가 가장 작은 전체 트리의 기준점 (예: B1). 모든 포트가 Forwarding(DP).</div>
+    </div>
+    <div class="term-chip">
+      <div class="t-key">Root Port (RP)</div>
+      <div class="t-val">Root가 아닌 각 브리지마다 딱 1개! Root로 가는 최단 출구 포트.</div>
+    </div>
+    <div class="term-chip">
+      <div class="t-key">Designated Port (DP)</div>
+      <div class="t-val">각 LAN 세그먼트마다 딱 1개! 해당 LAN을 대표해 Root와 연결해 주는 포트.</div>
+    </div>
+    <div class="term-chip">
+      <div class="t-key">Blocking Port (차단 포트)</div>
+      <div class="t-val">RP도 DP도 아닌 나머지 포트. 루프 방지를 위해 데이터 전송을 막아둠.</div>
+    </div>
+  </div>
+
+  <div class="warn-box">
+    <div class="box-label">⚠️ 시험·실무 핵심 주의점 [10:55] — 스위치 전원을 끄는 게 아니다!</div>
+    <p>예제에서 <code>B7</code>이 LAN B 경쟁에서 <code>B5</code>에게 졌다고 해서 <strong><code>B7</code> 스위치 자체를 끄는 것이 아닙니다!</strong> <strong>LAN K</strong>로 가려면 반드시 <code>B7</code>을 거쳐야 하므로 <code>B7</code>의 LAN K 쪽 포트는 계속 활성화(Forwarding)되고, <strong>LAN B 쪽 특정 포트 하나만 Blocking</strong>합니다.</p>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 4 ==================== -->
+<section class="slide" data-title="[실습 1] STA 포트 차단 시뮬레이터">
+  <span class="slide-eyebrow">🛠️ 인터랙티브 실습 1 · 외부 교재 B1~B7, LAN A~K</span>
+  <h2>STA 포트 차단 4단계 시뮬레이터 (B1~B7 · LAN A~K)</h2>
+  <p class="lead">단계를 하나씩 눌러보며 <strong>7개 브리지(B1~B7)</strong>와 <strong>11개 LAN(A~K)</strong>에서 루프가 어떻게 차단되는지 확인해 보세요.</p>
+
+  <div class="widget-box">
+    <div class="btn-row" id="staControls">
+      <button type="button" class="step-btn active" data-sta="0">Step 0: 초기 루프 망</button>
+      <button type="button" class="step-btn" data-sta="1">Step 1: Root Bridge 선출</button>
+      <button type="button" class="step-btn" data-sta="2">Step 2: Root Port 결정</button>
+      <button type="button" class="step-btn" data-sta="3">Step 3: Designated Port 결정</button>
+      <button type="button" class="step-btn" data-sta="4">Step 4: 나머지 포트 Blocking</button>
+    </div>
+
+    <div class="svg-wrap" style="margin:0; padding:10px;">
+      <svg id="staSvg" viewBox="0 0 900 415" role="img" aria-label="STA B1~B7 LAN A~K 단계별 시뮬레이터"></svg>
+    </div>
+
+    <div class="legend-row">
+      <span class="legend-item"><span class="dot" style="background:var(--amber);"></span>Root Bridge (B1)</span>
+      <span class="legend-item"><span class="dot" style="background:var(--primary);"></span>RP (Root Port)</span>
+      <span class="legend-item"><span class="dot" style="background:var(--success);"></span>DP (Designated Port)</span>
+      <span class="legend-item"><span class="dot" style="background:var(--danger);"></span>BLK (Blocking Port · 차단)</span>
+    </div>
+
+    <div class="step-info" id="staInfo"></div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 5 ==================== -->
+<section class="slide" data-title="분산 STA (R,d,X) & 슈도코드 & Routers">
+  <span class="slide-eyebrow">Ch 6.1 마무리 · [12:01]~[26:50]</span>
+  <h2>분산 STA <code>(R, d, X)</code> 수렴 · 시험 슈도코드 &amp; Routers</h2>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>📡 Configuration Message <code>(R, d, X)</code></h3>
+      <p>Self-Learning 스위치는 중앙 관리자 없이 <strong>분산적(Distributed)</strong>으로 메시지를 주고받아 트리로 수렴합니다 (IEEE 802.1D).</p>
+      <ul>
+        <li><strong><code>R</code>:</strong> 송신자가 현재 Root로 알고 있는 브리지 ID</li>
+        <li><strong><code>d</code>:</strong> 송신자부터 해당 Root(<code>R</code>)까지의 <strong>홉 수</strong> (물리 거리 X)</li>
+        <li><strong><code>X</code>:</strong> 이 메시지를 보낸 <strong>발신자(Sender)</strong> 브리지 ID</li>
+      </ul>
+      <p style="margin-top:8px;"><strong>초기 상태:</strong> 전원을 켜면 각자 자기가 Root라고 외침 → <code>B1:(B1,0,B1)</code>, <code>B2:(B2,0,B2)</code>, <code>B3:(B3,0,B3)</code></p>
+    </div>
+    <div class="card">
+      <h3>🧭 "더 좋은(Better)" 메시지 3단계 판별</h3>
+      <ol>
+        <li><strong>① <code>R_in &lt; R_cur</code>:</strong> 더 작은 Root ID 발견 → Root 교체!</li>
+        <li><strong>② <code>R</code> 같고 <code>d_in + 1 &lt; d_cur</code>:</strong> Root까지 더 짧은 경로 발견 → 교체!</li>
+        <li><strong>③ <code>R, d</code> 모두 같고 <code>X_in &lt; X_cur</code>:</strong> 동점 시 더 작은 발신자 ID 우선!</li>
+      </ol>
+      <p style="margin-top:8px;"><strong>전파 예시:</strong> <code>B3</code>가 <code>B2</code> 경유 <code>(B1,1,B2)</code>와 <code>B1</code> 직통 <code>(B1,0,B1)</code>을 모두 받으면 직통(<code>d=0+1=1</code>)이 짧으므로 선택 후 <code>(B1,1,B3)</code> 전파!</p>
+    </div>
+  </div>
+
+  <div class="formula"><span class="cm">// 시험 필수 독해: 브리지 Y가 포트 p로 메시지 (R_in, d_in, X_in)를 수신했을 때</span>
+<span class="kw">if</span> (R_in &lt; best.R) <span class="kw">or</span>
+   (R_in == best.R <span class="kw">and</span> d_in + 1 &lt; best.d) <span class="kw">or</span>
+   (R_in == best.R <span class="kw">and</span> d_in + 1 == best.d <span class="kw">and</span> X_in &lt; best.X) {
+     best = (R_in, d_in + 1, X_in);   <span class="cm">// 최선 경로 갱신 &amp; Root Port = p</span>
+     <span class="hl">stop advertising self as Root;</span>
+     <span class="ok-txt">forward (R_in, d_in + 1, Y) to other active ports;</span>
+} <span class="kw">else if</span> (수신 메시지가 현재 LAN에서 내 것보다 좋음) {
+     <span class="bad-txt">Block port p;</span>                    <span class="cm">// 이 LAN의 Designated Bridge 역할 포기</span>
+}</div>
+
+  <div class="prof-box">
+    <div class="box-label">💬 교수님 한마디 — 시험 대비 경고 [24:30]~[25:49]</div>
+    <p>"그림을 손으로 푸는 건 어렵지 않지만, 시험에서 손으로 그래프만 풀고 끝내진 않을 것이다. 실제 프로토콜은 코드로 동작하므로 <strong>STA의 슈도코드(Pseudo-code)가 주어졌을 때</strong> 어떤 메시지가 들어왔을 때 무엇을 비교하고, 어떤 기준으로 값을 갱신/차단하며 다음 스텝으로 넘어가는지 <strong>코드를 읽고 해석할 수 있어야 한다.</strong>" <br><span style="color:var(--text-muted); font-size:0.85rem;">(※ 교과서 Figure 6.6~6.9 예제는 외부 자료로 대체하여 스킵)</span></p>
+  </div>
+
+  <div class="card" style="margin-top:12px;">
+    <h3>🌐 Ch 6.1.3 Routers 요약 [25:49]~[26:50]</h3>
+    <p><strong>L1 = Hub</strong> (신호 증폭) · <strong>L2 = Switch</strong> (같은 LAN 내 MAC 스위칭) · <strong>L3 = Router</strong> (서로 다른 IP 대역/관리 단위의 네트워크를 연결). 구체적인 최단 경로 라우팅 알고리즘은 뒤 챕터(네트워크 계층)에서 다룸.</p>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 6 ==================== -->
+<section class="slide" data-title="Ch 6.2 VLAN 가상화 개념">
+  <span class="slide-eyebrow">Ch 6.2 · [26:50]~[36:50]</span>
+  <h2>Virtual LAN (VLAN) — 물리적 경계를 허무는 가상화</h2>
+  <p class="lead"><strong>가상화(Virtualization)</strong>란 물리적(Physical) 위치나 자원 배치와 무관하게 <strong>논리적(Logical)</strong>으로 묶거나 나누어 제공하는 기술입니다.</p>
+
+  <div class="grid-3">
+    <div class="card">
+      <h3>☁️ 구글 클라우드 비유</h3>
+      <p>물리 서버 여러 대를 묶어 거대한 1대처럼 쓰거나, 반대로 서버 1대를 <code>0.5</code>, <code>0.1</code> 단위로 잘라 여러 사용자에게 할당하는 컴퓨팅 가상화.</p>
+    </div>
+    <div class="card">
+      <h3>🏫 캠퍼스 교수님 비유</h3>
+      <p><strong>신공학관·공학관·상허관</strong>에 물리적으로 흩어져 계신 전자공학부 교수님들도 논리적으론 한 학과! 반대로 같은 스위치에 꽂혀 있어도 논리적으로 격리 가능 (<code>Fig 6.10~6.12</code>).</p>
+    </div>
+    <div class="card">
+      <h3>🔐 VPN 비유</h3>
+      <p><strong>Virtual Private Network</strong>의 V도 같은 Virtual! 해외 차단 우회나 외근 시 사내망 접속을 위해 논리적 가상 터널 + 보안(Private)을 뚫는 기술.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>📋 6.2.1 Membership &amp; 6.2.2 Configuration</h3>
+      <ul>
+        <li><strong>Port(Interface) Numbers:</strong> 포트 1,2,3,7 = VLAN 1 식의 가장 단순(Naive)한 방식. 자리 옮길 때마다 선을 갈아끼워야 해 유연성 부족.</li>
+        <li><strong>MAC / IP / Multicast / Combination:</strong> 48비트 MAC이나 IP 등 여러 속성을 조합해 소프트웨어로 동적 재구성하면 훨씬 유연함.</li>
+        <li><strong>6.2.2 Configuration:</strong> Manual / Automatic / Semiautomatic 분류는 교과서에 구현 디테일이 없어 소프트웨어 설정 개념만 짚고 <strong>스킵</strong>.</li>
+      </ul>
+    </div>
+    <div class="card" style="border-color: var(--primary);">
+      <h3>🔗 6.2.3 스위치 간 VLAN 통신 3가지 방법</h3>
+      <ol>
+        <li><strong>Table Maintenance:</strong> 스위치끼리 멤버십 테이블을 주기적으로 교환·업데이트 (실제 잘 안 씀).</li>
+        <li><strong>TDM (시분할 다중화):</strong> 스위치 간 링크를 시간 슬롯으로 쪼개 VLAN 1=채널 1, VLAN 2=채널 2로 전송 (유연성 부족, 잘 안 씀).</li>
+        <li><strong>⭐ Frame Tagging (IEEE 802.1Q, 1996):</strong> MAC 프레임 헤더에 상표처럼 <strong>VLAN Tag</strong>를 붙여 소속 그룹 표시! 가장 단순·유연해 <strong>사실상 표준</strong>.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 7 ==================== -->
+<section class="slide" data-title="[실습 2] VLAN 802.1Q 태그 흐름 뷰어">
+  <span class="slide-eyebrow">🛠️ 인터랙티브 실습 2 · IEEE 802.1Q &amp; Q&amp;A</span>
+  <h2>VLAN 802.1Q 태그 흐름 스텝 뷰어 (Access vs Trunk)</h2>
+  <p class="lead"><strong>Access Port</strong>(단말 연결, 태그 없음)와 <strong>Trunk Port</strong>(스위치 간 연결, 802.1Q 태그 부착)를 거치며 프레임이 어떻게 흐르는지 체험해 보세요.</p>
+
+  <div class="widget-box">
+    <div class="btn-row">
+      <strong style="font-size:0.84rem;">시나리오:</strong>
+      <button type="button" class="step-btn sec active" data-vmode="same">✅ 같은 VLAN 통신 (PC A [V10] → PC C [V10])</button>
+      <button type="button" class="step-btn danger" data-vmode="diff">🚫 다른 VLAN 통신 시도 (PC A [V10] → PC D [V20])</button>
+    </div>
+    <div class="btn-row" id="vlanSteps">
+      <button type="button" class="step-btn active" data-vstep="0">Step 1: Access Port 유입</button>
+      <button type="button" class="step-btn" data-vstep="1">Step 2: 802.1Q 태그 삽입 &amp; Trunk 전송</button>
+      <button type="button" class="step-btn" data-vstep="2">Step 3: 수신 스위치 태그 검사</button>
+      <button type="button" class="step-btn" data-vstep="3">Step 4: 태그 제거 후 전달 / 차단</button>
+    </div>
+
+    <div class="svg-wrap" style="margin:0; padding:10px;">
+      <svg id="vlanSvg" viewBox="0 0 880 255" role="img" aria-label="VLAN 802.1Q Access Port와 Trunk Port 태그 흐름 시각화"></svg>
+    </div>
+
+    <div style="margin-top:10px;">
+      <div style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">현재 구간의 이더넷 프레임 구조:</div>
+      <div class="frame-strip" id="vlanFrame"></div>
+    </div>
+
+    <div class="step-info" id="vlanInfo"></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="warn-box" style="margin:0;">
+      <div class="box-label">🙋 학생 Q&amp;A [46:57] — Tagging ≠ 암호화(Encryption)!</div>
+      <p><strong>Q:</strong> "802.1Q 태그 자체가 보안(암호화) 기능까지 제공하나요?"<br>
+      <strong>A:</strong> <strong>아닙니다!</strong> 태그는 소속 그룹을 <strong>식별(구분)</strong>하는 이름표일 뿐입니다. 진짜 프라이빗 보안이 필요하면 별도의 <strong>Encryption</strong>이 필요합니다.</p>
+    </div>
+    <div class="ok-box" style="margin:0;">
+      <div class="box-label">✨ 6.2.4 VLAN의 장점 &amp; 한계</div>
+      <p><strong>① 비용·시간 절감</strong>(재배선 없이 SW 이동) · <strong>② 가상 워크그룹</strong> · <strong>③ 논리적 격리 보안</strong>(브로드캐스트 차단). 단, <strong>청와대·국가 전산망</strong>은 VLAN으로도 부족해 <strong>물리적 망 분리(폐쇄망, Air-gap)</strong>를 씁니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 8 ==================== -->
+<section class="slide" data-title="5G Network Slicing & NSA vs SA">
+  <span class="slide-eyebrow">심화 여담 · [37:00]~[46:55]</span>
+  <h2>5G Network Slicing, NSA vs SA &amp; 망 중립성</h2>
+  <p class="lead">참고로 가상화는 ① <strong>논리적 그룹 분리</strong>(VLAN) 외에도 ② <strong>하드웨어 기능의 소프트웨어화(NFV 등)</strong>라는 두 가지 의미로 쓰입니다. VLAN을 5G 이동통신 전체로 확장한 기술이 <strong>Network Slicing</strong>입니다.</p>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 860 250" role="img" aria-label="5G Network Slicing 및 NSA 대 SA 구조 비교">
+      <!-- Left: 5G Network Slicing -->
+      <rect x="16" y="14" width="440" height="222" rx="14" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+      <text x="236" y="38" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">하나의 물리 5G 망 → 3개 논리 Slice 분리</text>
+
+      <!-- Slice 1 -->
+      <rect x="34" y="54" width="404" height="38" rx="9" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.8"/>
+      <text x="50" y="78" font-size="12.5" font-weight="800" fill="var(--primary)">Slice 1 · eMBB</text>
+      <text x="175" y="78" font-size="12" fill="var(--text)">스마트폰 · 초고대역폭 (영상/AR)</text>
+
+      <!-- Slice 2 -->
+      <rect x="34" y="102" width="404" height="38" rx="9" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.8"/>
+      <text x="50" y="126" font-size="12.5" font-weight="800" fill="var(--success)">Slice 2 · mMTC</text>
+      <text x="175" y="126" font-size="12" fill="var(--text)">IoT 센서 · 초연결 (수백만 기기)</text>
+
+      <!-- Slice 3 -->
+      <rect x="34" y="150" width="404" height="38" rx="9" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.8"/>
+      <text x="50" y="174" font-size="12.5" font-weight="800" fill="var(--danger)">Slice 3 · uRLLC</text>
+      <text x="175" y="174" font-size="12" fill="var(--text)">자율주행·로봇 · 초저지연 (고신뢰)</text>
+
+      <!-- Physical Base -->
+      <rect x="34" y="198" width="404" height="26" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+      <text x="236" y="216" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text-muted)">공유 물리 인프라 (수조 원짜리 5G 기지국 + 5G 코어망)</text>
+
+      <!-- Right: NSA vs SA -->
+      <rect x="476" y="14" width="368" height="222" rx="14" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+      <text x="660" y="38" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">NSA vs SA 구조 차이</text>
+
+      <!-- NSA box -->
+      <rect x="494" y="54" width="332" height="72" rx="10" fill="var(--surface-2)" stroke="var(--danger)" stroke-width="1.5"/>
+      <text x="510" y="75" font-size="12.5" font-weight="800" fill="var(--danger)">NSA (Non-Stand-Alone)</text>
+      <rect x="510" y="85" width="90" height="28" rx="6" fill="var(--primary-soft)" stroke="var(--primary)"/>
+      <text x="555" y="103" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary)">5G 기지국</text>
+      <text x="615" y="103" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text-muted)">+</text>
+      <rect x="630" y="85" width="102" height="28" rx="6" fill="var(--amber-soft)" stroke="var(--amber)"/>
+      <text x="681" y="103" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber)">LTE(4G) 코어</text>
+      <text x="778" y="103" text-anchor="middle" font-size="11" font-weight="800" fill="var(--danger)">Slicing ✕</text>
+
+      <!-- SA box -->
+      <rect x="494" y="140" width="332" height="80" rx="10" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.8"/>
+      <text x="510" y="162" font-size="12.5" font-weight="800" fill="var(--success)">SA (Stand-Alone) · Slicing 필수 조건!</text>
+      <rect x="510" y="174" width="90" height="30" rx="6" fill="var(--primary-soft)" stroke="var(--primary)"/>
+      <text x="555" y="193" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary)">5G 기지국</text>
+      <text x="615" y="193" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text-muted)">+</text>
+      <rect x="630" y="174" width="102" height="30" rx="6" fill="var(--primary-soft)" stroke="var(--primary)"/>
+      <text x="681" y="193" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary)">5G 단독 코어</text>
+      <text x="778" y="193" text-anchor="middle" font-size="11" font-weight="800" fill="var(--success)">Slicing ○</text>
+    </svg>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>구분</th><th>NSA (Non-Stand-Alone)</th><th>SA (Stand-Alone)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>망 구조</strong></td><td>5G 기지국(RAN) + <strong>LTE(4G) 코어망</strong> 혼용</td><td><strong>5G 기지국 + 5G 코어망</strong> 단독 구성</td></tr>
+        <tr><td><strong>Network Slicing</strong></td><td><span class="bad-txt">지원 불가</span> (LTE 코어 한계)</td><td><span class="ok-txt">지원 가능</span> (eMBB / mMTC / uRLLC 논리 분리)</td></tr>
+        <tr><td><strong>국내 현황</strong></td><td>SKT, LGU+ 등 기존 상용 방식</td><td>KT 선도 도입 및 타사 전환 추진 중</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="prof-box">
+    <div class="box-label">💬 현실적 한계 &amp; 망 중립성(Net Neutrality) 여담</div>
+    <p>기술보다 <strong>비즈니스 모델</strong>(자동차·IoT 사업자가 Slicing에 거액을 낼 것인가?)과 <strong>망 중립성</strong>이 큰 쟁점입니다. 인터넷은 돈을 더 냈다고 빨리 보내고 덜 냈다고 늦게 보내지 않는 공평(Fair/Open)한 망이어야 한다는 원칙과, 트래픽 차별·과금이 수반되는 Slicing은 철학적으로 충돌합니다(미국의 망 중립성 완화/폐지 논의와도 연결).</p>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 9 ==================== -->
+<section class="slide" data-title="Ch 4.2 Wi-Fi 도입">
+  <span class="slide-eyebrow">Ch 4.2 Wireless LAN · [48:55]~[53:50]</span>
+  <h2>Wireless LAN (Wi-Fi) 도입: WLAN vs 802.11 vs HiperLAN</h2>
+  <p class="lead">이제 유선 스위치를 마치고, 일상에서 매일 쓰는 무선 LAN(Wi-Fi)의 세계로 넘어갑니다. 비슷해 보이는 용어 3가지를 정확히 구분해 봅시다.</p>
+
+  <div class="grid-3">
+    <div class="card">
+      <h3>📶 Wireless LAN (WLAN)</h3>
+      <p>선 없이 근거리에서 통신하는 네트워크를 통칭하는 <strong>일반 명사</strong>입니다. (특정 회사나 표준 이름이 아님)</p>
+    </div>
+    <div class="card" style="border-color: var(--primary);">
+      <h3>🇺🇸 IEEE 802.11 (승자)</h3>
+      <p>미국 중심의 무선 LAN 공식 표준 (참고: 유선 이더넷은 <code>802.3</code>). 90년대 말~2000년 초 경쟁에서 승리해 <strong>사실상 유일한 표준</strong>이 됨.</p>
+    </div>
+    <div class="card">
+      <h3>🇪🇺 ETSI HiperLAN (도태)</h3>
+      <p>유럽에서 만들었던 무선 LAN 표준. IEEE 802.11과 경쟁했으나 시장에서 도태되어 현재는 쓰이지 않음.</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="analogy-box" style="margin:0;">
+      <div class="box-label">🔤 802.11a / b / g / n / ac ... 알파벳의 정체</div>
+      <p>뒤에 붙는 <code>a, b, g, n, ac, ax</code>는 특별한 영어 약자가 아닙니다! 표준 개정판에 <strong>A, B, C... 순서대로 알파벳을 붙이다가 문자가 모자라 두 글자씩 조합</strong>한 식별자일 뿐입니다.</p>
+    </div>
+    <div class="prof-box" style="margin:0;">
+      <div class="box-label">💬 교수님 한마디 — Wi-Fi 5, 6, 7의 비밀 [63:15]</div>
+      <p>"<strong>Wi-Fi 5, 6, 7</strong>이라는 이름은 이동통신(4G, 5G)에 비해 숫자가 밀리지 않게 보이려고 일부러 숫자를 하나씩 높여 잡은 <strong>마케팅 전략</strong>일 뿐, 이동통신 세대(G) 기술과는 아무 상관이 없다."</p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 10 ==================== -->
+<section class="slide" data-title="IEEE 802.11 vs Wi-Fi Alliance vs 3GPP">
+  <span class="slide-eyebrow">표준화 비하인드 · [53:50]~[64:55]</span>
+  <h2>IEEE 802.11 vs Wi-Fi Alliance vs 3GPP</h2>
+  <p class="lead">왜 <strong>IEEE 802.11</strong> 표준이 있는데 굳이 <strong>Wi-Fi</strong>라는 브랜드가 따로 생겼을까요? 표준화 방식과 호환성 철학의 차이 때문입니다.</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>🔄 하위 호환성(Backward Compatibility) 철학</h3>
+      <ul>
+        <li><strong>3GPP (3G/4G/5G):</strong> G는 Generation(세대). 세대가 바뀌면 이전 규격을 과감히 끊고 새로 설계합니다(스마트폰에 여러 세대 칩을 통합칩으로 넣어둘 뿐).</li>
+        <li><strong>IEEE 802.11:</strong> <strong>하위 호환성</strong>을 매우 엄격히 따집니다! 20년 전 단말도 오늘 산 공유기에 붙어야 하므로(이더넷 최소 프레임 유지와 동일) 기존 기능을 못 빼고 계속 덧붙여 스펙이 기하급수적으로 비대해집니다.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>🗳️ 회의 &amp; 투표 방식 + Wi-Fi Alliance 탄생</h3>
+      <ul>
+        <li><strong>3GPP:</strong> 삼성·LG 등 <strong>기업 대표</strong>들이 모여 만장일치에 가까운 <strong>합의안(Consensus)</strong>이 나올 때까지 토론.</li>
+        <li><strong>IEEE:</strong> 5일 회의 중 70~80% 출석한 <strong>개인 자격</strong>에게 투표권 부여 (그래서 월~목만 채우고 금요일엔 텅 빔!) + <strong>다수결</strong>. 탈락 위기 진영을 달래려 수많은 <strong>Option</strong>을 덕지덕지 붙여 스펙이 너무 무거워짐.</li>
+        <li><strong>Wi-Fi Alliance:</strong> 전체 스펙을 다 못 만드니 주요 벤더(삼성·LG·애플·퀄컴 등)가 동맹체를 결성해 <strong>핵심(Core) 기능만 추려 상호 호환성 통과 시 <code>Wi-Fi Certified</code> 스티커</strong> 부여!</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>구분</th><th>IEEE 802.11</th><th>Wi-Fi (Wi-Fi Alliance)</th><th>3GPP (3G / 4G / 5G)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>성격</strong></td><td>공식 무선 LAN <strong>표준 제정 기구</strong></td><td>주요 벤더 <strong>동맹체</strong> (상호 호환성 <strong>인증</strong>)</td><td>이동통신 <strong>국제 표준 제정 기구</strong></td></tr>
+        <tr><td><strong>의사결정</strong></td><td>개인 자격(출석률 기반) <strong>다수결 투표</strong></td><td>회원사 간 핵심 기능 선별 &amp; 상호운용 테스트</td><td>기업 대표 간 <strong>만장일치 합의(Consensus)</strong></td></tr>
+        <tr><td><strong>호환성 철학</strong></td><td><strong>하위 호환성 엄수</strong> (기존 기능 계속 누적)</td><td>Core 기능 중심의 실제 장비 간 호환 보장</td><td><strong>세대(Generation)별 단절</strong> (통합칩으로 연동)</td></tr>
+        <tr><td><strong>결과물 특징</strong></td><td>수많은 Option이 붙어 스펙이 매우 비대함</td><td><strong>Wi-Fi Certified</strong> 스티커 부여 (실제품)</td><td>단일 합의 규격 (세대별 독립 규격)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 11 ==================== -->
+<section class="slide" data-title="4.2.1 Architecture: BSS & ESS">
+  <span class="slide-eyebrow">Ch 4.2.1 Architecture · [65:08]~[69:26]</span>
+  <h2>IEEE 802.11 아키텍처: BSS · Ad-hoc · ESS</h2>
+  <p class="lead">이동통신의 기지국에 해당하는 장비가 무선 LAN에서는 <strong>AP (Access Point, 집의 공유기)</strong>, 스마트폰/노트북 같은 단말은 <strong>Station</strong>입니다.</p>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 880 265" role="img" aria-label="Ad-hoc BSS, Infrastructure BSS, ESS와 Distribution System 구조도">
+      <!-- Left: Ad-hoc (IBSS) -->
+      <rect x="14" y="16" width="246" height="232" rx="14" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+      <text x="137" y="40" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--secondary)">Ad-hoc BSS (IBSS)</text>
+      <text x="137" y="57" text-anchor="middle" font-size="11" fill="var(--text-muted)">AP 없이 단말끼리 임시 직접 통신</text>
+      <ellipse cx="137" cy="150" rx="95" ry="72" fill="var(--secondary-soft)" stroke="var(--secondary)" stroke-dasharray="5 4" stroke-width="1.8"/>
+      <line x1="92" y1="125" x2="182" y2="125" stroke="var(--secondary)" stroke-width="2" stroke-dasharray="3 3"/>
+      <line x1="92" y1="125" x2="137" y2="190" stroke="var(--secondary)" stroke-width="2" stroke-dasharray="3 3"/>
+      <line x1="182" y1="125" x2="137" y2="190" stroke="var(--secondary)" stroke-width="2" stroke-dasharray="3 3"/>
+      <rect x="66" y="108" width="52" height="28" rx="7" fill="var(--surface)" stroke="var(--secondary)" stroke-width="1.8"/>
+      <text x="92" y="126" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">STA 1</text>
+      <rect x="156" y="108" width="52" height="28" rx="7" fill="var(--surface)" stroke="var(--secondary)" stroke-width="1.8"/>
+      <text x="182" y="126" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">STA 2</text>
+      <rect x="111" y="176" width="52" height="28" rx="7" fill="var(--surface)" stroke="var(--secondary)" stroke-width="1.8"/>
+      <text x="137" y="194" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">STA 3</text>
+
+      <!-- Right: ESS (2 Infrastructure BSS + DS) -->
+      <rect x="278" y="16" width="588" height="232" rx="14" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+      <text x="572" y="40" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--primary)">ESS (Extended Service Set) = 여러 Infrastructure BSS + DS</text>
+
+      <!-- DS Backbone -->
+      <rect x="330" y="54" width="484" height="32" rx="8" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.8"/>
+      <text x="572" y="74" text-anchor="middle" font-size="12" font-weight="800" fill="var(--amber)">Distribution System (DS · 유선 이더넷 / 인터넷)</text>
+
+      <!-- Wired lines from DS to AP1 and AP2 -->
+      <line x1="435" y1="86" x2="435" y2="122" stroke="var(--amber)" stroke-width="3"/>
+      <line x1="709" y1="86" x2="709" y2="122" stroke="var(--amber)" stroke-width="3"/>
+
+      <!-- BSS 1 -->
+      <ellipse cx="435" cy="176" rx="126" ry="60" fill="var(--primary-soft)" stroke="var(--primary)" stroke-dasharray="5 4" stroke-width="1.8"/>
+      <text x="342" y="138" font-size="11" font-weight="800" fill="var(--primary)">BSS 1</text>
+      <rect x="405" y="122" width="60" height="28" rx="8" fill="var(--primary)" stroke="var(--primary)"/>
+      <text x="435" y="140" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffffff">AP 1</text>
+      <line x1="420" y1="150" x2="380" y2="192" stroke="var(--primary)" stroke-width="1.8" stroke-dasharray="3 3"/>
+      <line x1="450" y1="150" x2="490" y2="192" stroke="var(--primary)" stroke-width="1.8" stroke-dasharray="3 3"/>
+      <rect x="352" y="190" width="56" height="26" rx="6" fill="var(--surface)" stroke="var(--primary)"/>
+      <text x="380" y="207" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">STA A</text>
+      <rect x="462" y="190" width="56" height="26" rx="6" fill="var(--surface)" stroke="var(--primary)"/>
+      <text x="490" y="207" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">STA B</text>
+
+      <!-- BSS 2 -->
+      <ellipse cx="709" cy="176" rx="126" ry="60" fill="var(--success-soft)" stroke="var(--success)" stroke-dasharray="5 4" stroke-width="1.8"/>
+      <text x="616" y="138" font-size="11" font-weight="800" fill="var(--success)">BSS 2</text>
+      <rect x="679" y="122" width="60" height="28" rx="8" fill="var(--success)" stroke="var(--success)"/>
+      <text x="709" y="140" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffffff">AP 2</text>
+      <line x1="694" y1="150" x2="654" y2="192" stroke="var(--success)" stroke-width="1.8" stroke-dasharray="3 3"/>
+      <line x1="724" y1="150" x2="764" y2="192" stroke="var(--success)" stroke-width="1.8" stroke-dasharray="3 3"/>
+      <rect x="626" y="190" width="56" height="26" rx="6" fill="var(--surface)" stroke="var(--success)"/>
+      <text x="654" y="207" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">STA C</text>
+      <rect x="736" y="190" width="56" height="26" rx="6" fill="var(--surface)" stroke="var(--success)"/>
+      <text x="764" y="207" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">STA D</text>
+    </svg>
+  </div>
+
+  <div class="grid-3">
+    <div class="card">
+      <h3>🏠 Infrastructure BSS</h3>
+      <p>유선 인터넷에 연결된 <strong>AP(공유기)</strong>가 중심이 되어 스테이션들을 중계하는 가장 일반적인 방식 (가정·학교·카페, <code>Fig 4.7</code>).</p>
+    </div>
+    <div class="card">
+      <h3>🏕️ Ad-hoc Mode (IBSS)</h3>
+      <p>AP 없이 단말끼리 <strong>임시 방편(Ad-hoc)</strong>으로 직접 통신! 예: 안드로이드 <strong>Wi-Fi Direct</strong>, 재난·건물 붕괴·전쟁 상황 (※ 애플 AirDrop은 자체 기술).</p>
+    </div>
+    <div class="card">
+      <h3>🏢 ESS &amp; Station Type</h3>
+      <p>2개 이상의 BSS를 <strong>Distribution System(DS)</strong>으로 연결 (<code>Fig 4.8</code>). Station 이동성(No / BSS / ESS transition)은 가볍게 넘김. <strong>다음 시간: 무선 MAC (CSMA/CA)!</strong></p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 12 ==================== -->
+<section class="slide" data-title="⏱️ 30초 복습 퀴즈">
+  <span class="slide-eyebrow">마무리 점검 · 총 4문항</span>
+  <h2>⏱️ 30초 복습 퀴즈 (클릭하여 정답 확인)</h2>
+  <div class="btn-row" style="margin-bottom:8px;">
+    <button type="button" class="step-btn" id="toggleAllQuizBtn">📖 전체 정답 펼치기</button>
+  </div>
+
+  <div class="quiz-list" id="quizList">
+    <div class="quiz-card">
+      <button type="button" class="quiz-q">
+        <span>Q1. L2 Learning Switch에서 목적지 MAC 주소가 Switching Table에 없을 때, <strong>이미 다른 스테이션의 포트 번호가 학습되어 있는 포트로도</strong> (유입 포트만 제외하고) Flooding해야 하는 이유는?</span>
+        <span class="quiz-chev">정답 보기</span>
+      </button>
+      <div class="quiz-a">
+        <p><strong>정답:</strong> 해당 포트 너머에 호스트가 1대만 있는 것이 아니라 <strong>또 다른 하위 스위치</strong>가 연결되어 다수의 호스트가 물려 있을 수 있기 때문입니다. (예: <code>F</code>가 포트 4에 학습되어 있어도 미학습 목적지 <code>H</code> 역시 포트 4 너머 하위 스위치에 존재할 수 있습니다.)</p>
+      </div>
+    </div>
+
+    <div class="quiz-card">
+      <button type="button" class="quiz-q">
+        <span>Q2. 분산 STA에서 브리지 <code>B3</code>가 현재 <code>(B1, 1, B5)</code>를 받아 최선 경로를 <strong>Root=B1, 거리 d=2 (경유 B5)</strong>로 유지 중이다. 아래 세 메시지를 각각 추가로 받을 때 업데이트하는 경우는?<br>① <code>(B1, 2, B4)</code> &nbsp; ② <code>(B1, 1, B4)</code> &nbsp; ③ <code>(B2, 0, B2)</code></span>
+        <span class="quiz-chev">정답 보기</span>
+      </button>
+      <div class="quiz-a">
+        <p><strong>정답: ②번 <code>(B1, 1, B4)</code>만 업데이트합니다!</strong></p>
+        <ul style="padding-left:18px; margin-top:6px;">
+          <li>① <code>(B1, 2, B4)</code>: Root는 같으나 거리가 <code>2 + 1 = 3 &gt; 2</code>로 더 멀어서 무시.</li>
+          <li>② <code>(B1, 1, B4)</code>: Root=B1, 거리 <code>1 + 1 = 2</code>로 동점이지만 발신자 ID가 <strong><code>B4 &lt; B5</code></strong>이므로 최선 경로를 업데이트하고 <code>(B1, 2, B3)</code> 전파!</li>
+          <li>③ <code>(B2, 0, B2)</code>: Root ID가 <code>B2 &gt; B1</code>로 더 커서 무시.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="quiz-card">
+      <button type="button" class="quiz-q">
+        <span>Q3. VLAN 및 5G 가상화에 대한 설명으로 <strong>틀린</strong> 것은?<br>① 802.1Q는 MAC 프레임에 VLAN 태그를 붙이는 표준이다.<br>② 802.1Q 태그를 붙이면 프레임 구분과 동시에 자동으로 암호화 보안까지 적용된다.<br>③ 5G Network Slicing은 NSA가 아니라 5G 단독 코어를 쓰는 SA 방식이어야 한다.<br>④ 국가 전산망 등 최고 보안 환경에서는 VLAN 대신 물리적 폐쇄망을 쓴다.</span>
+        <span class="quiz-chev">정답 보기</span>
+      </button>
+      <div class="quiz-a">
+        <p><strong>정답: ②번</strong> — Frame Tagging은 소속 그룹을 식별하는 이름표일 뿐, 암호화 기능과는 완전히 독립적입니다 (<strong>Tagging ≠ Encryption</strong>).</p>
+      </div>
+    </div>
+
+    <div class="quiz-card">
+      <button type="button" class="quiz-q">
+        <span>Q4. Wi-Fi, IEEE 802.11, BSS/ESS에 대한 설명 중 <strong>옳은 것</strong>을 모두 고르시오.<br>(a) Wi-Fi는 IEEE 802.11 표준 기구에서 직접 발급하는 차세대 이동통신 인증이다.<br>(b) IEEE 802.11은 3GPP와 달리 20년 전 장비와도 통신할 수 있도록 하위 호환성을 중시한다.<br>(c) AP 없이 단말끼리 직접 임시로 통신하는 BSS 구성을 Ad-hoc 모드라 부른다.<br>(d) 2개 이상의 BSS를 유선 인터넷 등 Distribution System(DS)으로 연결한 구조를 ESS라 한다.</span>
+        <span class="quiz-chev">정답 보기</span>
+      </button>
+      <div class="quiz-a">
+        <p><strong>정답: (b), (c), (d)</strong> — (a)는 틀렸습니다. Wi-Fi 인증은 표준 기구(IEEE)가 아니라 벤더 동맹체인 <strong>Wi-Fi Alliance</strong>가 상호 호환성 테스트 후 부여하며, 이동통신(3GPP)과도 무관합니다.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row" style="justify-content:space-between; margin-top:20px; padding-top:16px; border-top:1px solid var(--border);">
+    <button type="button" class="nav-btn primary" id="finishLecBtn">🎉 04강 학습 완료 표시</button>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <a class="nav-btn" href="03_261110.html">← 03강 복습</a>
+      <a class="nav-btn primary" href="05_261117.html">다음: 05강 (261117) →</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<nav class="bottom-nav" aria-label="슬라이드 탐색">
+  <div class="bottom-inner">
+    <button type="button" class="nav-btn" id="prevBtn">← 이전</button>
+    <div class="dots-wrap" id="dotsWrap"></div>
+    <button type="button" class="nav-btn primary" id="nextBtn">다음 →</button>
+  </div>
+</nav>
+
+<script>
+(function() {
+  'use strict';
+
+  /* ===== 1. Theme & Completion State ===== */
+  const THEME_KEY = 'dn_final_theme_v1';
+  const COMP_KEY = 'dn_final_completed_v1';
+  const LEC_ID = '04';
+
+  const themeBtn = document.getElementById('themeBtn');
+  const completeBtn = document.getElementById('completeBtn');
+  const finishLecBtn = document.getElementById('finishLecBtn');
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    themeBtn.textContent = theme === 'dark' ? '☀️ 라이트' : '🌙 다크';
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+  }
+
+  let savedTheme = 'light';
+  try {
+    savedTheme = localStorage.getItem(THEME_KEY) || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  } catch (e) {}
+  applyTheme(savedTheme);
+
+  themeBtn.addEventListener('click', function() {
+    const cur = document.documentElement.getAttribute('data-theme');
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  });
+
+  function readCompleted() {
+    try {
+      const raw = localStorage.getItem(COMP_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) { return {}; }
+  }
+
+  function renderCompleteUI() {
+    const map = readCompleted();
+    const isDone = !!map[LEC_ID];
+    completeBtn.classList.toggle('done', isDone);
+    completeBtn.textContent = isDone ? '✓ 학습 완료됨' : '✓ 학습 완료';
+    if (finishLecBtn) {
+      finishLecBtn.textContent = isDone ? '✅ 04강 학습 완료됨 (클릭 시 해제)' : '🎉 04강 학습 완료 표시';
+    }
+  }
+
+  function toggleComplete() {
+    const map = readCompleted();
+    map[LEC_ID] = !map[LEC_ID];
+    try { localStorage.setItem(COMP_KEY, JSON.stringify(map)); } catch (e) {}
+    renderCompleteUI();
+  }
+
+  completeBtn.addEventListener('click', toggleComplete);
+  if (finishLecBtn) finishLecBtn.addEventListener('click', toggleComplete);
+  renderCompleteUI();
+
+  /* ===== 2. Slide Navigation ===== */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const totalSlides = slides.length;
+  const dotsWrap = document.getElementById('dotsWrap');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const progressFill = document.getElementById('progressFill');
+  let curIdx = 0;
+
+  function buildDots() {
+    dotsWrap.innerHTML = '';
+    slides.forEach(function(s, i) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'slide-dot';
+      b.textContent = String(i + 1);
+      b.title = (i + 1) + '. ' + (s.getAttribute('data-title') || '');
+      b.addEventListener('click', function() { goSlide(i); });
+      dotsWrap.appendChild(b);
+    });
+    const counter = document.createElement('span');
+    counter.className = 'page-counter';
+    counter.id = 'pageCounter';
+    dotsWrap.appendChild(counter);
+  }
+
+  function goSlide(idx) {
+    if (idx < 0 || idx >= totalSlides) return;
+    slides[curIdx].classList.remove('active');
+    curIdx = idx;
+    slides[curIdx].classList.add('active');
+    const dots = dotsWrap.querySelectorAll('.slide-dot');
+    dots.forEach(function(d, i) { d.classList.toggle('active', i === curIdx); });
+    const counter = document.getElementById('pageCounter');
+    if (counter) counter.textContent = (curIdx + 1) + ' / ' + totalSlides;
+    prevBtn.disabled = curIdx === 0;
+    nextBtn.disabled = curIdx === totalSlides - 1;
+    progressFill.style.width = (((curIdx + 1) / totalSlides) * 100).toFixed(2) + '%';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  window.goSlide = goSlide;
+
+  prevBtn.addEventListener('click', function() { goSlide(curIdx - 1); });
+  nextBtn.addEventListener('click', function() { goSlide(curIdx + 1); });
+
+  document.addEventListener('keydown', function(e) {
+    const tag = (e.target && e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); goSlide(curIdx + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goSlide(curIdx - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); goSlide(0); }
+    else if (e.key === 'End') { e.preventDefault(); goSlide(totalSlides - 1); }
+  });
+
+  buildDots();
+  goSlide(0);
+
+  /* ===== 3. Interactive Widget 1: STA Simulator (B1~B7, LAN A~K) ===== */
+  const staBridges = {
+    B1: { x: 450, y: 46, d: 0 },
+    B2: { x: 225, y: 155, d: 1 },
+    B5: { x: 450, y: 155, d: 1 },
+    B7: { x: 705, y: 155, d: 1 },
+    B3: { x: 315, y: 268, d: 2 },
+    B4: { x: 120, y: 268, d: 2 },
+    B6: { x: 225, y: 360, d: 2 }
+  };
+
+  const staLans = {
+    C: { x: 315, y: 98 },
+    G: { x: 450, y: 98 },
+    F: { x: 610, y: 98 },
+    D: { x: 215, y: 214 },
+    E: { x: 290, y: 214 },
+    A: { x: 405, y: 214 },
+    B: { x: 580, y: 214 },
+    K: { x: 785, y: 214 },
+    H: { x: 120, y: 360 },
+    I: { x: 48,  y: 360 },
+    J: { x: 340, y: 360 }
+  };
+
+  /* Each link connects a bridge and a LAN, with its final STA port role */
+  const staLinks = [
+    { b: 'B1', l: 'C', role: 'DP' },
+    { b: 'B1', l: 'G', role: 'DP' },
+    { b: 'B1', l: 'F', role: 'DP' },
+
+    { b: 'B2', l: 'C', role: 'RP' },
+    { b: 'B2', l: 'D', role: 'DP' },
+    { b: 'B2', l: 'E', role: 'DP' },
+
+    { b: 'B5', l: 'G', role: 'RP' },
+    { b: 'B5', l: 'A', role: 'DP' },
+    { b: 'B5', l: 'B', role: 'DP' },
+
+    { b: 'B7', l: 'F', role: 'RP' },
+    { b: 'B7', l: 'B', role: 'BLK', reason: '동점(d=1) → B5 < B7' },
+    { b: 'B7', l: 'K', role: 'DP' },
+
+    { b: 'B3', l: 'D', role: 'RP' },
+    { b: 'B3', l: 'A', role: 'BLK', reason: 'B5(d=1) < B3(d=2)' },
+
+    { b: 'B4', l: 'D', role: 'RP' },
+    { b: 'B4', l: 'H', role: 'DP' },
+    { b: 'B4', l: 'I', role: 'DP' },
+
+    { b: 'B6', l: 'E', role: 'RP' },
+    { b: 'B6', l: 'H', role: 'BLK', reason: '동점(d=2) → B4 < B6' },
+    { b: 'B6', l: 'J', role: 'DP' }
+  ];
+
+  const staDescriptions = [
+    '<strong>Step 0 (초기 물리 토폴로지):</strong> 7개 브리지(<code>B1~B7</code>)와 11개 LAN(<code>A~K</code>)이 연결되어 있으며, <strong>3개의 물리적 루프</strong>(LAN A, LAN B, LAN H 경유)가 존재합니다. 이대로 Flooding하면 프레임이 무한 순환합니다.',
+    '<strong>Step 1 (Root Bridge 선출):</strong> 모든 브리지 중 ID가 가장 작은 <strong><code>B1</code></strong>이 Root Bridge(<code>d=0</code>)로 선출됩니다. Root Bridge의 모든 포트(<code>C, G, F</code>)는 자동으로 활성화(DP)됩니다.',
+    '<strong>Step 2 (각 Bridge의 Root Port 결정):</strong> Root가 아닌 <code>B2~B7</code>은 각각 Root(<code>B1</code>)로 가는 최단 경로 포트(<strong>RP</strong>)를 1개씩 고릅니다. (<code>B2:C, B5:G, B7:F</code>는 <code>d=1</code> / <code>B3:D, B4:D, B6:E</code>는 <code>d=2</code>. 참고: <code>B3</code>은 D와 A 모두 2홉이지만 <code>B2 &lt; B5</code>이므로 D쪽 선택!)',
+    '<strong>Step 3 (각 LAN의 Designated Port 결정):</strong> 11개 LAN(<code>A~K</code>)마다 Root와 가장 가까운 대표 포트(<strong>DP</strong>)를 1개씩 뽑습니다. <strong>LAN A</strong>는 직통인 <code>B5(d=1)</code>가 <code>B3(d=2)</code>를 이기고, <strong>LAN B</strong>는 <code>B5</code>와 <code>B7</code>이 동점(<code>d=1</code>)이지만 작은 ID인 <code>B5</code>가 승리! <strong>LAN H</strong>도 <code>B4 &lt; B6</code>로 <code>B4</code> 승리.',
+    '<strong>Step 4 (나머지 포트 Blocking 처리 완료!):</strong> RP도 DP도 아닌 3개 포트(<strong><code>B3-A</code>, <code>B7-B</code>, <code>B6-H</code></strong>)를 <strong>Blocking(차단)</strong>합니다. 모든 루프가 사라진 트리가 완성! <br>💡 <strong>주의:</strong> <code>B7</code> 자체를 끄는 게 아니라 <code>B7-B</code> 포트만 막습니다. <strong>LAN K</strong>로 가려면 <code>B7-K</code> 포트는 계속 Forwarding(DP)되어야 합니다!'
+  ];
+
+  function renderSTA(step) {
+    const svg = document.getElementById('staSvg');
+    const info = document.getElementById('staInfo');
+    let html = '';
+
+    // Background loop hints in step 0
+    if (step === 0) {
+      html += '<rect x="12" y="10" width="876" height="395" rx="12" fill="none" stroke="var(--danger)" stroke-dasharray="6 6" stroke-width="1.2" opacity="0.45"/>';
+      html += '<text x="735" y="34" font-size="11.5" font-weight="700" fill="var(--danger)">⚠️ 물리적 루프 3곳 존재</text>';
+    }
+
+    // Draw links first
+    staLinks.forEach(function(lk) {
+      const b = staBridges[lk.b];
+      const l = staLans[lk.l];
+      let stroke = 'var(--border)';
+      let width = 2.6;
+      let dash = '';
+      let badge = '';
+
+      if (step >= 1 && lk.b === 'B1') {
+        stroke = 'var(--success)'; width = 3.2;
+      }
+      if (step >= 2 && lk.role === 'RP') {
+        stroke = 'var(--primary)'; width = 3.4;
+      }
+      if (step >= 3 && lk.role === 'DP') {
+        stroke = 'var(--success)'; width = 3.2;
+      }
+      if (step >= 4 && lk.role === 'BLK') {
+        stroke = 'var(--danger)'; width = 2.6; dash = '6 5';
+      }
+
+      html += '<line x1="' + b.x + '" y1="' + b.y + '" x2="' + l.x + '" y2="' + l.y + '" stroke="' + stroke + '" stroke-width="' + width + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/>';
+
+      // Port role badge positioned near the bridge end (38% from bridge to LAN)
+      const px = b.x + (l.x - b.x) * 0.42;
+      const py = b.y + (l.y - b.y) * 0.42;
+
+      if (step >= 2 && lk.role === 'RP') {
+        badge = '<rect x="' + (px - 13) + '" y="' + (py - 9) + '" width="26" height="17" rx="5" fill="var(--primary)"/>' +
+                '<text x="' + px + '" y="' + (py + 3.5) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff">RP</text>';
+      } else if ((step >= 3 && lk.role === 'DP') || (step >= 1 && lk.b === 'B1')) {
+        badge = '<rect x="' + (px - 13) + '" y="' + (py - 9) + '" width="26" height="17" rx="5" fill="var(--success)"/>' +
+                '<text x="' + px + '" y="' + (py + 3.5) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff">DP</text>';
+      } else if (step >= 4 && lk.role === 'BLK') {
+        badge = '<rect x="' + (px - 16) + '" y="' + (py - 10) + '" width="32" height="19" rx="5" fill="var(--danger)"/>' +
+                '<text x="' + px + '" y="' + (py + 3.5) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff">✕ BLK</text>';
+      }
+      html += badge;
+    });
+
+    // Draw LAN nodes (rounded pills)
+    Object.keys(staLans).forEach(function(k) {
+      const l = staLans[k];
+      const highlight = (step >= 3 && (k === 'A' || k === 'B' || k === 'K' || k === 'H'));
+      html += '<rect x="' + (l.x - 24) + '" y="' + (l.y - 14) + '" width="48" height="28" rx="14" fill="' + (highlight ? 'var(--amber-soft)' : 'var(--surface)') + '" stroke="' + (highlight ? 'var(--amber)' : 'var(--text-muted)') + '" stroke-width="' + (highlight ? '2' : '1.5') + '"/>';
+      html += '<text x="' + l.x + '" y="' + (l.y + 4) + '" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--text)">LAN ' + k + '</text>';
+    });
+
+    // Draw Bridge nodes (rectangles)
+    Object.keys(staBridges).forEach(function(k) {
+      const b = staBridges[k];
+      const isRoot = (k === 'B1' && step >= 1);
+      const fill = isRoot ? 'var(--amber-soft)' : 'var(--surface)';
+      const stroke = isRoot ? 'var(--amber)' : 'var(--primary)';
+      const sw = isRoot ? 3 : 2;
+      html += '<rect x="' + (b.x - 32) + '" y="' + (b.y - 20) + '" width="64" height="40" rx="10" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>';
+      html += '<text x="' + b.x + '" y="' + (b.y - 1) + '" text-anchor="middle" font-size="13.5" font-weight="800" fill="' + (isRoot ? 'var(--amber)' : 'var(--text)') + '">' + k + '</text>';
+      const sub = step === 0 ? 'Bridge' : (isRoot ? 'ROOT d=0' : 'd=' + b.d);
+      html += '<text x="' + b.x + '" y="' + (b.y + 14) + '" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-muted)">' + sub + '</text>';
+    });
+
+    // Extra callout on Step 4 for B7->K
+    if (step === 4) {
+      html += '<rect x="650" y="255" width="228" height="44" rx="9" fill="var(--success-soft)" stroke="var(--success)"/>';
+      html += '<text x="764" y="274" text-anchor="middle" font-size="11" font-weight="800" fill="var(--success)">B7 자체는 살아있음!</text>';
+      html += '<text x="764" y="290" text-anchor="middle" font-size="10.5" fill="var(--text)">B7-B만 차단, LAN K 포트는 유지</text>';
+    }
+
+    svg.innerHTML = html;
+    info.innerHTML = staDescriptions[step];
+  }
+
+  document.querySelectorAll('[data-sta]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('[data-sta]').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      renderSTA(Number(btn.getAttribute('data-sta')));
+    });
+  });
+  renderSTA(0);
+
+  /* ===== 4. Interactive Widget 2: VLAN 802.1Q Step Viewer ===== */
+  let vMode = 'same'; // 'same' | 'diff'
+  let vStep = 0;      // 0..3
+
+  function renderVLAN() {
+    const svg = document.getElementById('vlanSvg');
+    const frameEl = document.getElementById('vlanFrame');
+    const infoEl = document.getElementById('vlanInfo');
+    const isSame = vMode === 'same';
+
+    let html = '';
+    // Building labels
+    html += '<rect x="14" y="12" width="286" height="230" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-dasharray="4 4"/>';
+    html += '<text x="157" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text-muted)">신공학관 (Switch 1)</text>';
+
+    html += '<rect x="580" y="12" width="286" height="230" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-dasharray="4 4"/>';
+    html += '<text x="723" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text-muted)">상허관 (Switch 2)</text>';
+
+    // Trunk Link between Switch 1 and Switch 2
+    const trunkActive = (vStep === 1 || vStep === 2);
+    html += '<line x1="286" y1="128" x2="594" y2="128" stroke="' + (trunkActive ? 'var(--amber)' : 'var(--border)') + '" stroke-width="' + (trunkActive ? '5' : '3.5') + '"/>';
+    html += '<rect x="355" y="92" width="170" height="26" rx="8" fill="var(--amber-soft)" stroke="var(--amber)"/>';
+    html += '<text x="440" y="109" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--amber)">Trunk Link (802.1Q Tagged)</text>';
+
+    // Access lines left
+    html += '<line x1="110" y1="88" x2="190" y2="118" stroke="' + (vStep === 0 ? 'var(--primary)' : 'var(--border)') + '" stroke-width="' + (vStep === 0 ? '4' : '2.2') + '"/>';
+    html += '<line x1="110" y1="184" x2="190" y2="142" stroke="var(--border)" stroke-width="2"/>';
+    html += '<text x="142" y="88" font-size="10" font-weight="700" fill="var(--primary)">Access Port</text>';
+
+    // Access lines right
+    const pcCActive = (vStep === 3 && isSame);
+    const pcDBlocked = (vStep === 3 && !isSame);
+    html += '<line x1="690" y1="118" x2="770" y2="88" stroke="' + (pcCActive ? 'var(--success)' : 'var(--border)') + '" stroke-width="' + (pcCActive ? '4' : '2.2') + '"/>';
+    html += '<line x1="690" y1="142" x2="770" y2="184" stroke="' + (pcDBlocked ? 'var(--danger)' : 'var(--border)') + '" stroke-width="' + (pcDBlocked ? '4' : '2') + '"' + (pcDBlocked ? ' stroke-dasharray="5 4"' : '') + '/>';
+    html += '<text x="720" y="88" font-size="10" font-weight="700" fill="var(--success)">Access Port</text>';
+
+    // Switches
+    html += '<rect x="190" y="98" width="96" height="60" rx="12" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2.2"/>';
+    html += '<text x="238" y="125" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">Switch 1</text>';
+    html += '<text x="238" y="143" text-anchor="middle" font-size="10" fill="var(--text-muted)">Tag 삽입</text>';
+
+    html += '<rect x="594" y="98" width="96" height="60" rx="12" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2.2"/>';
+    html += '<text x="642" y="125" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">Switch 2</text>';
+    html += '<text x="642" y="143" text-anchor="middle" font-size="10" fill="var(--text-muted)">Tag 검사/제거</text>';
+
+    // PCs
+    function drawPC(x, y, name, vlan, color, active) {
+      return '<rect x="' + (x - 44) + '" y="' + (y - 24) + '" width="88" height="48" rx="10" fill="' + (active ? color + '-soft)' : 'var(--surface-2)') + '" stroke="' + color + ')" stroke-width="' + (active ? '2.8' : '1.6') + '"/>' +
+             '<text x="' + x + '" y="' + (y - 3) + '" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--text)">' + name + '</text>' +
+             '<text x="' + x + '" y="' + (y + 14) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + color + ')">' + vlan + '</text>';
+    }
+    html += drawPC(68, 86, 'PC A (송신)', 'VLAN 10', 'var(--primary', vStep === 0);
+    html += drawPC(68, 186, 'PC B', 'VLAN 20', 'var(--secondary', false);
+    html += drawPC(812, 86, 'PC C', 'VLAN 10', 'var(--primary', pcCActive);
+    html += drawPC(812, 186, 'PC D', 'VLAN 20', 'var(--secondary', pcDBlocked);
+
+    // Moving Packet Badge
+    if (vStep === 0) {
+      html += '<rect x="112" y="114" width="70" height="22" rx="6" fill="var(--primary)"/>';
+      html += '<text x="147" y="129" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">Untagged</text>';
+    } else if (vStep === 1) {
+      html += '<rect x="378" y="138" width="124" height="24" rx="6" fill="var(--amber)"/>';
+      html += '<text x="440" y="154" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">🏷️ VID = 10 부착!</text>';
+    } else if (vStep === 2) {
+      html += '<rect x="576" y="166" width="132" height="26" rx="6" fill="' + (isSame ? 'var(--success)' : 'var(--danger)') + '"/>';
+      html += '<text x="642" y="183" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">' + (isSame ? 'VID 10 == PC C ✓' : 'VID 10 ≠ PC D(20) ✕') + '</text>';
+    } else if (vStep === 3) {
+      if (isSame) {
+        html += '<rect x="698" y="110" width="76" height="22" rx="6" fill="var(--success)"/>';
+        html += '<text x="736" y="125" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">Untag 전달✓</text>';
+      } else {
+        html += '<rect x="694" y="160" width="78" height="24" rx="6" fill="var(--danger)"/>';
+        html += '<text x="733" y="176" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">🚫 DROP!</text>';
+      }
+    }
+
+    svg.innerHTML = html;
+
+    // Frame Structure Strip
+    const tagged = (vStep === 1 || vStep === 2);
+    const dstLabel = isSame ? 'Dest: PC C' : 'Dest: PC D';
+    frameEl.innerHTML =
+      '<div class="f-seg">' + dstLabel + '</div>' +
+      '<div class="f-seg">Src: PC A</div>' +
+      '<div class="f-seg ' + (tagged ? 'tag' : 'dim') + '">' + (tagged ? '🏷️ 802.1Q Tag (TPID 0x8100 · VID=10)' : '(Tag 없음 · Untagged)') + '</div>' +
+      '<div class="f-seg">Type / Len</div>' +
+      '<div class="f-seg">Payload</div>' +
+      '<div class="f-seg">CRC</div>';
+
+    // Description
+    const msgs = isSame ? [
+      '<strong>Step 1 (Access Port 유입):</strong> PC A(VLAN 10)는 일반 이더넷 프레임(<strong>Untagged</strong>)을 보냅니다. 단말은 자신이 VLAN에 속해 있다는 사실조차 알 필요가 없습니다.',
+      '<strong>Step 2 (802.1Q 태그 삽입 &amp; Trunk 전송):</strong> Switch 1이 Trunk Port로 내보낼 때 MAC 헤더 사이에 <strong>802.1Q Tag (VID=10)</strong>를 끼워 넣어 상허관 Switch 2로 전송합니다.',
+      '<strong>Step 3 (수신 스위치 태그 검사):</strong> Switch 2가 태그를 확인합니다. <code>VID=10</code>이므로 같은 VLAN 10에 속한 <strong>PC C</strong>의 Access Port로 보낼 수 있음을 확인합니다.',
+      '<strong>Step 4 (태그 제거 후 전달 성공!):</strong> 단말(PC C)은 802.1Q 태그를 해석하지 못하므로, Switch 2가 <strong>태그를 제거(Untag)</strong>해 원래 이더넷 프레임으로 되돌려 전달합니다!'
+    ] : [
+      '<strong>Step 1 (Access Port 유입):</strong> PC A(VLAN 10)가 다른 부서(VLAN 20)의 PC D에게 일반 프레임(<strong>Untagged</strong>) 전송을 시도합니다.',
+      '<strong>Step 2 (802.1Q 태그 삽입 &amp; Trunk 전송):</strong> Switch 1은 유입 포트가 VLAN 10 소속이므로 프레임에 <strong>VID=10 태그</strong>를 붙여 Trunk 링크로 보냅니다.',
+      '<strong>Step 3 (수신 스위치 태그 검사):</strong> Switch 2가 태그(<code>VID=10</code>)와 목적지 PC D의 소속(<code>VLAN 20</code>)을 비교합니다 → <strong>불일치!</strong>',
+      '<strong>Step 4 (차단 / DROP):</strong> L2 스위치 단계에서는 서로 다른 VLAN 간 통신과 브로드캐스트가 <strong>완전히 격리(차단)</strong>됩니다. (다른 VLAN끼리 통신하려면 L3 라우터가 필요!)'
+    ];
+    infoEl.innerHTML = msgs[vStep];
+  }
+
+  document.querySelectorAll('[data-vmode]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('[data-vmode]').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      vMode = btn.getAttribute('data-vmode');
+      renderVLAN();
+    });
+  });
+
+  document.querySelectorAll('[data-vstep]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('[data-vstep]').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      vStep = Number(btn.getAttribute('data-vstep'));
+      renderVLAN();
+    });
+  });
+  renderVLAN();
+
+  /* ===== 5. Interactive Quiz Accordion ===== */
+  const quizCards = Array.from(document.querySelectorAll('.quiz-card'));
+  const toggleAllQuizBtn = document.getElementById('toggleAllQuizBtn');
+  let allOpen = false;
+
+  quizCards.forEach(function(card) {
+    const qBtn = card.querySelector('.quiz-q');
+    const chev = card.querySelector('.quiz-chev');
+    qBtn.addEventListener('click', function() {
+      const opened = card.classList.toggle('open');
+      chev.textContent = opened ? '해설 접기' : '정답 보기';
+    });
+  });
+
+  toggleAllQuizBtn.addEventListener('click', function() {
+    allOpen = !allOpen;
+    quizCards.forEach(function(card) {
+      card.classList.toggle('open', allOpen);
+      card.querySelector('.quiz-chev').textContent = allOpen ? '해설 접기' : '정답 보기';
+    });
+    toggleAllQuizBtn.textContent = allOpen ? '📕 전체 정답 접기' : '📖 전체 정답 펼치기';
+  });
+})();
+</script>
+</body>
+</html>

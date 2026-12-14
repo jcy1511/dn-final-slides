@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>데이터네트워크 기말고사 인터랙티브 슬라이드 (전 10회차)</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --border: #e2e8f0;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --secondary: #7c3aed;
+    --success: #059669;
+    --success-soft: #ecfdf5;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    --shadow-hover: 0 10px 28px rgba(37, 99, 235, 0.14);
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #1f2937;
+    --primary: #60a5fa;
+    --primary-soft: rgba(59, 130, 246, 0.14);
+    --secondary: #a78bfa;
+    --success: #34d399;
+    --success-soft: rgba(16, 185, 129, 0.14);
+    --amber: #fbbf24;
+    --amber-soft: rgba(245, 158, 11, 0.14);
+    --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    --shadow-hover: 0 10px 28px rgba(96, 165, 250, 0.2);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    transition: background 0.25s, color 0.25s;
+  }
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 32px 20px 64px;
+  }
+  header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 32px;
+    box-shadow: var(--shadow);
+    margin-bottom: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+  }
+  .hero-left { flex: 1; min-width: 280px; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-soft);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 15px;
+  }
+  .hero-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+    min-width: 230px;
+  }
+  .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { border-color: var(--primary); color: var(--primary); }
+  .progress-box { width: 100%; }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+  .guide-banner {
+    background: var(--amber-soft);
+    border: 1px solid rgba(217, 119, 6, 0.25);
+    border-radius: 14px;
+    padding: 14px 20px;
+    margin-bottom: 24px;
+    font-size: 14px;
+    color: var(--text);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 18px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+    position: relative;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+    border-color: var(--primary);
+  }
+  .card.done {
+    border-color: var(--success);
+    background: linear-gradient(180deg, var(--surface) 0%, var(--success-soft) 100%);
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .lec-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .lec-num {
+    background: var(--primary);
+    color: #fff;
+    padding: 3px 9px;
+    border-radius: 8px;
+  }
+  .lec-date { color: var(--text-muted); }
+  .check-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  .card.done .check-wrap {
+    color: var(--success);
+    border-color: var(--success);
+    background: var(--success-soft);
+  }
+  .check-wrap input { accent-color: var(--success); width: 15px; height: 15px; cursor: pointer; }
+  .card-title {
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  .card-desc {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tag {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .widget-note {
+    font-size: 12px;
+    color: var(--secondary);
+    font-weight: 600;
+  }
+  .card-footer {
+    margin-top: auto;
+    padding-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px dashed var(--border);
+  }
+  .duration { font-size: 12px; color: var(--text-muted); }
+  .open-btn {
+    background: var(--primary);
+    color: #fff;
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: opacity 0.15s;
+  }
+  .open-btn:hover { opacity: 0.9; }
+  footer {
+    margin-top: 40px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  @media (max-width: 640px) {
+    header { padding: 20px; }
+    h1 { font-size: 22px; }
+    .hero-right { align-items: stretch; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="hero-left">
+      <div class="badge">🎓 26-2 데이터네트워크 기말고사 완전 정복</div>
+      <h1>노베이스 인터랙티브 슬라이드 대시보드</h1>
+      <p class="subtitle">교수님 실제 강의 흐름(26.11.03 ~ 26.12.08 · 전 10회차) 기준 · 비유, SVG 도식, 시뮬레이터, 30초 퀴즈 수록</p>
+    </div>
+    <div class="hero-right">
+      <div class="top-actions">
+        <button class="btn" id="themeToggle">🌙 다크 모드</button>
+        <button class="btn" id="resetBtn">↺ 진행도 초기화</button>
+      </div>
+      <div class="progress-box">
+        <div class="progress-label">
+          <span>전체 학습 진도</span>
+          <span id="progressText">0 / 10 완료 (0%)</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="guide-banner">
+    <span>💡 <strong>사용 팁:</strong> 각 슬라이드에서 키보드 <strong>← / →</strong> 방향키로 빠르게 이동하고, 인터랙티브 시뮬레이터를 직접 클릭해 보세요. 학습 완료 체크는 브라우저에 자동 저장됩니다.</span>
+    <span>🎯 <strong>기말 힌트:</strong> 10강 마지막에 실습 3(Wi-Fi Practice3) 안내 포함!</span>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" data-filter="all">전체 10회차</button>
+    <button class="filter-btn" data-filter="lan">Ch3·4·6 유선/무선 LAN (1~6강)</button>
+    <button class="filter-btn" data-filter="wan">Ch5 WAN·셀룰러·5G/6G (7~10강)</button>
+    <button class="filter-btn" data-filter="todo">미완료만 보기</button>
+  </div>
+
+  <main class="grid" id="lectureGrid"></main>
+
+  <footer>
+    데이터네트워크 기말고사 인터랙티브 학습 자료 · 오프라인 단독 실행 가능 (Zero-CDN)
+  </footer>
+</div>
+
+<script>
+const STORAGE_KEY = 'dn_final_completed_v1';
+const THEME_KEY = 'dn_final_theme_v1';
+
+const lectures = [
+  {
+    id: '01', file: '01_261103.html', date: '2026-11-03', cat: 'lan', duration: '76분 30초',
+    title: 'Ch 3.3 MAC 프로토콜 & Ch 3.4 링크 계층 주소 기초',
+    desc: 'ALOHA에서 CSMA/CD까지 충돌 해결의 진화, 화장실 노크 비유, 64B 최소 프레임 유도, L2(MAC) vs L3(IP) 주소 원리.',
+    tags: ['ALOHA→CSMA', '1/Non/p-persistent', 'CSMA/CD 64B', 'Token Passing', 'MAC vs IP'],
+    widgets: '🎮 CSMA 충돌 스텝 · L_min 실시간 계산기 · 홉별 주소 시뮬레이터'
+  },
+  {
+    id: '02', file: '02_261105.html', date: '2026-11-05', cat: 'lan', duration: '75분 45초',
+    title: 'Ch 3.4 주소 체계·ARP & Ch 4.1 유선 LAN(이더넷)',
+    desc: 'DNS→ARP(2.5계층) 이름-IP-MAC 변환 파이프라인, IEEE 802.3 이더넷 7-필드 프레임, 64~1518B 패딩, 허브 vs 스위치.',
+    tags: ['DNS vs ARP', 'Per-Hop ARP', '802.3 Ethernet', '64~1518B 패딩', '충돌 도메인'],
+    widgets: '🎮 Per-Hop ARP 스텝 · 이더넷 패딩 계산기 · 허브 vs 스위치 토글'
+  },
+  {
+    id: '03', file: '03_261110.html', date: '2026-11-10', cat: 'lan', duration: '75분 30초',
+    title: 'NS-3 실습 2(IP) · Ultra Ethernet · Ch 6.1 허브/스위치',
+    desc: '실습 2 서브넷 IP 설계, AI 데이터센터용 Ultra Ethernet(Packet Spray·RDMA), 투명 학습 스위치와 브로드캐스트 폭풍(Loop).',
+    tags: ['NS-3 실습2', 'Ultra Ethernet', 'RDMA 바이패스', 'Self-Learning 스위치', 'Loop 폭풍'],
+    widgets: '🎮 Ultra Ethernet & RDMA 비교 · 스위치 MAC 테이블 자동 학습 스텝'
+  },
+  {
+    id: '04', file: '04_261112.html', date: '2026-11-12', cat: 'lan', duration: '69분 35초',
+    title: 'Ch 6.1 스위치 STA · Ch 6.2 VLAN & Ch 4.2 Wi-Fi 도입',
+    desc: '스위치 루프를 막는 Spanning Tree(B1~B7) 완전 정복, 802.1Q VLAN(5G Slicing 연결), Wi-Fi(802.11) BSS/ESS 아키텍처.',
+    tags: ['STA B1~B7', 'Root/RP/DP/Blocked', 'VLAN 802.1Q', '5G Slicing', 'Wi-Fi BSS/ESS'],
+    widgets: '🎮 STA 포트 차단 단계별 시뮬레이터 · VLAN 802.1Q 태그 흐름'
+  },
+  {
+    id: '05', file: '05_261117.html', date: '2026-11-17', cat: 'lan', duration: '72분 59초',
+    title: 'Ch 4.2 Wi-Fi 접속 절차, CSMA/CA & Hidden/Exposed',
+    desc: 'ISM 대역과 3단계 Wi-Fi 접속, DCF/PCF, DIFS/SIFS와 Backoff Freeze, NAV 가상 센싱, Hidden vs Exposed Station과 RTS/CTS.',
+    tags: ['ISM 대역', 'CSMA/CA', 'Backoff Freeze', 'NAV', 'Hidden/Exposed', 'RTS/CTS'],
+    widgets: '🎮 Backoff Freeze 타임라인 스텝 · Hidden/Exposed RTS/CTS 토글'
+  },
+  {
+    id: '06', file: '06_261119.html', date: '2026-11-19', cat: 'lan', duration: '39분 01초',
+    title: 'Ch 4.2 WLAN 추가강의(프레임·4-Addr·집약) & Bluetooth',
+    desc: '802.11 MAC 프레임과 To DS/From DS 4-주소 체계, 봉고차 비유(A-MSDU vs A-MPDU), 블루투스 Piconet/Scatternet & BLE.',
+    tags: ['4-Address', 'To/From DS', 'A-MSDU vs A-MPDU', 'Bluetooth Piconet', 'BLE'],
+    widgets: '🎮 To DS/From DS 4-Addr 자동 매핑 · A-MSDU vs A-MPDU 에러 손실 비교'
+  },
+  {
+    id: '07', file: '07_261124.html', date: '2026-11-24', cat: 'wan', duration: '67분 17초',
+    title: 'Ch 5 WAN 스위칭, 전화망(5.1) & 케이블망(5.2)',
+    desc: 'Circuit Switching(Admission Control) vs Packet Switching(SMG), 전화망 구조와 ADSL 비대칭 주파수 분할, HFC 케이블망·DOCSIS.',
+    tags: ['Circuit vs Packet', 'Admission Control', 'SMG', 'ADSL 대역분할', 'HFC & DOCSIS'],
+    widgets: '🎮 Circuit vs Packet 비교 시뮬레이터 · ADSL 주파수 대역 분할 뷰어'
+  },
+  {
+    id: '08', file: '08_261201.html', date: '2026-12-01', cat: 'wan', duration: '73분 52초',
+    title: 'Ch 5.3 셀룰러 기초, 핸드오프·위치관리 & 1G~5G 개관',
+    desc: '육각형 셀과 주파수 재사용(N), Small Cell 트레이드오프, Hard vs Soft Handoff(Hysteresis), HLR/VLR 로밍, 세대별 큰 흐름.',
+    tags: ['Frequency Reuse', 'Small Cell', 'Hard vs Soft Handoff', 'Hysteresis', 'HLR/VLR'],
+    widgets: '🎮 Small Cell 트레이드오프 슬라이더 · Hard vs Soft Handoff 신호 그래프'
+  },
+  {
+    id: '09', file: '09_261203.html', date: '2026-12-03', cat: 'wan', duration: '73분 52초',
+    title: 'Ch 5 이동통신 진화(1G~4G) & 5G 개괄(OFDMA·CUPS)',
+    desc: '1G AMPS → 2G GSM/IS-95(다국어 파티장 CDMA) → 3G → 4G LTE → 5G KPI(eMBB/URLLC/mMTC), PRB 격자(84 vs 168 RE) & CUPS.',
+    tags: ['1G~5G 진화', 'CDMA 다국어파티장', '5G 3대 KPI', 'OFDMA PRB', 'RAN/Core & CUPS'],
+    widgets: '🎮 1G→5G 진화 타임라인 탭 · 4G(84 RE) vs 5G(168 RE) PRB 그리드 토글'
+  },
+  {
+    id: '10', file: '10_261208.html', date: '2026-12-08', cat: 'wan', duration: '107분 (본강+마무리)',
+    title: '5G RAN·MAC 스케줄링·코어망 & 6G 위성통신(NTN)',
+    desc: 'D-RAN→O-RAN/vRAN/AI-RAN 진화, MAC 스케줄링(MT/BET/PF), 5G SA 코어 NF(AMF/SMF/UPF), LEO 위성(Bent-Pipe vs ISL) & 기말 안내.',
+    tags: ['O-RAN / vRAN', 'MT/BET/PF 스케줄링', 'AMF/SMF/UPF', 'LEO vs GEO', 'Bent-Pipe vs ISL'],
+    widgets: '🎮 RAN 진화 구조 토글 · MT/BET/PF 스케줄링 비교 · 위성 Bent-Pipe vs ISL 토글'
+  }
+];
+
+let completed = {};
+try { completed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) {}
+
+let currentFilter = 'all';
+
+function saveCompleted() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(completed)); } catch(e) {}
+  updateProgress();
+}
+
+function updateProgress() {
+  const doneCount = lectures.filter(l => completed[l.id]).length;
+  const pct = Math.round((doneCount / lectures.length) * 100);
+  document.getElementById('progressText').textContent = `${doneCount} / ${lectures.length} 완료 (${pct}%)`;
+  document.getElementById('progressFill').style.width = `${pct}%`;
+}
+
+function renderGrid() {
+  const grid = document.getElementById('lectureGrid');
+  grid.innerHTML = '';
+  const filtered = lectures.filter(l => {
+    if (currentFilter === 'todo') return !completed[l.id];
+    if (currentFilter === 'lan' || currentFilter === 'wan') return l.cat === currentFilter;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--text-muted);font-size:16px;">🎉 모든 회차를 완료했습니다! 기말고사 대박 기원합니다!</div>';
+    return;
+  }
+
+  filtered.forEach(l => {
+    const isDone = !!completed[l.id];
+    const card = document.createElement('article');
+    card.className = 'card' + (isDone ? ' done' : '');
+    card.innerHTML = `
+      <div class="card-top">
+        <div class="lec-meta">
+          <span class="lec-num">${l.id}강</span>
+          <span class="lec-date">${l.date}</span>
+        </div>
+        <label class="check-wrap">
+          <input type="checkbox" ${isDone ? 'checked' : ''} data-id="${l.id}">
+          <span>${isDone ? '학습 완료' : '완료 체크'}</span>
+        </label>
+      </div>
+      <h2 class="card-title">${l.title}</h2>
+      <p class="card-desc">${l.desc}</p>
+      <div class="tags">${l.tags.map(t => `<span class="tag">#${t}</span>`).join('')}</div>
+      <div class="widget-note">${l.widgets}</div>
+      <div class="card-footer">
+        <span class="duration">⏱ 강의 ${l.duration}</span>
+        <a class="open-btn" href="${l.file}">슬라이드 열기 →</a>
+      </div>
+    `;
+    const cb = card.querySelector('input[type="checkbox"]');
+    cb.addEventListener('change', (e) => {
+      completed[l.id] = e.target.checked;
+      saveCompleted();
+      renderGrid();
+    });
+    grid.appendChild(card);
+  });
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    renderGrid();
+  });
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (confirm('모든 회차의 학습 완료 기록을 초기화할까요?')) {
+    completed = {};
+    saveCompleted();
+    renderGrid();
+  }
+});
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  document.getElementById('themeToggle').textContent = theme === 'dark' ? '☀️ 라이트 모드' : '🌙 다크 모드';
+  try { localStorage.setItem(THEME_KEY, theme); } catch(e) {}
+}
+
+document.getElementById('themeToggle').addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme') || 'light';
+  applyTheme(cur === 'dark' ? 'light' : 'dark');
+});
+
+const savedTheme = (function() { try { return localStorage.getItem(THEME_KEY); } catch(e) { return null; } })() || 'light';
+applyTheme(savedTheme);
+updateProgress();
+renderGrid();
+</script>
+</body>
+</html>

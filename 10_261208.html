@@ -1,0 +1,2205 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>10강 · 5G RAN, MAC 스케줄링, 코어망 &amp; 6G 위성통신(NTN) 마무리</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --secondary: #7c3aed;
+      --secondary-soft: #f5f3ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.07);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --secondary: #a78bfa;
+      --secondary-soft: rgba(139, 92, 246, 0.16);
+      --success: #34d399;
+      --success-soft: rgba(16, 185, 129, 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      line-height: 1.65;
+      min-height: 100vh;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge-lecture {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .topbar-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      opacity: 0.92;
+      color: #ffffff;
+    }
+    .btn-success {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: var(--success);
+    }
+    .btn-completed-active {
+      background: var(--success);
+      color: #ffffff;
+      border-color: var(--success);
+    }
+    .btn-completed-active:hover {
+      color: #ffffff;
+      opacity: 0.92;
+    }
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 8.33%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      transition: width 0.25s ease;
+    }
+
+    /* Main Stage */
+    .stage {
+      max-width: 1040px;
+      margin: 22px auto 96px;
+      padding: 0 16px;
+    }
+    .slide {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 30px 32px;
+      box-shadow: var(--shadow);
+      animation: fadeSlide 0.22s ease;
+    }
+    .slide.active {
+      display: block;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .slide h1 {
+      font-size: 1.85rem;
+      line-height: 1.3;
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+    .slide h2 {
+      font-size: 1.48rem;
+      line-height: 1.35;
+      margin-bottom: 14px;
+      letter-spacing: -0.02em;
+    }
+    .slide h3 {
+      font-size: 1.08rem;
+      margin: 14px 0 8px;
+      color: var(--text);
+    }
+    .lead {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      margin-bottom: 18px;
+    }
+
+    /* Reusable Boxes */
+    .summary-30s {
+      background: linear-gradient(135deg, var(--primary-soft), var(--secondary-soft));
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--primary);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 16px 0 20px;
+    }
+    .summary-30s h3 {
+      margin-top: 0;
+      color: var(--primary);
+      font-size: 1.04rem;
+    }
+    .summary-30s ul {
+      padding-left: 20px;
+      margin-top: 8px;
+    }
+    .summary-30s li {
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+
+    .prof-box {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber);
+      border-left: 5px solid var(--amber);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin: 16px 0;
+    }
+    .prof-box .box-title {
+      font-weight: 800;
+      color: var(--amber);
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .prof-box p, .prof-box li {
+      font-size: 0.93rem;
+      color: var(--text);
+    }
+
+    .analogy-box {
+      background: var(--success-soft);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--success);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin: 14px 0;
+    }
+    .analogy-box .box-title {
+      font-weight: 800;
+      color: var(--success);
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+    }
+
+    .exam-box {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger);
+      border-left: 5px solid var(--danger);
+      border-radius: 12px;
+      padding: 15px 18px;
+      margin: 16px 0;
+    }
+    .exam-box .box-title {
+      font-weight: 800;
+      color: var(--danger);
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+    }
+
+    .formula {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      text-align: center;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 10px 0;
+    }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .term-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .card-cp {
+      border-top: 4px solid var(--primary);
+    }
+    .card-up {
+      border-top: 4px solid var(--success);
+    }
+    .card-purple {
+      border-top: 4px solid var(--secondary);
+    }
+    .card-amber {
+      border-top: 4px solid var(--amber);
+    }
+    .card h4 {
+      font-size: 0.98rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .card p, .card li {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .card strong {
+      color: var(--text);
+    }
+    .card ul {
+      padding-left: 18px;
+      margin-top: 6px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .tag-green { background: var(--success-soft); color: var(--success); }
+    .tag-purple { background: var(--secondary-soft); color: var(--secondary); }
+    .tag-amber { background: var(--amber-soft); color: var(--amber); }
+    .tag-red { background: var(--danger-soft); color: var(--danger); }
+
+    /* TOC Grid */
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .toc-item {
+      text-align: left;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 13px;
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+    .toc-item:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      transform: translateY(-2px);
+    }
+    .toc-num {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: block;
+      margin-bottom: 2px;
+    }
+    .toc-label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: var(--surface);
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-2);
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* SVG Container */
+    .svg-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin: 14px 0;
+      overflow-x: auto;
+    }
+    .svg-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .svg-caption {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    /* Interactive Widget Panels */
+    .widget-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin: 14px 0;
+    }
+    .widget-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .widget-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--primary);
+    }
+    .tab-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Sliders for MAC Simulator */
+    .sim-controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .user-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+    }
+    .user-panel.user-a { border-left: 4px solid var(--primary); }
+    .user-panel.user-b { border-left: 4px solid var(--secondary); }
+    .slider-row {
+      margin: 9px 0;
+    }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .result-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .algo-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+    }
+    .algo-name {
+      font-weight: 800;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+    }
+    .winner-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .winner-a { background: var(--primary-soft); color: var(--primary); }
+    .winner-b { background: var(--secondary-soft); color: var(--secondary); }
+    .winner-tie { background: var(--amber-soft); color: var(--amber); }
+
+    .sim-log-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.85rem;
+    }
+    .slot-history {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .slot-chip {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .slot-chip.a { background: var(--primary); }
+    .slot-chip.b { background: var(--secondary); }
+
+    /* Step Flow */
+    .step-list {
+      display: grid;
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .step-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 14px;
+    }
+    .step-badge {
+      flex: 0 0 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.84rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    /* Quiz Cards */
+    .quiz-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .quiz-q {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 15px 18px;
+      color: var(--text);
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .quiz-q:hover {
+      background: var(--primary-soft);
+    }
+    .quiz-a {
+      display: none;
+      padding: 0 18px 16px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--surface);
+    }
+    .quiz-item.open .quiz-a {
+      display: block;
+      padding-top: 13px;
+    }
+    .quiz-chevron {
+      font-size: 0.85rem;
+      color: var(--primary);
+      transition: transform 0.2s ease;
+    }
+    .quiz-item.open .quiz-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Bottom Navigation */
+    .bottombar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+    .bottombar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .dots-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .dot-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .dot-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .dot-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .page-counter {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-left: 6px;
+      white-space: nowrap;
+    }
+
+    /* Animated dash for ISL SVG */
+    @keyframes dashMove {
+      to { stroke-dashoffset: -28; }
+    }
+    .anim-dash {
+      stroke-dasharray: 8 6;
+      animation: dashMove 1.2s linear infinite;
+    }
+
+    @media (max-width: 760px) {
+      .slide { padding: 20px 16px; }
+      .slide h1 { font-size: 1.45rem; }
+      .slide h2 { font-size: 1.25rem; }
+      .grid-2, .grid-3, .sim-controls, .result-cards {
+        grid-template-columns: 1fr;
+      }
+      .topbar-title { display: none; }
+      .dot-btn { width: 24px; height: 24px; font-size: 0.72rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a class="btn" href="index.html">🏠 전체 목차</a>
+        <span class="badge-lecture">10강 · 2026-12-08</span>
+        <span class="topbar-title">5G RAN, MAC 스케줄링, 코어망 &amp; 6G 위성통신(NTN)</span>
+      </div>
+      <div class="topbar-right">
+        <a class="btn" href="09_261203.html">← 09강</a>
+        <button id="completeBtn" class="btn" type="button">✓ 학습 완료</button>
+        <button id="themeBtn" class="btn" type="button" aria-label="테마 전환">🌙 다크</button>
+      </div>
+    </div>
+    <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+  </header>
+
+  <main class="stage">
+    <!-- ================= SLIDE 1: COVER ================= -->
+    <section class="slide active" data-title="커버 &amp; 30초 큰 그림">
+      <div class="slide-kicker">FINAL LECTURE · 2026-12-08 · 총 약 107분 (본강의 77분 + 최종마무리 31분)</div>
+      <h1>5G RAN, MAC 스케줄링, 5G 코어망 &amp; 6G 위성통신(NTN) 최종 마무리</h1>
+      <p class="lead">다룬 범위: 5G 무선 접속망(RAN) 프로토콜 · 기지국 아키텍처 진화 · MAC 스케줄링(PF) · 5G SA 코어망(NF/터널링) · 6G 위성통신(LEO/NTN) · 기말고사 최종 공지</p>
+
+      <div class="summary-30s">
+        <h3>⏱️ 오늘 배울 큰 그림 30초 (노베이스 4줄 스토리)</h3>
+        <ul>
+          <li><strong>① 무선 구간을 쥐어짜는 5G RAN</strong>: 수조 원짜리 주파수를 아끼려고 L2를 <code>SDAP-PDCP-RLC-MAC</code>으로 쪼개고, 제어(CP)와 데이터(UP) 길을 분리합니다. 기지국도 통짜 박스(D-RAN)에서 클라우드·개방형(Split/O-RAN/vRAN/AI-RAN)으로 진화합니다.</li>
+          <li><strong>② 기지국의 비밀 소스, MAC 스케줄링</strong>: "누구에게 무선 자원을 줄까?"를 1ms마다 결정합니다. 속도만 챙기는 <code>MT</code>와 공평함만 챙기는 <code>BET</code>를 합친 <strong><code>PF (d<sub>i</sub> / R<sub>i</sub>)</code></strong>가 표준 해법입니다.</li>
+          <li><strong>③ 클라우드로 쪼개진 5G 코어망</strong>: 거대한 옛날 장비(MME)를 <code>AMF·SMF·UPF·AUSF·UDM·NEF</code> 소프트웨어로 분해(SA)했고, 무선만 빨라도 뒷단이 막히면 느려지므로 <strong>E2E 홀리스틱 최적화</strong>가 필수입니다.</li>
+          <li><strong>④ 우주로 뻗어가는 6G 위성통신(NTN)</strong>: 먼 정지궤도(GEO, 35,786km)에서 가까운 저궤도(LEO, 550~1,100km, Starlink)로 이동 중! 지상국으로 바로 내리는 <code>Bent-Pipe</code>와 위성끼리 넘기는 <code>ISL</code>이 핵심입니다.</li>
+        </ul>
+      </div>
+
+      <div class="exam-box">
+        <div class="box-title">🎯 기말고사 최종 공지 미리보기 (본강의 [76:11])</div>
+        <p><strong>시험 일시</strong>: 다음 주 화요일 · <strong>실습 출제 범위</strong>: <strong>3번째 실습 Wi-Fi (<code>Practice3</code>)</strong> 기준 출제! · 암기보다 <strong>"약자와 용어 속 큰 맥락에서 구조가 어떻게 변했는지"</strong> 중심으로 정리하세요.</p>
+      </div>
+
+      <h3>📌 오늘의 슬라이드 목차 (클릭하면 바로 이동)</h3>
+      <div class="toc-grid" id="tocGrid"></div>
+    </section>
+
+    <!-- ================= SLIDE 2: 5G 구조 & OFDMA RB & 채널 ================= -->
+    <section class="slide" data-title="5G 구조, OFDMA RB &amp; 채널">
+      <div class="slide-kicker">PART A-1 · [00:03] ~ [05:14]</div>
+      <h2>5G 전체 구조, OFDMA Resource Block(RB) &amp; 채널 구분</h2>
+      <p class="lead">이동통신망은 스마트폰과 직접 전파를 주고받는 <strong>RAN(기지국망)</strong>과, 통신사(SKT/KT 등) 뒷단의 <strong>Mobile Core Network</strong> 두 축으로 이루어집니다.</p>
+
+      <div class="svg-box">
+        <svg viewBox="0 0 920 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OFDMA Resource Block 격자와 채널 구조">
+          <!-- Left: 5G 2 Pillars -->
+          <rect x="14" y="20" width="275" height="220" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="151" y="45" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">이동통신망 2대 축</text>
+          <rect x="30" y="66" width="66" height="58" rx="10" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+          <text x="63" y="92" text-anchor="middle" font-size="12" font-weight="800" fill="var(--primary)">단말(UE)</text>
+          <text x="63" y="109" text-anchor="middle" font-size="10" fill="var(--text-muted)">스마트폰</text>
+
+          <line x1="96" y1="95" x2="122" y2="95" stroke="var(--primary)" stroke-width="2" stroke-dasharray="4 3"/>
+
+          <rect x="122" y="66" width="68" height="58" rx="10" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+          <text x="156" y="92" text-anchor="middle" font-size="12" font-weight="800" fill="var(--success)">RAN</text>
+          <text x="156" y="109" text-anchor="middle" font-size="10" fill="var(--text-muted)">기지국(gNB)</text>
+
+          <line x1="190" y1="95" x2="210" y2="95" stroke="var(--secondary)" stroke-width="2"/>
+
+          <rect x="210" y="66" width="66" height="58" rx="10" fill="var(--secondary-soft)" stroke="var(--secondary)" stroke-width="1.5"/>
+          <text x="243" y="92" text-anchor="middle" font-size="12" font-weight="800" fill="var(--secondary)">Core</text>
+          <text x="243" y="109" text-anchor="middle" font-size="10" fill="var(--text-muted)">사업자 망</text>
+
+          <text x="151" y="152" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">채널 계층 3가지</text>
+          <rect x="30" y="162" width="246" height="22" rx="6" fill="var(--primary-soft)"/>
+          <text x="153" y="177" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary)">Logical Channel (상위 서비스 플로우 묶음)</text>
+          <rect x="30" y="189" width="246" height="22" rx="6" fill="var(--success-soft)"/>
+          <text x="153" y="204" text-anchor="middle" font-size="11" font-weight="700" fill="var(--success)">Physical Channel (RB 용도별 구분: DL/UL/제어)</text>
+          <rect x="30" y="216" width="246" height="20" rx="6" fill="var(--amber-soft)"/>
+          <text x="153" y="230" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--amber)">RACH: 초기 접속 경쟁용 (ALOHA 기반!)</text>
+
+          <!-- Right: OFDMA RB Grid -->
+          <rect x="310" y="20" width="596" height="220" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="608" y="45" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">OFDMA 무선 자원 격자: Resource Block (RB = 시간 × 서브캐리어)</text>
+
+          <!-- Axes -->
+          <line x1="370" y1="204" x2="875" y2="204" stroke="var(--text-muted)" stroke-width="1.6"/>
+          <line x1="370" y1="62" x2="370" y2="204" stroke="var(--text-muted)" stroke-width="1.6"/>
+          <text x="625" y="226" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text-muted)">시간 (Time Slots / ms) →</text>
+          <text x="336" y="135" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text-muted)" transform="rotate(-90 336 135)">주파수(서브캐리어)</text>
+
+          <!-- Grid cells (4 rows x 6 cols) -->
+          <!-- Row 1 -->
+          <rect x="380" y="68" width="76" height="28" rx="5" fill="var(--primary)" opacity="0.88"/>
+          <text x="418" y="86" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">User A (RB)</text>
+          <rect x="462" y="68" width="76" height="28" rx="5" fill="var(--primary)" opacity="0.88"/>
+          <text x="500" y="86" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">User A (RB)</text>
+          <rect x="544" y="68" width="76" height="28" rx="5" fill="var(--success)" opacity="0.88"/>
+          <text x="582" y="86" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">User B (RB)</text>
+          <rect x="626" y="68" width="76" height="28" rx="5" fill="var(--secondary)" opacity="0.88"/>
+          <text x="664" y="86" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">Control</text>
+          <rect x="708" y="68" width="76" height="28" rx="5" fill="var(--primary)" opacity="0.88"/>
+          <text x="746" y="86" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">User A (RB)</text>
+          <rect x="790" y="68" width="76" height="28" rx="5" fill="var(--success)" opacity="0.88"/>
+          <text x="828" y="86" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">User B (RB)</text>
+
+          <!-- Row 2 -->
+          <rect x="380" y="102" width="76" height="28" rx="5" fill="var(--success)" opacity="0.88"/>
+          <text x="418" y="120" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">User B (RB)</text>
+          <rect x="462" y="102" width="76" height="28" rx="5" fill="var(--primary)" opacity="0.88"/>
+          <text x="500" y="120" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">User A (RB)</text>
+          <rect x="544" y="102" width="76" height="28" rx="5" fill="var(--primary)" opacity="0.88"/>
+          <text x="582" y="120" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">User A (RB)</text>
+          <rect x="626" y="102" width="76" height="28" rx="5" fill="var(--success)" opacity="0.88"/>
+          <text x="664" y="120" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">User B (RB)</text>
+          <rect x="708" y="102" width="76" height="28" rx="5" fill="var(--secondary)" opacity="0.88"/>
+          <text x="746" y="120" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">Broadcast</text>
+          <rect x="790" y="102" width="76" height="28" rx="5" fill="var(--primary)" opacity="0.88"/>
+          <text x="828" y="120" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">User A (RB)</text>
+
+          <!-- Row 3 -->
+          <rect x="380" y="136" width="76" height="28" rx="5" fill="var(--amber)" opacity="0.92"/>
+          <text x="418" y="154" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">RACH 경쟁</text>
+          <rect x="462" y="136" width="76" height="28" rx="5" fill="var(--success)" opacity="0.88"/>
+          <text x="500" y="154" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">User B (RB)</text>
+          <rect x="544" y="136" width="76" height="28" rx="5" fill="var(--secondary)" opacity="0.88"/>
+          <text x="582" y="154" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">Control</text>
+          <rect x="626" y="136" width="76" height="28" rx="5" fill="var(--primary)" opacity="0.88"/>
+          <text x="664" y="154" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">User A (RB)</text>
+          <rect x="708" y="136" width="76" height="28" rx="5" fill="var(--success)" opacity="0.88"/>
+          <text x="746" y="154" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">User B (RB)</text>
+          <rect x="790" y="136" width="76" height="28" rx="5" fill="var(--amber)" opacity="0.92"/>
+          <text x="828" y="154" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">RACH 경쟁</text>
+
+          <!-- Row 4 -->
+          <rect x="380" y="170" width="486" height="26" rx="5" fill="var(--surface-2)" stroke="var(--border)" stroke-dasharray="4 3"/>
+          <text x="623" y="187" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-muted)">4G(LTE)와 OFDM 큰 틀은 유사하나, 5G는 IoT·대용량 등 서비스별 훨씬 다양한 RB 옵션 제공</text>
+        </svg>
+      </div>
+
+      <div class="term-grid">
+        <div class="card card-cp">
+          <h4>🧱 Resource Block (RB)</h4>
+          <p>시간 × 서브캐리어(주파수) 격자 1칸. 더 빠른 속도를 주려면 <strong>여러 RB를 할당</strong>하고, 채널 상태가 좋은 칸을 골라 배치합니다.</p>
+        </div>
+        <div class="card card-amber">
+          <h4>🙋 RACH (Random Access Channel)</h4>
+          <p>아직 자원을 배정받지 못한 단말이 "저 연결 좀 해주세요!"라고 초기 요청을 보내기 위해 <strong>ALOHA 기법</strong>으로 열어 둔 공용 경쟁 채널입니다.</p>
+        </div>
+        <div class="card card-purple">
+          <h4>🔀 Physical vs Logical Channel</h4>
+          <p><strong>Physical</strong>은 RB를 용도(DL/UL, Shared/Control/Broadcasting)로 나눈 것, <strong>Logical</strong>은 상위 서비스 플로우를 묶어 매핑하는 추상 채널입니다. <em>(세부 매핑은 실무·대학원 수준이라 개념만 확인하고 패스!)</em></p>
+        </div>
+      </div>
+
+      <div class="analogy-box">
+        <div class="box-title">💡 노베이스 일상 비유 — 대형 강의실 시간표 &amp; 접수대</div>
+        <p>무선 전파를 <strong>시간 × 강의실(주파수)</strong> 칸으로 쪼갠 것이 <strong>RB</strong>입니다. 아직 방을 배정받지 못한 신규 손님이 일단 와서 손드는 공용 접수대가 바로 ALOHA 방식의 <strong>RACH</strong>입니다.</p>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 3: 5G RAN 프로토콜 스택 & HTTP/3 ================= -->
+    <section class="slide" data-title="5G RAN 프로토콜 스택 (CP vs UP)">
+      <div class="slide-kicker">PART A-2 · [05:14] ~ [14:29]</div>
+      <h2>5G RAN 프로토콜 스택: 왜 L2를 쪼개고 CP/UP를 나눌까?</h2>
+      <p class="lead">유선(이더넷)이나 Wi-Fi와 달리 이동통신은 <strong>무선 품질이 열악</strong>하고 <strong>주파수 면허가 수조 원대로 매우 비싸기 때문에</strong>, L2(데이터 링크 계층)에 특화 프로토콜을 겹겹이 쌓아 효율을 극대화합니다.</p>
+
+      <div class="grid-2">
+        <div class="card card-cp">
+          <h4><span class="tag">CP</span> Control Plane (제어 평면 · 파란색)</h4>
+          <p><strong>역할</strong>: 접속, 자원 할당, 에러 리포팅 등 제어 메시지 전달</p>
+          <p style="margin-top:6px;"><strong>스택</strong>: <strong><code>RRC</code></strong> → <code>PDCP</code> → <code>RLC</code> → <code>MAC</code> → <code>PHY</code></p>
+          <p style="margin-top:6px;"><strong>핵심</strong>: <code>RRC</code>가 제어 두뇌를 담당하고, 아래 3계층(PDCP/RLC/MAC)은 헤더 부착·전달 통로 역할을 합니다.</p>
+        </div>
+        <div class="card card-up">
+          <h4><span class="tag tag-green">UP</span> User Plane (사용자 평면 · 초록색)</h4>
+          <p><strong>역할</strong>: 실제 사용자 데이터(웹, 유튜브, 카톡 등) 전달</p>
+          <p style="margin-top:6px;"><strong>스택</strong>: (App/TCP·UDP/IP) → <strong><code>SDAP</code></strong>(5G 추가) → <code>PDCP</code> → <code>RLC</code> → <code>MAC</code> → <code>PHY</code></p>
+          <p style="margin-top:6px;"><strong>핵심</strong>: 5G에서 세분화된 QoS 플로우를 구분하려고 <strong><code>SDAP</code></strong>가 새로 추가되었습니다.</p>
+        </div>
+      </div>
+
+      <div class="prof-box">
+        <div class="box-title">💬 교수님 한마디 — Wi-Fi와의 결정적 차이 &amp; 피어링(Peering) 범위</div>
+        <p>Wi-Fi도 제어 프레임·데이터 프레임 포맷은 구분하지만, 전송할 때 <strong>길(자원)을 나누지 않고 전부 똑같이 CSMA/CA로 보냅니다</strong>. 반면 LTE/5G는 채널부터 프로토콜 경로까지 <strong>CP와 UP를 철저히 분리</strong>합니다. 단, 이 스택(SDAP/PDCP/RLC/MAC)은 <strong>무선 구간(단말 ↔ 기지국) 피어링 전용</strong>이며, 기지국 뒷단 유선 구간에서는 <code>PDCP/RLC</code>를 쓰지 않습니다!</p>
+      </div>
+
+      <h3>🌐 웹 페이지 접속(HTTP/3, UDP) 4단계 시나리오 ([11:21]~[14:29])</h3>
+      <div class="svg-box">
+        <svg viewBox="0 0 920 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HTTP/3 접속 4단계 시나리오">
+          <defs>
+            <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"/>
+            </marker>
+            <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--success)"/>
+            </marker>
+          </defs>
+          <!-- Boxes -->
+          <rect x="18" y="18" width="175" height="178" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="105" y="42" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">단말 (UE)</text>
+          <rect x="32" y="54" width="147" height="34" rx="8" fill="var(--success-soft)" stroke="var(--success)"/>
+          <text x="105" y="75" text-anchor="middle" font-size="11" font-weight="700" fill="var(--success)">① HTTP/3→IP→MAC 대기</text>
+          <rect x="32" y="98" width="147" height="36" rx="8" fill="var(--primary-soft)" stroke="var(--primary)"/>
+          <text x="105" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary)">② RRC가 SR 요청 생성</text>
+          <rect x="32" y="144" width="147" height="38" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+          <text x="105" y="167" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text-muted)">자원 열리면 MAC 데이터 출발</text>
+
+          <rect x="372" y="18" width="180" height="178" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="462" y="42" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">기지국 (gNB / RAN)</text>
+          <rect x="388" y="60" width="148" height="44" rx="8" fill="var(--primary-soft)" stroke="var(--primary)"/>
+          <text x="462" y="79" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary)">기지국 RRC</text>
+          <text x="462" y="95" text-anchor="middle" font-size="10" fill="var(--text-muted)">자원 스케줄링 승인</text>
+          <rect x="388" y="120" width="148" height="58" rx="8" fill="var(--success-soft)" stroke="var(--success)"/>
+          <text x="462" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="var(--success)">UP 데이터 중계</text>
+          <text x="462" y="162" text-anchor="middle" font-size="10" fill="var(--text-muted)">무선 스택 벗기고 뒷단 전달</text>
+
+          <rect x="650" y="40" width="108" height="134" rx="12" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>
+          <text x="704" y="102" text-anchor="middle" font-size="13" font-weight="800" fill="var(--success)">UPF</text>
+          <text x="704" y="121" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">5G 코어</text>
+          <text x="704" y="137" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">게이트웨이</text>
+
+          <rect x="802" y="54" width="100" height="106" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="852" y="104" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">인터넷</text>
+          <text x="852" y="123" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">웹 서버</text>
+
+          <!-- Arrows -->
+          <line x1="195" y1="84" x2="368" y2="84" stroke="var(--primary)" stroke-width="2.2" marker-end="url(#arrBlue)"/>
+          <text x="281" y="76" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--primary)">② SR 전송 (PUCCH: 상향 제어)</text>
+
+          <line x1="368" y1="118" x2="195" y2="118" stroke="var(--primary)" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arrBlue)"/>
+          <text x="281" y="111" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--primary)">③ 승인 응답 (PDCCH: 하향 제어)</text>
+
+          <line x1="195" y1="158" x2="368" y2="158" stroke="var(--success)" stroke-width="2.8" marker-end="url(#arrGreen)"/>
+          <text x="281" y="150" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--success)">④ 대기하던 UP 데이터 전송!</text>
+
+          <line x1="554" y1="108" x2="646" y2="108" stroke="var(--success)" stroke-width="2.6" marker-end="url(#arrGreen)"/>
+          <line x1="760" y1="108" x2="798" y2="108" stroke="var(--success)" stroke-width="2.6" marker-end="url(#arrGreen)"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 4: RAN 계층별 세부 기능 ================= -->
+    <section class="slide" data-title="RAN 계층별 세부 기능">
+      <div class="slide-kicker">PART A-3 · [15:03] ~ [23:44]</div>
+      <h2>RAN 프로토콜 스택 계층별 세부 기능: 누가 핵심인가?</h2>
+      <p class="lead">프로토콜 스택을 옆으로 눕히면 <code>안테나 ↔ RF 프론트엔드/컨버터(아날로그↔디지털) ↔ 베이스밴드(PHY-MAC-RLC-PDCP-RRC)</code> 구조가 됩니다.</p>
+
+      <div class="svg-box">
+        <svg viewBox="0 0 920 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="기지국 베이스밴드 파이프라인">
+          <rect x="14" y="24" width="110" height="72" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="69" y="55" text-anchor="middle" font-size="12" font-weight="800" fill="var(--text)">안테나 + RF</text>
+          <text x="69" y="74" text-anchor="middle" font-size="10" fill="var(--text-muted)">아날로그↔디지털</text>
+
+          <text x="137" y="65" text-anchor="middle" font-size="15" font-weight="800" fill="var(--text-muted)">↔</text>
+
+          <rect x="152" y="24" width="122" height="72" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="213" y="53" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">PHY</text>
+          <text x="213" y="72" text-anchor="middle" font-size="10" fill="var(--text-muted)">변조 · 채널코딩</text>
+
+          <text x="287" y="65" text-anchor="middle" font-size="15" font-weight="800" fill="var(--text-muted)">↔</text>
+
+          <rect x="302" y="16" width="152" height="88" rx="12" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2.4"/>
+          <text x="378" y="42" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--amber)">★ MAC (핵심)</text>
+          <text x="378" y="61" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text)">1ms 준실시간 스케줄링</text>
+          <text x="378" y="79" text-anchor="middle" font-size="10" fill="var(--text-muted)">장비 성능·가격 결정!</text>
+
+          <text x="467" y="65" text-anchor="middle" font-size="15" font-weight="800" fill="var(--text-muted)">↔</text>
+
+          <rect x="482" y="24" width="126" height="72" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="545" y="53" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">RLC</text>
+          <text x="545" y="72" text-anchor="middle" font-size="10" fill="var(--text-muted)">ARQ · 분할/재조립</text>
+
+          <text x="621" y="65" text-anchor="middle" font-size="15" font-weight="800" fill="var(--text-muted)">↔</text>
+
+          <rect x="636" y="24" width="126" height="72" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="699" y="53" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">PDCP</text>
+          <text x="699" y="72" text-anchor="middle" font-size="10" fill="var(--text-muted)">헤더압축 · 암호화</text>
+
+          <text x="775" y="65" text-anchor="middle" font-size="15" font-weight="800" fill="var(--text-muted)">↔</text>
+
+          <rect x="790" y="24" width="116" height="72" rx="10" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+          <text x="848" y="53" text-anchor="middle" font-size="13" font-weight="800" fill="var(--primary)">RRC / SDAP</text>
+          <text x="848" y="72" text-anchor="middle" font-size="10" fill="var(--text-muted)">정책 제어 / QoS</text>
+        </svg>
+      </div>
+
+      <div class="term-grid">
+        <div class="card card-cp">
+          <h4>🎛️ RRC (Radio Resource Control)</h4>
+          <p>통신 사업자의 <strong>정책(Policy</strong> — 스케줄링 설정, 보안, 우선순위)을 기지국 스택 전체에 적용·제어하는 사령탑입니다.</p>
+        </div>
+        <div class="card card-purple">
+          <h4>🗜️ PDCP (Packet Data Convergence)</h4>
+          <ul>
+            <li><strong>헤더 압축</strong>: 변하지 않는 IP/UDP/HTTP 헤더(예: 같은 출발/도착지 100개)를 줄여 무선 대역폭 절약!</li>
+            <li><strong>Ciphering(암호화)</strong> &amp; <strong>Integrity Protection(무결성 검증)</strong></li>
+          </ul>
+        </div>
+        <div class="card card-up">
+          <h4>🧩 RLC (Radio Link Control)</h4>
+          <ul>
+            <li><strong>ARQ 재전송</strong> (Stop-and-Wait, Go-Back-N 등 구현)</li>
+            <li><strong>Segmentation &amp; Reassembly</strong>: 무선 파이프 크기에 맞게 프레임을 쪼개고 수신 측에서 재조립</li>
+          </ul>
+        </div>
+        <div class="card card-amber">
+          <h4>⚡ MAC (Media Access Control) ★</h4>
+          <p><strong>버퍼링 · 멀티플렉싱 · 스케줄링</strong>을 채널 변화에 맞춰 <strong>1ms 수준 준실시간(Near-real-time)</strong>으로 수행! 장비 성능과 가격을 결정짓는 <strong>Secret Sauce</strong>입니다.</p>
+        </div>
+        <div class="card">
+          <h4>📡 PHY (Physical Layer)</h4>
+          <p><strong>Modulation(변조)</strong>, <strong>Channel Coding(채널 코딩)</strong> 등 비트 열을 실제 물리 전파 신호로 변환합니다.</p>
+        </div>
+      </div>
+
+      <div class="prof-box">
+        <div class="box-title">💬 교수님 한마디 — 헤더 압축 비유 &amp; 왜 MAC만 차별화되나?</div>
+        <p>① <strong>PDCP 헤더 압축</strong>은 <em>"하얀색, 하얀색, 하얀색… 100번 말하는 대신 <strong>하얀색 × 100</strong>이라고 줄여 보내는 원리"</em>와 같습니다.<br/>
+        ② <code>PDCP</code>와 <code>RLC</code>는 표준 규격대로만 짜면 돼서 삼성·에릭슨·화웨이 간 성능 차이가 거의 없습니다. 반면 <strong><code>MAC</code> 스케줄링은 규격에 없는 구현의 영역</strong>이라 장비사 경쟁력을 직접 좌우합니다!</p>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 5: [WIDGET #1] 5G RAN 아키텍처 진화 ================= -->
+    <section class="slide" data-title="[위젯 1] 5G RAN 아키텍처 진화">
+      <div class="slide-kicker">PART A-4 · [23:44] ~ [52:51] · INTERACTIVE WIDGET #1</div>
+      <h2>기지국(RAN) 아키텍처 진화: D-RAN → C-RAN → Split → O-RAN → vRAN/AI-RAN</h2>
+      <p class="lead">버튼을 클릭해 기지국이 <strong>물리 배치(D-RAN/C-RAN)</strong>, <strong>개방·제어(O-RAN/SD-RAN)</strong>, <strong>구현 하드웨어(ASIC→vRAN→AI-RAN)</strong> 세 차원으로 어떻게 진화했는지 비교해 보세요.</p>
+
+      <div class="widget-box">
+        <div class="widget-header">
+          <span class="widget-title">🎛️ 5G RAN 진화 단계 인터랙티브 뷰어</span>
+          <span class="tag" id="ranDimTag">차원: 물리 배치</span>
+        </div>
+        <div class="tab-row" id="ranTabs">
+          <button type="button" class="tab-btn active" data-ran="dran">1. D-RAN (초기)</button>
+          <button type="button" class="tab-btn" data-ran="cran">2. C-RAN (중앙화)</button>
+          <button type="button" class="tab-btn" data-ran="split">3. Split RAN (RU-DU-CU)</button>
+          <button type="button" class="tab-btn" data-ran="oran">4. O-RAN / SD-RAN (RIC)</button>
+          <button type="button" class="tab-btn" data-ran="vran">5. vRAN / AI-RAN</button>
+        </div>
+
+        <div class="svg-box" style="margin-top:0;">
+          <svg id="ranSvg" viewBox="0 0 900 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RAN 아키텍처 진화 다이어그램"></svg>
+        </div>
+
+        <div class="grid-2" id="ranInfoGrid" style="margin-bottom:0;"></div>
+      </div>
+
+      <div class="prof-box">
+        <div class="box-title">💬 교수님 한마디 &amp; 학생 Q&amp;A 핵심 정리 ([46:36]~[52:51])</div>
+        <ul style="padding-left:18px; margin-top:4px;">
+          <li><strong>Q&amp;A ① 성능은 어디에 의존?</strong> 기지국 전체 패킷 스루풋은 <strong>하위 고성능 하드웨어 파이프라인</strong>에 의존합니다. <code>RIC</code> 위 앱은 알파/베타 기능·비즈니스 확장(예: 네이버 서비스 연동) 측면이 큽니다.</li>
+          <li><strong>Q&amp;A ② 무선이 병목이면 C-RAN으로 스루풋이 느는가?</strong> RF→중앙 링크(프론트홀)가 좁으면 오히려 병목이 될 수 있습니다. C-RAN의 본질은 단일 링크 최대 속도 폭증이 아니라 <strong>유휴 컴퓨팅 자원 활용률(Utilization) 제고</strong>입니다!</li>
+          <li><strong>용어 차원 구분 주의</strong>: <code>D-RAN/C-RAN</code>(물리 배치), <code>SD-RAN</code>(RIC 기반 소프트웨어 정의 제어), <code>vRAN</code>(범용 CPU 가상화 구현)은 서로 <strong>직교하는 다른 차원</strong>의 키워드입니다.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 6: MAC 스케줄링 기초 & 비교표 ================= -->
+    <section class="slide" data-title="MAC 스케줄링: CQI/QCI &amp; 6대 기법">
+      <div class="slide-kicker">PART A-5 · [53:21] ~ [65:00]</div>
+      <h2>MAC 스케줄링: 기지국의 비밀 소스 (Secret Sauce)</h2>
+      <p class="lead">누구에게 다음 무선 슬롯(RB)을 줄까? 입력 정보(<code>CQI</code>, <code>QCI</code>)는 3GPP 표준 규격이지만, 이를 조합해 스케줄링하는 알고리즘은 제조사의 <strong>핵심 기밀(Secret Sauce)</strong>입니다.</p>
+
+      <div class="grid-2">
+        <div class="card card-cp">
+          <h4>📶 CQI (Channel Quality Indicator)</h4>
+          <p>PHY 계층이 피드백하는 <strong>현재 무선 채널 품질</strong> 지표 (예: 4비트 → 16단계). 기지국이 BPSK / QPSK / 16QAM 등 어떤 변조 방식을 쓸지 결정하는 근거입니다.</p>
+        </div>
+        <div class="card card-up">
+          <h4>🎯 QCI (QoS Class Indicator)</h4>
+          <p>서비스가 요구하는 <strong>품질 기준</strong>입니다.<br/>
+          • <strong>Voice(음성)</strong>: 지연 ≤ 100ms, 손실 ≤ 0.01 (속도·지연 민감)<br/>
+          • <strong>Data(데이터)</strong>: 지연 ≤ 600ms, 손실 ≤ 0.00001 (정확성 민감)</p>
+        </div>
+      </div>
+
+      <h3>📊 기본 큐잉(3종) vs 무선 채널 기반 스케줄링(3종) 한눈에 비교</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>기법</th>
+              <th>선택 기준 / 수식</th>
+              <th>Channel-aware</th>
+              <th>QoS-aware</th>
+              <th>스루풋</th>
+              <th>형평성</th>
+              <th>핵심 특징 &amp; 한계</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>FIFO (FCFS)</strong></td>
+              <td>먼저 온 패킷 우선</td>
+              <td>X</td>
+              <td>X</td>
+              <td>낮음</td>
+              <td>기계적 순서</td>
+              <td>사실상 스케줄링 부재</td>
+            </tr>
+            <tr>
+              <td><strong>Priority Queueing</strong></td>
+              <td>높은 우선순위 큐 우선</td>
+              <td>X</td>
+              <td>O (큐 구분)</td>
+              <td>중간</td>
+              <td>낮음</td>
+              <td>퍼스트/이코노미 비유 · 하위 큐 <strong>Starvation(기아)</strong> 위험</td>
+            </tr>
+            <tr>
+              <td><strong>Round Robin (RR)</strong></td>
+              <td>모든 단말 1회씩 순환</td>
+              <td>X</td>
+              <td>X</td>
+              <td>낮음</td>
+              <td>기계적 균등</td>
+              <td>채널 상태 무시 → 무선 자원 낭비</td>
+            </tr>
+            <tr>
+              <td><strong>MT</strong> (Max Throughput)</td>
+              <td><code>argmax d<sub>i</sub>(t)</code></td>
+              <td><strong>O</strong></td>
+              <td>X</td>
+              <td><strong>최대</strong></td>
+              <td><strong>최악</strong></td>
+              <td>Opportunistic · 기지국 앞 강신호 단말만 독식</td>
+            </tr>
+            <tr>
+              <td><strong>BET</strong> (Blind Equal)</td>
+              <td><code>argmin R<sub>i</sub>(t)</code></td>
+              <td>간접(누적)</td>
+              <td>X</td>
+              <td>낮음</td>
+              <td><strong>높음</strong></td>
+              <td>장기 누적 평균 <code>R<sub>i</sub></code>(EWMA) 가장 작은 단말 선택</td>
+            </tr>
+            <tr style="background:var(--primary-soft);">
+              <td><strong>★ PF</strong> (Proportional Fair)</td>
+              <td><strong><code>argmax d<sub>i</sub>(t) / R<sub>i</sub>(t)</code></strong></td>
+              <td><strong>O</strong></td>
+              <td>X</td>
+              <td><strong>높음(균형)</strong></td>
+              <td><strong>높음(균형)</strong></td>
+              <td><strong>현재 표준 해법</strong> · 효율+형평성 결합 (에러 사후 보상 필요)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="analogy-box">
+        <div class="box-title">💡 교수님 비유 — 수업 시간 질문하기 (MT vs BET vs PF)</div>
+        <p>• <strong>MT</strong>: 진도를 가장 빨리 빼려고 <strong>매번 대답 제일 잘하는 학생</strong>에게만 질문 → 진도(스루풋)는 최고지만 나머지 학생은 소외!<br/>
+        • <strong>BET</strong>: 그동안 발언 기회가 제일 적었던 학생에게만 질문 → 공평하지만 대답이 느려 전체 진도(스루풋) 하락!<br/>
+        • <strong>PF (<code>d<sub>i</sub> / R<sub>i</sub></code>)</strong>: 지금 자신 있게 손들었으면서(<code>d<sub>i</sub></code> 큼) 그동안 발표를 적게 한(<code>R<sub>i</sub></code> 작음) 학생에게 기회 부여!</p>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 7: [WIDGET #2] MAC 스케줄링 비교기 ================= -->
+    <section class="slide" data-title="[위젯 2] MT vs BET vs PF 실시간 비교기">
+      <div class="slide-kicker">PART A-5 · [65:00] ~ [70:33] · INTERACTIVE WIDGET #2</div>
+      <h2>MT vs BET vs PF (d<sub>i</sub> / R<sub>i</sub>) 인터랙티브 비교기 &amp; EWMA β</h2>
+      <p class="lead">유저 A(강신호)와 유저 B(약신호)의 채널 품질(CQI → 예상 전송률 <code>d<sub>i</sub></code>)과 누적 평균 전송률 <code>R<sub>i</sub></code>를 조절해 3가지 스케줄러가 누구에게 슬롯을 주는지 실시간으로 확인해 보세요!</p>
+
+      <div class="widget-box">
+        <div class="widget-header">
+          <span class="widget-title">⚡ 실시간 MAC 스케줄러 시뮬레이터</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="step1Btn">▶ PF 1슬롯 실행</button>
+            <button type="button" class="btn" id="step10Btn">⏩ PF 10슬롯 연속</button>
+            <button type="button" class="btn" id="resetSimBtn">↺ 초기화</button>
+          </div>
+        </div>
+
+        <div class="sim-controls">
+          <div class="user-panel user-a">
+            <div style="font-weight:800; color:var(--primary); margin-bottom:6px;">📱 유저 A (기지국 근처 · 강신호)</div>
+            <div class="slider-row">
+              <div class="slider-label">
+                <span>CQI / 예상 전송률 d<sub>A</sub>(t)</span>
+                <span id="valDa">80 Mbps (CQI 13)</span>
+              </div>
+              <input type="range" id="sliderDa" min="5" max="100" step="5" value="80" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label">
+                <span>누적 평균 전송률 R<sub>A</sub>(t)</span>
+                <span id="valRa">40.0 Mbps</span>
+              </div>
+              <input type="range" id="sliderRa" min="2" max="100" step="1" value="40" />
+            </div>
+          </div>
+
+          <div class="user-panel user-b">
+            <div style="font-weight:800; color:var(--secondary); margin-bottom:6px;">📱 유저 B (셀 경계 · 약신호)</div>
+            <div class="slider-row">
+              <div class="slider-label">
+                <span>CQI / 예상 전송률 d<sub>B</sub>(t)</span>
+                <span id="valDb">25 Mbps (CQI 5)</span>
+              </div>
+              <input type="range" id="sliderDb" min="5" max="100" step="5" value="25" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label">
+                <span>누적 평균 전송률 R<sub>B</sub>(t)</span>
+                <span id="valRb">10.0 Mbps</span>
+              </div>
+              <input type="range" id="sliderRb" min="2" max="100" step="1" value="10" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:12px;">
+          <div class="slider-label">
+            <span><strong>EWMA 스무딩 계수 β</strong>: <code>R<sub>i</sub>(t) = β·R<sub>i</sub>(t-1) + (1-β)·r<sub>i</sub>(t)</code></span>
+            <span id="valBeta" style="color:var(--primary); font-weight:800;">β = 0.90 (과거 90% · 스무딩 강함)</span>
+          </div>
+          <input type="range" id="sliderBeta" min="0.1" max="0.95" step="0.05" value="0.90" />
+        </div>
+
+        <div class="result-cards">
+          <div class="algo-card">
+            <div class="algo-name">1️⃣ MT (Max Throughput)</div>
+            <div id="mtWinner" class="winner-pill winner-a">승자: 유저 A</div>
+            <div id="mtDetail" style="font-size:0.84rem; color:var(--text-muted);"></div>
+          </div>
+          <div class="algo-card">
+            <div class="algo-name">2️⃣ BET (Blind Equal)</div>
+            <div id="betWinner" class="winner-pill winner-b">승자: 유저 B</div>
+            <div id="betDetail" style="font-size:0.84rem; color:var(--text-muted);"></div>
+          </div>
+          <div class="algo-card" style="border:2px solid var(--primary);">
+            <div class="algo-name" style="color:var(--primary);">3️⃣ ★ PF (d<sub>i</sub> / R<sub>i</sub>)</div>
+            <div id="pfWinner" class="winner-pill winner-b">승자: 유저 B</div>
+            <div id="pfDetail" style="font-size:0.84rem; color:var(--text-muted);"></div>
+          </div>
+        </div>
+
+        <div class="sim-log-bar">
+          <div><strong>PF 슬롯 할당 이력</strong> (실행 시 선택된 유저는 <code>r<sub>i</sub>=d<sub>i</sub></code>, 미선택은 <code>r<sub>i</sub>=0</code>으로 EWMA 갱신):</div>
+          <div id="simStats" style="font-weight:700; color:var(--primary);">A: 0회 · B: 0회</div>
+        </div>
+        <div class="slot-history" id="slotHistory">
+          <span style="font-size:0.82rem; color:var(--text-muted);">[▶ PF 1슬롯 실행] 또는 [⏩ PF 10슬롯 연속] 버튼을 눌러 R<sub>A</sub>, R<sub>B</sub>가 어떻게 균형을 찾아가는지 확인하세요!</span>
+        </div>
+      </div>
+
+      <div class="prof-box">
+        <div class="box-title">💬 교수님 한마디 — 학생 질문: "β 값은 수학적으로 유도하나요?" ([69:01]~[70:33])</div>
+        <p><strong>수학적 도출(Derivation)이 아니라 경험적 튜닝(Empirical tuning)</strong>으로 정합니다!<br/>
+        • <strong><code>β → 1</code> (예: 0.9)</strong>: 과거 누적치 90% 반영 → 순간 튐을 억제하는 <strong>스무딩(Smoothing)</strong> 효과가 커서 실무에서 통상 이쪽을 선호.<br/>
+        • <strong><code>β → 0</code> (예: 0.1)</strong>: 현재 값 90% 반영 → 평균값이 순간 변화에 따라 급격히 요동침.<br/>
+        <em>※ 현실적 난제: 무선은 1순위로 뽑아 쏴도 채널 변동 에러로 전송이 실패할 수 있어 사후 보상 로직이 필요하고, 단말 이동성까지 얽혀 구현이 매우 까다롭습니다.</em></p>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 8: 5G Core (SA vs NSA) & E2E 홀리스틱 ================= -->
+    <section class="slide" data-title="5G Core (SA vs NSA) &amp; E2E 홀리스틱">
+      <div class="slide-kicker">PART A-6 &amp; B-1 · 본강의 [71:03] · 보충 [00:02]~[04:41]</div>
+      <h2>5G 코어망 패러다임 전환(SA vs NSA) &amp; 홀리스틱(Holistic) E2E 병목</h2>
+      <p class="lead">기존 LTE 코어는 거대·고가 단일 하드웨어 서버(<code>MME</code> + <code>P-GW</code>)라 트래픽이 폭증해도 즉시 증설할 수 없었습니다. 5G는 이를 <strong>클라우드 소프트웨어 NF(Network Function)</strong>로 완전히 분해했습니다.</p>
+
+      <div class="grid-2">
+        <div class="card card-amber">
+          <h4>🔄 5G NSA (Non-Standalone · 과도기)</h4>
+          <p><strong>기지국만 5G</strong>를 쓰고, 뒷단 코어망은 <strong>기존 LTE의 MME</strong>를 그대로 빌려 쓰는 방식입니다. 빠른 상용화에 유리하지만 5G 고유의 유연한 서비스는 제한됩니다.</p>
+        </div>
+        <div class="card card-cp">
+          <h4>☁️ 5G SA (Standalone · 본격 5G)</h4>
+          <p><strong>CUPS(CP/UP 분리)</strong>와 <strong>NF 분해</strong>로 전 기능을 클라우드 위 소프트웨어로 구현! 트래픽이 몰리면 필요한 SW 인스턴스만 켜고(Scale-out) 줄면 끄는 <strong>탄력성(Elasticity)</strong>을 확보합니다.<br/>
+          <strong>진짜 목적</strong>: 단순 속도 향상보다 <strong>네트워크 슬라이싱(Network Slicing</strong> — 예: 초고화질 스포츠 영상 전용 최적화 망) 등 다변화 서비스 구현!</p>
+        </div>
+      </div>
+
+      <h3>🚧 "5G로 10Gbps 인터넷!" 광고의 허상 &amp; E2E 홀리스틱(Holistic) 최적화</h3>
+      <div class="svg-box">
+        <svg viewBox="0 0 920 155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="E2E 홀리스틱 병목 구조">
+          <!-- Stage 1 -->
+          <rect x="16" y="34" width="185" height="74" rx="12" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2"/>
+          <text x="108" y="64" text-anchor="middle" font-size="13" font-weight="800" fill="var(--success)">무선 구간 (Air)</text>
+          <text x="108" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">100 ~ 1,000 Gbps!</text>
+
+          <text x="218" y="76" text-anchor="middle" font-size="18" font-weight="800" fill="var(--text-muted)">→</text>
+
+          <!-- Stage 2 -->
+          <rect x="234" y="34" width="190" height="74" rx="12" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>
+          <text x="329" y="64" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--primary)">제어 · 버퍼링 · 스케줄링</text>
+          <text x="329" y="84" text-anchor="middle" font-size="11" fill="var(--text-muted)">기지국 내부 처리</text>
+
+          <text x="441" y="76" text-anchor="middle" font-size="18" font-weight="800" fill="var(--text-muted)">→</text>
+
+          <!-- Stage 3: Bottleneck -->
+          <rect x="458" y="24" width="210" height="94" rx="12" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="2.5"/>
+          <text x="563" y="54" text-anchor="middle" font-size="13" font-weight="800" fill="var(--danger)">🚧 코어 / 유선 뒷단 병목</text>
+          <text x="563" y="76" text-anchor="middle" font-size="12" font-weight="800" fill="var(--text)">10 Gbps 고정!</text>
+          <text x="563" y="98" text-anchor="middle" font-size="10.5" fill="var(--danger)">여기서 전체 속도 Bound</text>
+
+          <text x="685" y="76" text-anchor="middle" font-size="18" font-weight="800" fill="var(--text-muted)">→</text>
+
+          <!-- Stage 4 -->
+          <rect x="702" y="34" width="200" height="74" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="802" y="64" text-anchor="middle" font-size="13" font-weight="800" fill="var(--text)">최종 사용자 체감</text>
+          <text x="802" y="85" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--danger)">최대 ≤ 10 Gbps</text>
+
+          <text x="460" y="142" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text-muted)">어느 한 구간만 파고들어서는 안 되며, End-to-End 전체를 함께 보는 홀리스틱(Holistic) 최적화 관점이 필수!</text>
+        </svg>
+      </div>
+
+      <div class="prof-box">
+        <div class="box-title">💬 교수님 한마디 — 학생 질문 보충 ("무선/RF vs SW/네트워크")</div>
+        <p>통신사가 "5G로 10Gbps 인터넷!"이라 광고하지만, 무선 구간만 10Gbps가 된다고 전체 인터넷이 10Gbps가 되지 않습니다. 반대로 <strong>코어·유선 뒷단이 10Gbps로 고정돼 있으면 무선이 아무리 100Gbps, 1,000Gbps가 돼도 전체 속도는 10Gbps에 묶입니다(Bound)</strong>. 그래서 특정 지엽적 계층만 보지 않는 <strong>총체적(Holistic) E2E 최적화</strong>가 중요합니다.</p>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 9: 5G Core NF 6종, IP 터널링 & 접속 절차 ================= -->
+    <section class="slide" data-title="5G Core NF 6종, IP 터널링 &amp; 접속 절차">
+      <div class="slide-kicker">PART B-2 · [04:41] ~ [14:30]</div>
+      <h2>5G SA Core 핵심 NF 6종, IP 터널링 &amp; 접속~전송 4단계</h2>
+      <p class="lead">5G 코어는 사용자 트래픽 통로(<strong>UPF</strong>)와 제어 기능들(<strong>AMF·SMF·UDM·AUSF·NEF</strong>)로 역할이 깔끔하게 나뉩니다.</p>
+
+      <div class="term-grid">
+        <div class="card card-up">
+          <h4><span class="tag tag-green">UP</span> UPF (User Plane Function)</h4>
+          <p>구 P-GW. 외부 인터넷으로 나가는 <strong>유일한 게이트웨이</strong>(Relay &amp; Forwarding). <strong>과금 측정, 방화벽, QoS 정책, 합법적 감청(국가안보)</strong>이 모두 이곳에 배치됩니다.</p>
+        </div>
+        <div class="card card-cp">
+          <h4><span class="tag">CP</span> AMF (Access &amp; Mobility)</h4>
+          <p>접속·이동성·인증 위임의 <strong>앵커(Anchor)</strong>. 단말의 모든 초기 요청이 제일 먼저 도착하는 관문입니다.</p>
+        </div>
+        <div class="card card-cp">
+          <h4><span class="tag">CP</span> SMF (Session Management)</h4>
+          <p>AMF 요청을 받아 <strong>UPF를 제어</strong>하고, 단말 세션별 <strong>IP 주소 할당</strong> 및 QoS 룰을 세팅합니다. <em>(AMF+SMF = 구 LTE MME 분할!)</em></p>
+        </div>
+        <div class="card card-cp">
+          <h4><span class="tag">CP</span> UDM (Unified Data Mgmt)</h4>
+          <p>가입자 정보와 요금제·구독 정보(<strong>Subscription</strong>)를 저장하는 핵심 데이터베이스입니다.</p>
+        </div>
+        <div class="card card-cp">
+          <h4><span class="tag">CP</span> AUSF (Authentication Server)</h4>
+          <p>폐쇄적인 이동통신망에 허가된 사용자만 진입할 수 있도록 <strong>사용자 인증</strong>을 수행합니다.</p>
+        </div>
+        <div class="card card-purple">
+          <h4><span class="tag tag-purple">CP · 추가</span> NEF (Network Exposure)</h4>
+          <p><em>(교재 외 교수님 추가)</em> 망 내부의 위치·과금 정보 등을 외부 서드파티(IoT·자동차·드론·항공)가 활용하도록 <strong>안전하게 개방</strong>하는 기능입니다.</p>
+        </div>
+      </div>
+
+      <h3>✉️ 코어망 내부 패킷 전달: IP 터널링 (Tunneling) ([09:22]~[11:27])</h3>
+      <div class="svg-box">
+        <svg viewBox="0 0 920 135" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="5G Core IP 터널링 구조">
+          <defs>
+            <marker id="arrT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--success)"/>
+            </marker>
+          </defs>
+          <rect x="14" y="32" width="102" height="62" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="65" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="var(--text)">외부 서버 W</text>
+          <text x="65" y="78" text-anchor="middle" font-size="10" fill="var(--text-muted)">인터넷</text>
+
+          <line x1="118" y1="63" x2="215" y2="63" stroke="var(--success)" stroke-width="2.2" marker-end="url(#arrT)"/>
+          <rect x="125" y="34" width="84" height="22" rx="5" fill="var(--success-soft)"/>
+          <text x="167" y="49" text-anchor="middle" font-size="10" font-weight="700" fill="var(--success)">원본: W → Z</text>
+
+          <rect x="220" y="24" width="122" height="78" rx="12" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2"/>
+          <text x="281" y="53" text-anchor="middle" font-size="13" font-weight="800" fill="var(--success)">UPF (X)</text>
+          <text x="281" y="72" text-anchor="middle" font-size="10" fill="var(--text)">바깥 봉투로 포장!</text>
+          <text x="281" y="88" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">(Encapsulation)</text>
+
+          <!-- Tunnel pipe -->
+          <rect x="352" y="36" width="248" height="54" rx="27" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="476" y="58" text-anchor="middle" font-size="11" font-weight="800" fill="var(--primary)">외부 헤더: Src=UPF(X), Dst=기지국(Y)</text>
+          <rect x="412" y="64" width="128" height="20" rx="4" fill="var(--success)"/>
+          <text x="476" y="78" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">안쪽 원본: W → Z</text>
+
+          <rect x="610" y="24" width="122" height="78" rx="12" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>
+          <text x="671" y="53" text-anchor="middle" font-size="13" font-weight="800" fill="var(--primary)">기지국 (Y)</text>
+          <text x="671" y="72" text-anchor="middle" font-size="10" fill="var(--text)">바깥 봉투 제거!</text>
+          <text x="671" y="88" text-anchor="middle" font-size="9.5" fill="var(--text-muted)">(Decapsulation)</text>
+
+          <line x1="734" y1="63" x2="816" y2="63" stroke="var(--success)" stroke-width="2.2" marker-end="url(#arrT)"/>
+          <rect x="738" y="34" width="74" height="22" rx="5" fill="var(--success-soft)"/>
+          <text x="775" y="49" text-anchor="middle" font-size="10" font-weight="700" fill="var(--success)">W → Z</text>
+
+          <rect x="820" y="32" width="86" height="62" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+          <text x="863" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="var(--text)">단말 Z</text>
+          <text x="863" y="78" text-anchor="middle" font-size="10" fill="var(--text-muted)">UE</text>
+
+          <text x="460" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-muted)">사업자 통제·관리를 위해 코어망 내부에서는 일반 인터넷처럼 자유로운 IP 라우팅을 허용하지 않고 터널로 직통 전달!</text>
+        </svg>
+      </div>
+
+      <h3>🔗 5G 접속 → 인증 → PDU 세션 수립 → 데이터 전송 4단계</h3>
+      <div class="step-list">
+        <div class="step-item"><span class="step-badge">1</span><div><strong>무선 연결(RRC)</strong>: 단말 ↔ 기지국 간 유일한 무선 구간 연결 수립 (스케줄링 요청 등).</div></div>
+        <div class="step-item"><span class="step-badge">2</span><div><strong>등록 및 인증</strong>: 단말 → <code>AMF</code> 등록 요청 → Identity Request 후 USIM 보안 키 기반 정보로 <code>AUSF</code>·<code>UDM</code> 인증 통과. <strong>(💬 교수님 강조: 보안 키(Key)가 어떻게 오가는지 주의 깊게 볼 것!)</strong></div></div>
+        <div class="step-item"><span class="step-badge">3</span><div><strong>PDU 세션 설정</strong>: 단말 → <code>AMF</code> → <code>SMF</code> 요청 → <code>SMF</code>가 <code>UDM</code>에서 가입자 정책 확인 후 <code>UPF</code>에 IP 할당·QoS·과금 룰 세팅 → 완료 통보.</div></div>
+        <div class="step-item"><span class="step-badge">4</span><div><strong>데이터 전송</strong>: 초록색 UP 경로(<code>단말 ↔ 기지국 ↔ UPF ↔ 인터넷</code>) 개통!</div></div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 10: 6G 비전 & GEO vs LEO ================= -->
+    <section class="slide" data-title="6G 비전 &amp; 위성통신(GEO vs LEO)">
+      <div class="slide-kicker">PART B-3 · [14:30] ~ [21:07]</div>
+      <h2>6G 3대 키워드 &amp; 위성통신의 패러다임 이동 (GEO → LEO)</h2>
+      <p class="lead">6G 시대에는 지상 기지국을 넘어 공중과 우주까지 연결하는 <strong>3D 초공간 통신</strong>이 핵심이며, 그 중심에 <strong>저궤도(LEO) 위성통신</strong>이 있습니다.</p>
+
+      <div class="grid-3">
+        <div class="card card-cp">
+          <h4>👁️ 1. ISAC</h4>
+          <p><strong>Integrated Sensing &amp; Communication</strong>: 통신 전파 자체로 주변 인파 밀집도 등을 센싱(CCTV 대체 가능).</p>
+        </div>
+        <div class="card card-purple">
+          <h4>🤖 2. AI-Native</h4>
+          <p>네트워크 설계·운영 구조 전반에 AI를 본질적으로 내재화.</p>
+        </div>
+        <div class="card card-up">
+          <h4>🛰️ 3. 3D 초공간 통신</h4>
+          <p>지상을 넘어 공중·우주까지 3차원 커버리지 확장 → 핵심 수단이 <strong>위성통신(NTN)</strong>!</p>
+        </div>
+      </div>
+
+      <h3>🌍 GEO (정지궤도) vs LEO (저궤도) 비교</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>비교 항목</th>
+              <th>GEO (정지궤도 위성)</th>
+              <th>LEO (저궤도 위성 · Starlink 등)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>고도</strong></td>
+              <td><strong>35,786 km</strong> <em>(강의 중 ~35,768km 언급)</em></td>
+              <td><strong>550 ~ 1,100 km</strong> <em>(교재 슬라이드 500~2,000km)</em></td>
+            </tr>
+            <tr>
+              <td><strong>왕복 지연 (RTT)</strong></td>
+              <td><strong>약 800 ms</strong> (월드컵 중계 1~2초 지연 원인, 양방향 인터넷 부적합)</td>
+              <td><strong>매우 짧음 (~수십 ms)</strong> → 양방향 실시간 인터넷 적합!</td>
+            </tr>
+            <tr>
+              <td><strong>공전 특성</strong></td>
+              <td>지구 자전과 같은 속도(24h 주기)로 정지해 보여 넓은 영역 24시간 커버</td>
+              <td>고도가 낮아 빠르게 공전 → 끊김 없으려면 수천 기의 군집 위성 필요</td>
+            </tr>
+            <tr>
+              <td><strong>주 용도 &amp; 동향</strong></td>
+              <td>기상·군사 센싱, TV 방송 중계 <em>(참고: GPS는 MEO ~18,000km)</em></td>
+              <td>재사용 발사체로 발사 단가 급락 → <strong>Starlink</strong>(7,000기+, 1만 기+ 계획, 400만 사용자 돌파), <strong>Amazon(Kuiper)</strong>, <strong>OneWeb</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2">
+        <div class="card card-amber">
+          <h4>⚠️ LEO의 현실 물리 한계</h4>
+          <p>• 위성 1기가 커버하는 지상 영역을 <strong>Footprint</strong>(지상 셀에 해당)라고 부릅니다.<br/>
+          • <strong>실내(Indoor) 수신 불가!</strong> 건물 안에서는 신호가 약해 창가·옥외·차량 지붕에 소형 안테나(Ground Station 역할) 설치가 필수입니다. <em>(일반 스마트폰 직결은 향후 T-Mobile 등과 연동 시도 중)</em></p>
+        </div>
+        <div class="card card-up">
+          <h4>🎯 LEO 주력 타겟 시장</h4>
+          <p>지상 기지국을 세우기 불가능하거나 비효율적인 곳:<br/>
+          <strong>① 항공기 기내 와이파이 ② 원양(바다 한가운데) ③ 사막·오지·시골 ④ 군사/안보</strong> (우크라이나 전쟁에서 진가 입증!)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 11: [WIDGET #3] Bent-Pipe vs ISL + 3GPP NTN + 기말 힌트 ================= -->
+    <section class="slide" data-title="[위젯 3] Bent-Pipe vs ISL &amp; 최종 정리">
+      <div class="slide-kicker">PART B-3 · [21:07] ~ [30:45] · INTERACTIVE WIDGET #3</div>
+      <h2>6G 위성통신(NTN): Bent-Pipe vs ISL 경로 토글 &amp; 최종 정리</h2>
+      <p class="lead">위성 경로 모드를 전환해 <strong>Bent-Pipe</strong>, <strong>ISL(위성 간 링크)</strong>, 그리고 <strong>GEO 정지궤도</strong>의 고도·RTT·전송 경로 차이를 한눈에 비교해 보세요.</p>
+
+      <div class="widget-box">
+        <div class="widget-header">
+          <span class="widget-title">🛰️ 6G NTN 위성 전송 경로 인터랙티브 비교기</span>
+          <span class="tag tag-green" id="satMetricBadge">고도: 550~1,100 km · RTT: 매우 짧음</span>
+        </div>
+        <div class="tab-row" id="satTabs">
+          <button type="button" class="tab-btn active" data-sat="bent">1. LEO · Bent-Pipe (현재 주류)</button>
+          <button type="button" class="tab-btn" data-sat="isl">2. LEO · ISL (위성 간 광링크)</button>
+          <button type="button" class="tab-btn" data-sat="geo">3. GEO · 정지궤도 비교</button>
+        </div>
+
+        <div class="svg-box" style="margin-top:0;">
+          <svg id="satSvg" viewBox="0 0 900 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="위성통신 Bent-Pipe vs ISL vs GEO 비교 SVG"></svg>
+        </div>
+        <div id="satDesc" style="font-size:0.9rem; color:var(--text);"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card card-cp">
+          <h4>🥊 3GPP NTN vs SpaceX (Starlink)</h4>
+          <p>• 용어: 지상망 = <strong>TN</strong>(Terrestrial), 비지상망 = <strong>NTN</strong>(Non-Terrestrial).<br/>
+          • <strong>3GPP NTN</strong>: gNB와 코어를 위성/지상에 어떻게 배치할지 <strong>개방형 표준</strong> 제정 중 (극초기).<br/>
+          • <strong>SpaceX</strong>: 민간 독자(Closed) 규격으로 <strong>7,000기+</strong> 압도적 선점! 개방형 연합군이 역전할지, SpaceX가 독식할지가 핵심 관전 포인트.</p>
+        </div>
+        <div class="card card-purple">
+          <h4>🌌 미래 비전: On-board Processing &amp; Space Cloud</h4>
+          <p>• <strong>On-board Processing</strong>: 초고해상도 센싱 데이터를 다 지상으로 내리면 전송 부담이 큼 → 위성 자체에 <strong>CPU/GPU/NPU</strong>를 실어 우주 현장에서 전처리·분석!<br/>
+          • <strong>Space Cloud(우주 클라우드)</strong>: 컴퓨팅 위성들을 연결해 우주 공간의 <strong>냉각·에너지 이점</strong> 활용.</p>
+        </div>
+      </div>
+
+      <div class="prof-box">
+        <div class="box-title">💬 교수님 생략 안내 ([29:15]) &amp; 🎯 기말고사 최종 힌트</div>
+        <p>• <strong>생략 범위</strong>: 교재 5.4절 <strong>케플러 법칙</strong>(<code>Period = C × distance<sup>1.5</sup></code> 등 공전·자전 주기 물리 계산)은 통신 내용이 적어 <strong>참고만 하고 생략</strong>합니다.<br/>
+        • <strong>🎯 기말고사 최종 공지</strong>: 다음 주 화요일 시험 · <strong>3번째 실습 Wi-Fi (<code>Practice3</code>) 기준 출제!</strong> 세세한 암기보다 <strong>"약자와 용어 속 큰 맥락에서 구조가 어떻게 변했는지"</strong> 흐름을 잡으세요.</p>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 12: 30초 복습 퀴즈 ================= -->
+    <section class="slide" data-title="⏱️ 30초 복습 퀴즈 &amp; 완강">
+      <div class="slide-kicker">FINAL REVIEW · 10강 완강 체크</div>
+      <h2>⏱️ 30초 복습 퀴즈 (4문항)</h2>
+      <p class="lead">각 문항을 클릭하면 정답과 노베이스 친화 해설이 펼쳐집니다. 모든 문제를 확인하고 10강 학습 완료를 체크하세요!</p>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+        <button type="button" class="btn" id="toggleAllQuizBtn">📖 전체 정답 펼치기</button>
+        <button type="button" class="btn btn-success" id="finishLessonBtn">🎉 10강 학습 완료 표시</button>
+        <a class="btn btn-primary" href="index.html">🏠 전체 목차로 돌아가기</a>
+      </div>
+
+      <div id="quizList">
+        <div class="quiz-item">
+          <button type="button" class="quiz-q">
+            <span>Q1. 5G RAN 프로토콜 스택 중 기지국 장비의 성능과 가격 경쟁력을 직접 좌우하는 '비밀 소스(Secret Sauce)' 계층은 무엇이며, 그 이유는 무엇인가?</span>
+            <span class="quiz-chevron">▼</span>
+          </button>
+          <div class="quiz-a">
+            <p><strong>정답: MAC (Media Access Control) 계층</strong></p>
+            <p style="margin-top:6px;"><strong>노베이스 해설</strong>: <code>PDCP</code>(헤더 압축·암호화)와 <code>RLC</code>(ARQ·분할/재조립)는 3GPP 표준 규격대로만 짜면 돼서 장비사별 성능 차이가 거의 없습니다. 반면 <strong><code>MAC</code>은 <code>CQI</code>/<code>QCI</code>를 입력받아 1ms 수준 준실시간으로 무선 자원을 배분(스케줄링)하는 구현의 영역</strong>이기 때문에 장비의 성능과 가격 경쟁력을 직접 좌우합니다.</p>
+          </div>
+        </div>
+
+        <div class="quiz-item">
+          <button type="button" class="quiz-q">
+            <span>Q2. Split RAN (RU-DU-CU)에서 O-RAN이 추구하는 두 가지 핵심 컨셉은 무엇이며, 특히 미국·영국이 O-RAN을 적극 추진하는 이유는 무엇인가?</span>
+            <span class="quiz-chevron">▼</span>
+          </button>
+          <div class="quiz-a">
+            <p><strong>정답: ① Open Interface(개방형 인터페이스)로 벤더 락인 방지, ② 스마트폰 OS형 RIC 기반 SD-RAN 플랫폼화</strong></p>
+            <p style="margin-top:6px;"><strong>노베이스 해설</strong>: 쪼개진 <code>O-RU/O-DU/O-CU</code> 사이를 개방해 특정 제조사에 코가 꿰이는(Vendor Lock-in) 문제를 막고, <code>RIC</code> 위에 서드파티 네트워크 앱을 올리는 구조입니다. <strong>미국·영국</strong>은 화웨이·에릭슨 같은 자국 통신 하드웨어 장비사가 없기 때문에, 소프트웨어 생태계를 개방해 자국 SW 파워(엔비디아 등)로 시장 판도를 흔들려 합니다.</p>
+          </div>
+        </div>
+
+        <div class="quiz-item">
+          <button type="button" class="quiz-q">
+            <span>Q3. PF(Proportional Fair) 스케줄링에서 EWMA 파라미터 β를 0.9 vs 0.1로 설정하는 차이를 설명하고, 5G 코어의 AMF·SMF·UPF 역할을 한 줄씩 구분하시오.</span>
+            <span class="quiz-chevron">▼</span>
+          </button>
+          <div class="quiz-a">
+            <p><strong>정답:</strong></p>
+            <ul style="padding-left:18px; margin-top:6px;">
+              <li><strong>EWMA β 차이</strong>: <code>β = 0.9</code>는 과거 누적 평균 <code>R<sub>i</sub>(t-1)</code>에 90% 가중치를 두어 그래프가 완만히 변하는 <strong>스무딩</strong> 효과가 크고(실무 선호), <code>β = 0.1</code>은 현재 순간 전송률 <code>r<sub>i</sub>(t)</code>에 90%를 두어 평균값이 즉각 요동칩니다(수학적 유도가 아닌 경험적 튜닝).</li>
+              <li><strong>AMF</strong>: 단말 접속·이동성·인증 위임의 관문(앵커).</li>
+              <li><strong>SMF</strong>: PDU 세션 설정·단말 IP 할당·UPF 제어 및 QoS 룰 세팅.</li>
+              <li><strong>UPF</strong>: 실제 사용자 패킷이 외부 인터넷과 드나드는 게이트웨이(포워딩·과금·방화벽·QoS·IP 터널링).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="quiz-item">
+          <button type="button" class="quiz-q">
+            <span>Q4. Starlink(SpaceX) 등 LEO 위성이 현재 스마트폰을 완벽히 대체하기 어려운 물리적 이유 1가지와, Bent-Pipe 방식이 ISL보다 현재 주류로 쓰이는 이유를 설명하시오.</span>
+            <span class="quiz-chevron">▼</span>
+          </button>
+          <div class="quiz-a">
+            <p><strong>정답: ① 실내(Indoor) 수신 불가, ② 위성 링크 비용이 비싸 가장 가까운 지상국으로 내려 지상 광통신망을 타는 것이 훨씬 경제적·고속이기 때문</strong></p>
+            <p style="margin-top:6px;"><strong>노베이스 해설</strong>: LEO 위성 신호는 건물 내부를 뚫기 어려워 창가·옥외·차량 지붕에 별도 안테나가 필요합니다. 또한 우주 위성 간 통신(<code>ISL</code>)은 지상국이 없는 대양·오지에서 유용하지만 멀티홉 라우팅 경로 이탈·성능 저하 이슈와 비용이 크므로, 현재는 <code>Bent-Pipe</code>로 즉시 지상 Ground Station에 내려 기존 광통신망을 활용하는 방식이 주류입니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-30s" style="margin-top:18px;">
+        <h3>🎓 데이터네트워크 기말고사 전 회차(01~10강) 완주 축하합니다!</h3>
+        <p style="margin-top:6px; font-size:0.93rem;">마지막으로 <strong>Wi-Fi 3번째 실습(<code>Practice3</code>)</strong>과 각 계층의 큰 구조적 변화 흐름을 복습하시면 기말고사 준비 끝입니다!</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <footer class="bottombar">
+    <div class="bottombar-inner">
+      <button id="prevBtn" class="btn" type="button">← 이전</button>
+      <div class="dots-wrap" id="dotsWrap"></div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span id="pageCounter" class="page-counter">1 / 12</span>
+        <button id="nextBtn" class="btn btn-primary" type="button">다음 →</button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var LESSON_ID = '10';
+      var THEME_KEY = 'dn_final_theme_v1';
+      var COMPLETED_KEY = 'dn_final_completed_v1';
+
+      var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+      var totalSlides = slides.length;
+      var currentIdx = 0;
+
+      var progressFill = document.getElementById('progressFill');
+      var prevBtn = document.getElementById('prevBtn');
+      var nextBtn = document.getElementById('nextBtn');
+      var dotsWrap = document.getElementById('dotsWrap');
+      var pageCounter = document.getElementById('pageCounter');
+      var tocGrid = document.getElementById('tocGrid');
+      var themeBtn = document.getElementById('themeBtn');
+      var completeBtn = document.getElementById('completeBtn');
+      var finishLessonBtn = document.getElementById('finishLessonBtn');
+
+      /* ===== Theme Management ===== */
+      function applyTheme(theme) {
+        var t = theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+        themeBtn.textContent = t === 'dark' ? '☀️ 라이트' : '🌙 다크';
+        try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+      }
+
+      var savedTheme = 'light';
+      try {
+        savedTheme = localStorage.getItem(THEME_KEY) || 'light';
+      } catch (e) {}
+      applyTheme(savedTheme);
+
+      themeBtn.addEventListener('click', function () {
+        var cur = document.documentElement.getAttribute('data-theme');
+        applyTheme(cur === 'dark' ? 'light' : 'dark');
+      });
+
+      /* ===== Completion Check ===== */
+      function getCompletedMap() {
+        try {
+          var raw = localStorage.getItem(COMPLETED_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function setCompleted(val) {
+        var map = getCompletedMap();
+        map[LESSON_ID] = !!val;
+        try { localStorage.setItem(COMPLETED_KEY, JSON.stringify(map)); } catch (e) {}
+        renderCompletedUI(!!val);
+      }
+
+      function renderCompletedUI(isDone) {
+        if (isDone) {
+          completeBtn.textContent = '✓ 완료됨';
+          completeBtn.classList.add('btn-completed-active');
+          if (finishLessonBtn) {
+            finishLessonBtn.textContent = '✅ 10강 학습 완료됨 (클릭 시 해제)';
+            finishLessonBtn.classList.add('btn-completed-active');
+          }
+        } else {
+          completeBtn.textContent = '✓ 학습 완료';
+          completeBtn.classList.remove('btn-completed-active');
+          if (finishLessonBtn) {
+            finishLessonBtn.textContent = '🎉 10강 학습 완료 표시';
+            finishLessonBtn.classList.remove('btn-completed-active');
+          }
+        }
+      }
+
+      renderCompletedUI(!!getCompletedMap()[LESSON_ID]);
+
+      completeBtn.addEventListener('click', function () {
+        var cur = !!getCompletedMap()[LESSON_ID];
+        setCompleted(!cur);
+      });
+      if (finishLessonBtn) {
+        finishLessonBtn.addEventListener('click', function () {
+          var cur = !!getCompletedMap()[LESSON_ID];
+          setCompleted(!cur);
+        });
+      }
+
+      /* ===== Build TOC & Dots ===== */
+      var dotButtons = [];
+      slides.forEach(function (slide, idx) {
+        var title = slide.getAttribute('data-title') || ('슬라이드 ' + (idx + 1));
+        var tocBtn = document.createElement('button');
+        tocBtn.type = 'button';
+        tocBtn.className = 'toc-item';
+        tocBtn.innerHTML = '<span class="toc-num">SLIDE ' + String(idx + 1).padStart(2, '0') + '</span><span class="toc-label">' + title + '</span>';
+        tocBtn.addEventListener('click', function () { goToSlide(idx); });
+        tocGrid.appendChild(tocBtn);
+
+        var dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'dot-btn';
+        dot.textContent = String(idx + 1);
+        dot.title = title;
+        dot.addEventListener('click', function () { goToSlide(idx); });
+        dotsWrap.appendChild(dot);
+        dotButtons.push(dot);
+      });
+
+      function goToSlide(idx) {
+        if (idx < 0) idx = 0;
+        if (idx >= totalSlides) idx = totalSlides - 1;
+        currentIdx = idx;
+        slides.forEach(function (s, i) {
+          s.classList.toggle('active', i === currentIdx);
+        });
+        dotButtons.forEach(function (d, i) {
+          d.classList.toggle('active', i === currentIdx);
+        });
+        prevBtn.disabled = currentIdx === 0;
+        nextBtn.disabled = currentIdx === totalSlides - 1;
+        pageCounter.textContent = (currentIdx + 1) + ' / ' + totalSlides;
+        progressFill.style.width = (((currentIdx + 1) / totalSlides) * 100).toFixed(2) + '%';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      prevBtn.addEventListener('click', function () { goToSlide(currentIdx - 1); });
+      nextBtn.addEventListener('click', function () { goToSlide(currentIdx + 1); });
+
+      document.addEventListener('keydown', function (e) {
+        var tag = (document.activeElement && document.activeElement.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+          e.preventDefault();
+          goToSlide(currentIdx + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goToSlide(currentIdx - 1);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          goToSlide(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          goToSlide(totalSlides - 1);
+        }
+      });
+
+      goToSlide(0);
+
+      /* ========================================================
+         WIDGET #1: 5G RAN 아키텍처 진화 토글
+         ======================================================== */
+      var ranSvg = document.getElementById('ranSvg');
+      var ranInfoGrid = document.getElementById('ranInfoGrid');
+      var ranDimTag = document.getElementById('ranDimTag');
+      var ranTabBtns = Array.prototype.slice.call(document.querySelectorAll('#ranTabs .tab-btn'));
+
+      var ranData = {
+        dran: {
+          dim: '차원: 물리 배치 (초기 LTE)',
+          svg: '' +
+            '<rect x="30" y="25" width="250" height="175" rx="14" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="2"/>' +
+            '<text x="155" y="52" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--danger)">기지국 A (강남역 · 혼잡!)</text>' +
+            '<rect x="52" y="66" width="206" height="44" rx="8" fill="var(--surface)" stroke="var(--border)"/>' +
+            '<text x="155" y="92" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">안테나 + RF + 모든 보드(PHY~RRC)</text>' +
+            '<text x="155" y="136" text-anchor="middle" font-size="12" font-weight="800" fill="var(--danger)">용량 100 / 수요 180 → 과부하!</text>' +
+            '<text x="155" y="160" text-anchor="middle" font-size="11" fill="var(--text-muted)">모놀리틱(일체형) 박스 구조</text>' +
+            '<rect x="325" y="25" width="250" height="175" rx="14" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>' +
+            '<text x="450" y="52" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--text)">기지국 B (주택가 · 보통)</text>' +
+            '<rect x="347" y="66" width="206" height="44" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>' +
+            '<text x="450" y="92" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">안테나 + RF + 모든 보드(PHY~RRC)</text>' +
+            '<text x="450" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-muted)">용량 100 / 수요 60</text>' +
+            '<rect x="620" y="25" width="250" height="175" rx="14" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2"/>' +
+            '<text x="745" y="52" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--amber)">기지국 C (공원 · 한가함)</text>' +
+            '<rect x="642" y="66" width="206" height="44" rx="8" fill="var(--surface)" stroke="var(--border)"/>' +
+            '<text x="745" y="92" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">안테나 + RF + 모든 보드(PHY~RRC)</text>' +
+            '<text x="745" y="136" text-anchor="middle" font-size="12" font-weight="800" fill="var(--amber)">용량 100 / 수요 10 → 90 놀음!</text>' +
+            '<text x="745" y="160" text-anchor="middle" font-size="11" fill="var(--text-muted)">남는 연산 자원을 나눠줄 수 없음</text>',
+          leftTitle: '📦 D-RAN (Distributed RAN · 모놀리틱)',
+          leftBody: '기지국 박스 1개 안에 <strong>안테나/RF + 연산 보드(CPU/ASIC) + 전체 프로토콜(PHY~RRC)</strong>을 통째로 탑재한 초기 구조입니다.',
+          rightTitle: '⚠️ 결정적 한계',
+          rightBody: '사람이 몰리는 곳은 용량 <code>100</code>이 터져 나가고, 한가한 곳은 용량 <code>100</code>이 그대로 놀아 <strong>심각한 자원 낭비</strong>가 발생합니다.'
+        },
+        cran: {
+          dim: '차원: 물리 배치 (LTE 중후기~)',
+          svg: '' +
+            '<rect x="40" y="18" width="210" height="58" rx="10" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>' +
+            '<text x="145" y="43" text-anchor="middle" font-size="12" font-weight="800" fill="var(--primary)">현장 A: 안테나 + RF만</text>' +
+            '<text x="145" y="62" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">수요 180</text>' +
+            '<rect x="345" y="18" width="210" height="58" rx="10" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>' +
+            '<text x="450" y="43" text-anchor="middle" font-size="12" font-weight="800" fill="var(--primary)">현장 B: 안테나 + RF만</text>' +
+            '<text x="450" y="62" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">수요 60</text>' +
+            '<rect x="650" y="18" width="210" height="58" rx="10" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5"/>' +
+            '<text x="755" y="43" text-anchor="middle" font-size="12" font-weight="800" fill="var(--primary)">현장 C: 안테나 + RF만</text>' +
+            '<text x="755" y="62" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">수요 10</text>' +
+            '<line x1="145" y1="76" x2="360" y2="124" stroke="var(--primary)" stroke-width="2.2"/>' +
+            '<line x1="450" y1="76" x2="450" y2="124" stroke="var(--primary)" stroke-width="2.2"/>' +
+            '<line x1="755" y1="76" x2="540" y2="124" stroke="var(--primary)" stroke-width="2.2"/>' +
+            '<rect x="210" y="124" width="480" height="82" rx="14" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2.2"/>' +
+            '<text x="450" y="152" text-anchor="middle" font-size="14" font-weight="800" fill="var(--success)">☁️ 중앙 베이스밴드 연산 풀 (총 용량 300 공유)</text>' +
+            '<text x="450" y="174" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">On-demand 할당: A(180) + B(60) + C(10) = 250 / 300 여유!</text>' +
+            '<text x="450" y="194" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">💡 KT LTE 다스베이더 WARP 광고 &amp; 화장실 한 줄 서기 원리</text>',
+          leftTitle: '☁️ C-RAN (Centralized / Cloud RAN)',
+          leftBody: '신호 감쇠 때문에 <strong>안테나·RF만 현장에 남기고</strong>, 베이스밴드 연산 풀(<code>300</code>)을 중앙에 모아 IT 클라우드처럼 <strong>On-demand 공유</strong>합니다. (화장실 한 줄 서기 비유!)',
+          rightTitle: '⚖️ 장단점',
+          rightBody: '<strong>장점</strong>: 유휴 컴퓨팅 자원 활용률(Utilization) 극대화.<br/><strong>한계</strong>: 모든 처리를 중앙으로 보내면 <strong>프론트홀 대역폭 부담 및 지연(Latency)</strong>이 커짐.'
+        },
+        split: {
+          dim: '차원: 기능 분할 (5G 표준)',
+          svg: '' +
+            '<rect x="28" y="40" width="230" height="140" rx="14" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2"/>' +
+            '<text x="143" y="68" text-anchor="middle" font-size="14" font-weight="800" fill="var(--amber)">RU (Radio Unit)</text>' +
+            '<text x="143" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">안테나 + RF + 하위 PHY</text>' +
+            '<text x="143" y="118" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">📍 현장(기지국 탑) 분산 배치</text>' +
+            '<text x="143" y="148" text-anchor="middle" font-size="10" fill="var(--amber)">전파 송수신 최전선</text>' +
+            '<line x1="258" y1="110" x2="334" y2="110" stroke="var(--text-muted)" stroke-width="2.5"/>' +
+            '<text x="296" y="98" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-muted)">Fronthaul</text>' +
+            '<rect x="334" y="40" width="232" height="140" rx="14" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>' +
+            '<text x="450" y="68" text-anchor="middle" font-size="14" font-weight="800" fill="var(--primary)">DU (Distributed Unit)</text>' +
+            '<text x="450" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">MAC · RLC · 상위 PHY</text>' +
+            '<text x="450" y="118" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">⚡ ~1ms 빠른 실시간 스케줄링</text>' +
+            '<text x="450" y="148" text-anchor="middle" font-size="10" fill="var(--primary)">RU 인접 배치 (지연 최소화)</text>' +
+            '<line x1="566" y1="110" x2="642" y2="110" stroke="var(--text-muted)" stroke-width="2.5"/>' +
+            '<text x="604" y="98" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-muted)">Midhaul</text>' +
+            '<rect x="642" y="40" width="230" height="140" rx="14" fill="var(--secondary-soft)" stroke="var(--secondary)" stroke-width="2"/>' +
+            '<text x="757" y="68" text-anchor="middle" font-size="14" font-weight="800" fill="var(--secondary)">CU (Central Unit)</text>' +
+            '<text x="757" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">RRC · PDCP · SDAP</text>' +
+            '<text x="757" y="118" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">🏛️ 지연 덜 민감한 상위 제어</text>' +
+            '<text x="757" y="148" text-anchor="middle" font-size="10" fill="var(--secondary)">중앙 집중화 · 효율적 공유</text>',
+          leftTitle: '✂️ Split RAN (Functional Split / Disaggregation)',
+          leftBody: '지연 민감도에 따라 <strong>RU</strong>(현장 RF/하위PHY) - <strong>DU</strong>(1ms 실시간 MAC) - <strong>CU</strong>(중앙 RRC/PDCP)로 3단 분할합니다. <em>(벤더 전략에 따라 DU+RU 또는 DU+CU 병합 옵션도 존재)</em>',
+          rightTitle: '⚠️ 남은 숙제',
+          rightBody: '쪼개놓기만 하고 사이 인터페이스가 벤더 독점이면(삼성 RU에는 삼성 DU만 연결), 통신사가 <strong>벤더 락인(Vendor Lock-in, 코가 꿰임)</strong>에 걸립니다!'
+        },
+        oran: {
+          dim: '차원: 개방형 인터페이스 &amp; SD-RAN 제어',
+          svg: '' +
+            '<rect x="240" y="12" width="420" height="40" rx="10" fill="var(--secondary-soft)" stroke="var(--secondary)" stroke-width="1.8"/>' +
+            '<text x="450" y="36" text-anchor="middle" font-size="12" font-weight="800" fill="var(--secondary)">📱 서드파티 네트워크 Apps (로드밸런싱 · 핸드오버 · QoS)</text>' +
+            '<line x1="450" y1="52" x2="450" y2="68" stroke="var(--secondary)" stroke-width="2"/>' +
+            '<rect x="200" y="68" width="500" height="44" rx="10" fill="var(--primary)" stroke="var(--primary)"/>' +
+            '<text x="450" y="90" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">컨셉② RIC (스마트폰 OS형 제어기) + R-NIB (네트워크 DB)</text>' +
+            '<text x="450" y="106" text-anchor="middle" font-size="10" fill="#dbeafe">유선 SDN 철학을 무선 기지국에 이식 = SD-RAN</text>' +
+            '<line x1="330" y1="112" x2="450" y2="142" stroke="var(--primary)" stroke-width="1.8" stroke-dasharray="4 3"/>' +
+            '<line x1="570" y1="112" x2="730" y2="142" stroke="var(--primary)" stroke-width="1.8" stroke-dasharray="4 3"/>' +
+            '<rect x="60" y="144" width="190" height="62" rx="10" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2"/>' +
+            '<text x="155" y="171" text-anchor="middle" font-size="13" font-weight="800" fill="var(--success)">O-RU (A사)</text>' +
+            '<text x="155" y="191" text-anchor="middle" font-size="10" fill="var(--text-muted)">타사 장비 혼합 가능!</text>' +
+            '<line x1="250" y1="175" x2="355" y2="175" stroke="var(--success)" stroke-width="2.5"/>' +
+            '<text x="302" y="166" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--success)">컨셉① Open IF</text>' +
+            '<rect x="355" y="144" width="190" height="62" rx="10" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2"/>' +
+            '<text x="450" y="171" text-anchor="middle" font-size="13" font-weight="800" fill="var(--success)">O-DU (B사)</text>' +
+            '<text x="450" y="191" text-anchor="middle" font-size="10" fill="var(--text-muted)">벤더 락인 탈피</text>' +
+            '<line x1="545" y1="175" x2="650" y2="175" stroke="var(--success)" stroke-width="2.5"/>' +
+            '<text x="597" y="166" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--success)">컨셉① Open IF</text>' +
+            '<rect x="650" y="144" width="190" height="62" rx="10" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2"/>' +
+            '<text x="745" y="171" text-anchor="middle" font-size="13" font-weight="800" fill="var(--success)">O-CU (C사)</text>' +
+            '<text x="745" y="191" text-anchor="middle" font-size="10" fill="var(--text-muted)">입찰 단가 절감</text>',
+          leftTitle: '🔓 O-RAN &amp; SD-RAN 2대 컨셉',
+          leftBody: '① <strong>Open Interface</strong>: <code>O-RU/O-DU/O-CU</code> 표준 개방으로 벤더 락인 방지.<br/>② <strong>RIC + R-NIB</strong>: 폐쇄형 <em>피처폰</em> 기지국을 <em>스마트폰 OS</em>처럼 개방해 서드파티 앱 실행 (= <strong>SD-RAN</strong>).',
+          rightTitle: '🌍 산업계 역학 (왜 미국·영국이 적극적인가?)',
+          rightBody: '국내에선 삼성이 소극적이나 해외에선 화웨이·에릭슨을 뚫기 위해 개방 선호(양면성). 자국 장비사가 없는 <strong>미국·영국</strong>이 자국 SW 파워(엔비디아 등)로 판을 흔들려 적극 추진 중!'
+        },
+        vran: {
+          dim: '차원: 구현 하드웨어 스펙트럼',
+          svg: '' +
+            '<rect x="26" y="34" width="248" height="154" rx="14" fill="var(--surface)" stroke="var(--border)" stroke-width="1.8"/>' +
+            '<text x="150" y="64" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--text)">전용 ASIC 기반</text>' +
+            '<text x="150" y="92" text-anchor="middle" font-size="11.5" fill="var(--text-muted)">통신 전용 맞춤 칩</text>' +
+            '<text x="150" y="118" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">에릭슨 등 여전히 최적화 병행</text>' +
+            '<text x="150" y="150" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">고성능·저전력 / 유연성 낮음</text>' +
+            '<text x="296" y="115" text-anchor="middle" font-size="20" font-weight="800" fill="var(--primary)">→</text>' +
+            '<rect x="320" y="34" width="252" height="154" rx="14" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>' +
+            '<text x="446" y="64" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--primary)">vRAN (Virtualized RAN)</text>' +
+            '<text x="446" y="92" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">범용 CPU 서버 위 SW 구현</text>' +
+            '<text x="446" y="118" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary)">삼성전자 주력 분야</text>' +
+            '<text x="446" y="150" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">클라우드 가상화 · 빠른 SW 업데이트</text>' +
+            '<text x="594" y="115" text-anchor="middle" font-size="20" font-weight="800" fill="var(--secondary)">→</text>' +
+            '<rect x="618" y="34" width="256" height="154" rx="14" fill="var(--secondary-soft)" stroke="var(--secondary)" stroke-width="2.2"/>' +
+            '<text x="746" y="64" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--secondary)">AI-RAN (+ 저전력 NPU)</text>' +
+            '<text x="746" y="92" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">GPU 탑재 → 통신 + AI 병행</text>' +
+            '<text x="746" y="118" text-anchor="middle" font-size="11" font-weight="700" fill="var(--secondary)">엔비디아(NVIDIA) 주력</text>' +
+            '<text x="746" y="150" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">기지국이 엣지 AI 서버 역할까지!</text>',
+          leftTitle: '💻 ASIC → vRAN(CPU) → AI-RAN(GPU/NPU)',
+          leftBody: '전용 칩(ASIC)에서 <strong>범용 CPU 소프트웨어화(vRAN, 삼성 주력)</strong>로, 나아가 <strong>GPU로 통신과 AI 워크로드를 동시 처리하는 AI-RAN(엔비디아 주력)</strong> 및 저전력 NPU로 진화 중입니다.',
+          rightTitle: '🧭 용어 차원 정리 (시험 헷갈림 방지!)',
+          rightBody: '<code>D-RAN/C-RAN</code>은 <strong>물리 배치</strong>, <code>SD-RAN/O-RAN</code>은 <strong>개방·RIC 제어</strong>, <code>vRAN/AI-RAN</code>은 <strong>구현 하드웨어</strong> 차원으로 서로 조합 가능합니다.'
+        }
+      };
+
+      function renderRan(key) {
+        var d = ranData[key];
+        if (!d) return;
+        ranDimTag.textContent = d.dim;
+        ranSvg.innerHTML = d.svg;
+        ranInfoGrid.innerHTML =
+          '<div class="card card-cp"><h4>' + d.leftTitle + '</h4><p>' + d.leftBody + '</p></div>' +
+          '<div class="card card-amber"><h4>' + d.rightTitle + '</h4><p>' + d.rightBody + '</p></div>';
+        ranTabBtns.forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-ran') === key);
+        });
+      }
+
+      ranTabBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          renderRan(btn.getAttribute('data-ran'));
+        });
+      });
+      renderRan('dran');
+
+      /* ========================================================
+         WIDGET #2: MAC 스케줄링 MT vs BET vs PF 실시간 비교기
+         ======================================================== */
+      var sliderDa = document.getElementById('sliderDa');
+      var sliderRa = document.getElementById('sliderRa');
+      var sliderDb = document.getElementById('sliderDb');
+      var sliderRb = document.getElementById('sliderRb');
+      var sliderBeta = document.getElementById('sliderBeta');
+
+      var valDa = document.getElementById('valDa');
+      var valRa = document.getElementById('valRa');
+      var valDb = document.getElementById('valDb');
+      var valRb = document.getElementById('valRb');
+      var valBeta = document.getElementById('valBeta');
+
+      var mtWinner = document.getElementById('mtWinner');
+      var mtDetail = document.getElementById('mtDetail');
+      var betWinner = document.getElementById('betWinner');
+      var betDetail = document.getElementById('betDetail');
+      var pfWinner = document.getElementById('pfWinner');
+      var pfDetail = document.getElementById('pfDetail');
+      var simStats = document.getElementById('simStats');
+      var slotHistory = document.getElementById('slotHistory');
+
+      var simState = {
+        ra: 40.0,
+        rb: 10.0,
+        countA: 0,
+        countB: 0,
+        history: []
+      };
+
+      function rateToCqi(mbps) {
+        return Math.max(1, Math.min(15, Math.round(mbps / 6.5)));
+      }
+
+      function setPill(el, who) {
+        el.className = 'winner-pill ' + (who === 'A' ? 'winner-a' : who === 'B' ? 'winner-b' : 'winner-tie');
+        el.textContent = who === 'TIE' ? '동점 (무작위/순번)' : ('승자: 유저 ' + who);
+      }
+
+      function updateMacUI() {
+        var da = parseFloat(sliderDa.value);
+        var db = parseFloat(sliderDb.value);
+        var ra = simState.ra;
+        var rb = simState.rb;
+        var beta = parseFloat(sliderBeta.value);
+
+        valDa.textContent = da + ' Mbps (CQI ' + rateToCqi(da) + ')';
+        valDb.textContent = db + ' Mbps (CQI ' + rateToCqi(db) + ')';
+        valRa.textContent = ra.toFixed(1) + ' Mbps';
+        valRb.textContent = rb.toFixed(1) + ' Mbps';
+
+        var betaNote = beta >= 0.75 ? '스무딩 강함 · 실무 선호' : (beta <= 0.35 ? '순간 변화에 민감 요동' : '중간 반응');
+        valBeta.textContent = 'β = ' + beta.toFixed(2) + ' (과거 ' + Math.round(beta * 100) + '% · ' + betaNote + ')';
+
+        /* MT: max d_i */
+        var mtW = da > db ? 'A' : (db > da ? 'B' : 'TIE');
+        setPill(mtWinner, mtW);
+        mtDetail.innerHTML = 'd<sub>A</sub> = <strong>' + da + '</strong> vs d<sub>B</sub> = <strong>' + db + '</strong><br/>현재 채널만 보고 최대 선택';
+
+        /* BET: min R_i */
+        var betW = ra < rb ? 'A' : (rb < ra ? 'B' : 'TIE');
+        setPill(betWinner, betW);
+        betDetail.innerHTML = 'R<sub>A</sub> = <strong>' + ra.toFixed(1) + '</strong> vs R<sub>B</sub> = <strong>' + rb.toFixed(1) + '</strong><br/>누적 평균이 더 적은 쪽 선택';
+
+        /* PF: max d_i / R_i */
+        var pfA = da / Math.max(0.1, ra);
+        var pfB = db / Math.max(0.1, rb);
+        var pfW = pfA > pfB ? 'A' : (pfB > pfA ? 'B' : 'TIE');
+        setPill(pfWinner, pfW);
+        pfDetail.innerHTML = 'A: ' + da + '/' + ra.toFixed(1) + ' = <strong>' + pfA.toFixed(2) + '</strong><br/>B: ' + db + '/' + rb.toFixed(1) + ' = <strong>' + pfB.toFixed(2) + '</strong>';
+
+        simStats.textContent = 'A: ' + simState.countA + '회 · B: ' + simState.countB + '회';
+        if (simState.history.length === 0) {
+          slotHistory.innerHTML = '<span style="font-size:0.82rem; color:var(--text-muted);">[▶ PF 1슬롯 실행] 또는 [⏩ PF 10슬롯 연속] 버튼을 눌러 R<sub>A</sub>, R<sub>B</sub>가 어떻게 균형을 찾아가는지 확인하세요!</span>';
+        } else {
+          var chips = simState.history.slice(-24).map(function (w) {
+            return '<span class="slot-chip ' + w.toLowerCase() + '">' + w + '</span>';
+          }).join('');
+          slotHistory.innerHTML = chips;
+        }
+      }
+
+      function stepPF(times) {
+        var da = parseFloat(sliderDa.value);
+        var db = parseFloat(sliderDb.value);
+        var beta = parseFloat(sliderBeta.value);
+        for (var i = 0; i < times; i++) {
+          var pfA = da / Math.max(0.1, simState.ra);
+          var pfB = db / Math.max(0.1, simState.rb);
+          var winner = pfA >= pfB ? 'A' : 'B';
+          var rA = winner === 'A' ? da : 0;
+          var rB = winner === 'B' ? db : 0;
+          simState.ra = Math.max(1, beta * simState.ra + (1 - beta) * rA);
+          simState.rb = Math.max(1, beta * simState.rb + (1 - beta) * rB);
+          if (winner === 'A') simState.countA++; else simState.countB++;
+          simState.history.push(winner);
+        }
+        sliderRa.value = Math.min(100, Math.max(2, Math.round(simState.ra)));
+        sliderRb.value = Math.min(100, Math.max(2, Math.round(simState.rb)));
+        updateMacUI();
+      }
+
+      sliderDa.addEventListener('input', updateMacUI);
+      sliderDb.addEventListener('input', updateMacUI);
+      sliderBeta.addEventListener('input', updateMacUI);
+      sliderRa.addEventListener('input', function () {
+        simState.ra = parseFloat(sliderRa.value);
+        updateMacUI();
+      });
+      sliderRb.addEventListener('input', function () {
+        simState.rb = parseFloat(sliderRb.value);
+        updateMacUI();
+      });
+
+      document.getElementById('step1Btn').addEventListener('click', function () { stepPF(1); });
+      document.getElementById('step10Btn').addEventListener('click', function () { stepPF(10); });
+      document.getElementById('resetSimBtn').addEventListener('click', function () {
+        sliderDa.value = 80;
+        sliderDb.value = 25;
+        sliderRa.value = 40;
+        sliderRb.value = 10;
+        sliderBeta.value = 0.90;
+        simState = { ra: 40.0, rb: 10.0, countA: 0, countB: 0, history: [] };
+        updateMacUI();
+      });
+
+      updateMacUI();
+
+      /* ========================================================
+         WIDGET #3: 6G 위성통신 Bent-Pipe vs ISL vs GEO 토글
+         ======================================================== */
+      var satSvg = document.getElementById('satSvg');
+      var satDesc = document.getElementById('satDesc');
+      var satMetricBadge = document.getElementById('satMetricBadge');
+      var satTabBtns = Array.prototype.slice.call(document.querySelectorAll('#satTabs .tab-btn'));
+
+      var satData = {
+        bent: {
+          badge: 'LEO Bent-Pipe · 고도 550~1,100 km · RTT 매우 짧음',
+          svg: '' +
+            '<path d="M 20 225 Q 450 155 880 225" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2"/>' +
+            '<text x="450" y="218" text-anchor="middle" font-size="11" font-weight="700" fill="var(--success)">지구 표면 (지상 광통신망 인프라 연결)</text>' +
+            '<line x1="20" y1="88" x2="880" y2="88" stroke="var(--border)" stroke-dasharray="5 5"/>' +
+            '<text x="82" y="80" font-size="10.5" font-weight="700" fill="var(--primary)">LEO 궤도 (550~1,100 km)</text>' +
+            '<rect x="195" y="64" width="110" height="40" rx="10" fill="var(--primary)" stroke="var(--primary)"/>' +
+            '<text x="250" y="88" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">🛰️ LEO 위성</text>' +
+            '<rect x="75" y="168" width="98" height="36" rx="8" fill="var(--surface)" stroke="var(--primary)" stroke-width="1.8"/>' +
+            '<text x="124" y="190" text-anchor="middle" font-size="11" font-weight="800" fill="var(--text)">🏠 단말+안테나</text>' +
+            '<rect x="330" y="164" width="136" height="38" rx="8" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.8"/>' +
+            '<text x="398" y="187" text-anchor="middle" font-size="11" font-weight="800" fill="var(--amber)">📡 Ground Station</text>' +
+            '<rect x="705" y="168" width="120" height="36" rx="8" fill="var(--surface)" stroke="var(--success)" stroke-width="1.8"/>' +
+            '<text x="765" y="190" text-anchor="middle" font-size="11" font-weight="800" fill="var(--text)">🌐 목적지 서버</text>' +
+            '<line x1="140" y1="168" x2="230" y2="106" stroke="var(--primary)" stroke-width="2.6" class="anim-dash"/>' +
+            '<line x1="272" y1="106" x2="375" y2="164" stroke="var(--primary)" stroke-width="2.6" class="anim-dash"/>' +
+            '<line x1="466" y1="184" x2="705" y2="184" stroke="var(--success)" stroke-width="3.2"/>' +
+            '<text x="585" y="174" text-anchor="middle" font-size="11" font-weight="800" fill="var(--success)">초고속 지상 광통신망 (저비용·고속!)</text>',
+          desc: '<strong>Bent-Pipe (현재 Starlink 등 대다수 주류)</strong>: 단말 신호를 위성이 받자마자 <strong>가장 가까운 Ground Station</strong>으로 즉시 내려보내 지상 광통신망을 타게 합니다. 위성 링크 비용이 매우 비싸므로 가장 경제적이며, <strong>지상 인프라가 잘 깔린 지역일수록 Starlink도 더 빠릅니다</strong>.'
+        },
+        isl: {
+          badge: 'LEO ISL · 고도 550~1,100 km · 대양/오지 커버',
+          svg: '' +
+            '<path d="M 20 225 Q 450 155 880 225" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>' +
+            '<text x="340" y="216" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary)">🌊 지상국이 없는 대양 · 사막 · 오지</text>' +
+            '<line x1="20" y1="84" x2="880" y2="84" stroke="var(--border)" stroke-dasharray="5 5"/>' +
+            '<rect x="145" y="60" width="102" height="40" rx="10" fill="var(--secondary)" stroke="var(--secondary)"/>' +
+            '<text x="196" y="84" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">🛰️ 위성 1</text>' +
+            '<rect x="398" y="60" width="102" height="40" rx="10" fill="var(--secondary)" stroke="var(--secondary)"/>' +
+            '<text x="449" y="84" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">🛰️ 위성 2</text>' +
+            '<rect x="650" y="60" width="102" height="40" rx="10" fill="var(--secondary)" stroke="var(--secondary)"/>' +
+            '<text x="701" y="84" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff">🛰️ 위성 3</text>' +
+            '<line x1="247" y1="80" x2="398" y2="80" stroke="var(--amber)" stroke-width="3.2" class="anim-dash"/>' +
+            '<line x1="500" y1="80" x2="650" y2="80" stroke="var(--amber)" stroke-width="3.2" class="anim-dash"/>' +
+            '<text x="322" y="50" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--amber)">ISL 우주 광링크</text>' +
+            '<text x="575" y="50" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--amber)">ISL 멀티홉 릴레이</text>' +
+            '<rect x="52" y="168" width="110" height="36" rx="8" fill="var(--surface)" stroke="var(--secondary)" stroke-width="1.8"/>' +
+            '<text x="107" y="190" text-anchor="middle" font-size="11" font-weight="800" fill="var(--text)">✈️ 항공기 / 🚢 선박</text>' +
+            '<rect x="730" y="168" width="136" height="36" rx="8" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.8"/>' +
+            '<text x="798" y="190" text-anchor="middle" font-size="11" font-weight="800" fill="var(--amber)">📡 원격 Ground Station</text>' +
+            '<line x1="120" y1="168" x2="180" y2="100" stroke="var(--secondary)" stroke-width="2.5" class="anim-dash"/>' +
+            '<line x1="715" y1="100" x2="782" y2="168" stroke="var(--secondary)" stroke-width="2.5" class="anim-dash"/>',
+          desc: '<strong>ISL (Inter-Satellite Link)</strong>: 위성끼리 우주 무선 광통신으로 직접 데이터를 릴레이합니다. 지상국이 없는 <strong>바다 한가운데·극지·오지</strong>에서도 통신 가능해 Starlink도 도입 중이지만, <strong>멀티홉(Multi-hop) 라우팅 시 경로 탐색·이탈·성능 저하</strong> 등 풀어야 할 네트워킹 난제가 많습니다.'
+        },
+        geo: {
+          badge: 'GEO 정지궤도 · 고도 35,786 km · RTT ≈ 800 ms',
+          svg: '' +
+            '<path d="M 20 225 Q 450 175 880 225" fill="var(--surface)" stroke="var(--border)" stroke-width="2"/>' +
+            '<polygon points="450,58 140,205 760,205" fill="var(--danger-soft)" opacity="0.55"/>' +
+            '<rect x="380" y="14" width="140" height="44" rx="10" fill="var(--danger)" stroke="var(--danger)"/>' +
+            '<text x="450" y="36" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">🛰️ GEO 정지궤도 위성</text>' +
+            '<text x="450" y="51" text-anchor="middle" font-size="10" fill="#fee2e2">고도 35,786 km (주기 24h)</text>' +
+            '<line x1="210" y1="186" x2="430" y2="58" stroke="var(--danger)" stroke-width="2.6" class="anim-dash"/>' +
+            '<line x1="470" y1="58" x2="690" y2="186" stroke="var(--danger)" stroke-width="2.6" class="anim-dash"/>' +
+            '<rect x="145" y="182" width="110" height="32" rx="8" fill="var(--surface)" stroke="var(--danger)" stroke-width="1.6"/>' +
+            '<text x="200" y="202" text-anchor="middle" font-size="11" font-weight="800" fill="var(--text)">📺 송출국 / 단말</text>' +
+            '<rect x="645" y="182" width="110" height="32" rx="8" fill="var(--surface)" stroke="var(--danger)" stroke-width="1.6"/>' +
+            '<text x="700" y="202" text-anchor="middle" font-size="11" font-weight="800" fill="var(--text)">📡 수신국</text>' +
+            '<text x="450" y="145" text-anchor="middle" font-size="13" font-weight="800" fill="var(--danger)">왕복 RTT ≈ 800 ms (너무 멀어 실시간 인터넷 부적합!)</text>' +
+            '<text x="450" y="166" text-anchor="middle" font-size="11" fill="var(--text-muted)">장점: 위성 1기의 Footprint가 매우 넓음 (기상·TV 방송 중계용)</text>',
+          desc: '<strong>GEO (정지궤도) 비교</strong>: 고도 <strong>35,786 km</strong>로 지구 자전과 같은 속도(24시간 주기)로 돌아 넓은 영역을 24시간 커버하지만, 빛의 속도로 왕복해도 <strong>RTT ≈ 800 ms</strong>가 걸려 양방향 실시간 인터넷(화상회의·게임 등)에는 부적합합니다.'
+        }
+      };
+
+      function renderSat(key) {
+        var d = satData[key];
+        if (!d) return;
+        satMetricBadge.textContent = d.badge;
+        satSvg.innerHTML = d.svg;
+        satDesc.innerHTML = d.desc;
+        satTabBtns.forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-sat') === key);
+        });
+      }
+
+      satTabBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          renderSat(btn.getAttribute('data-sat'));
+        });
+      });
+      renderSat('bent');
+
+      /* ========================================================
+         QUIZ ACCORDION
+         ======================================================== */
+      var quizItems = Array.prototype.slice.call(document.querySelectorAll('.quiz-item'));
+      var toggleAllQuizBtn = document.getElementById('toggleAllQuizBtn');
+      var allOpen = false;
+
+      quizItems.forEach(function (item) {
+        var qBtn = item.querySelector('.quiz-q');
+        qBtn.addEventListener('click', function () {
+          item.classList.toggle('open');
+        });
+      });
+
+      toggleAllQuizBtn.addEventListener('click', function () {
+        allOpen = !allOpen;
+        quizItems.forEach(function (item) {
+          item.classList.toggle('open', allOpen);
+        });
+        toggleAllQuizBtn.textContent = allOpen ? '📕 전체 정답 접기' : '📖 전체 정답 펼치기';
+      });
+    })();
+  </script>
+</body>
+</html>
