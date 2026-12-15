@@ -307,7 +307,7 @@
     <div class="hero-left">
       <div class="badge">🎓 26-2 데이터네트워크 기말고사 완전 정복</div>
       <h1>노베이스 인터랙티브 슬라이드 대시보드</h1>
-      <p class="subtitle">교수님 실제 강의 흐름(26.11.03 ~ 26.12.08 · 전 10회차) 기준 · 비유, SVG 도식, 시뮬레이터, 30초 퀴즈 수록</p>
+      <p class="subtitle">교수님 실제 강의 흐름(전 10회차) + Quiz 2 기출 해부 + NS-3 실습 3(Wi-Fi) 완전 정복 · 비유, SVG 도식, 시뮬레이터 수록</p>
     </div>
     <div class="hero-right">
       <div class="top-actions">
@@ -317,7 +317,7 @@
       <div class="progress-box">
         <div class="progress-label">
           <span>전체 학습 진도</span>
-          <span id="progressText">0 / 10 완료 (0%)</span>
+          <span id="progressText">0 / 12 완료 (0%)</span>
         </div>
         <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
       </div>
@@ -326,11 +326,12 @@
 
   <div class="guide-banner">
     <span>💡 <strong>사용 팁:</strong> 각 슬라이드에서 키보드 <strong>← / →</strong> 방향키로 빠르게 이동하고, 인터랙티브 시뮬레이터를 직접 클릭해 보세요. 학습 완료 체크는 브라우저에 자동 저장됩니다.</span>
-    <span>🎯 <strong>기말 힌트:</strong> 10강 마지막에 실습 3(Wi-Fi Practice3) 안내 포함!</span>
+    <span>🎯 <strong>기말 직전 필수:</strong> <a href="11_quiz2.html" style="color:var(--primary);font-weight:700;">Quiz 2 기출 10문항</a> &amp; <a href="12_practice3.html" style="color:var(--secondary);font-weight:700;">NS-3 실습 3(Wi-Fi)</a> 카드가 추가되었습니다!</span>
   </div>
 
   <div class="filter-bar">
-    <button class="filter-btn active" data-filter="all">전체 10회차</button>
+    <button class="filter-btn active" data-filter="all">전체 12개</button>
+    <button class="filter-btn" data-filter="exam">🎯 기말 핵심 (Quiz 2 · 실습 3)</button>
     <button class="filter-btn" data-filter="lan">Ch3·4·6 유선/무선 LAN (1~6강)</button>
     <button class="filter-btn" data-filter="wan">Ch5 WAN·셀룰러·5G/6G (7~10강)</button>
     <button class="filter-btn" data-filter="todo">미완료만 보기</button>
@@ -417,6 +418,20 @@ const lectures = [
     desc: 'D-RAN→O-RAN/vRAN/AI-RAN 진화, MAC 스케줄링(MT/BET/PF), 5G SA 코어 NF(AMF/SMF/UPF), LEO 위성(Bent-Pipe vs ISL) & 기말 안내.',
     tags: ['O-RAN / vRAN', 'MT/BET/PF 스케줄링', 'AMF/SMF/UPF', 'LEO vs GEO', 'Bent-Pipe vs ISL'],
     widgets: '🎮 RAN 진화 구조 토글 · MT/BET/PF 스케줄링 비교 · 위성 Bent-Pipe vs ISL 토글'
+  },
+  {
+    id: '11', badge: 'Quiz 2', file: '11_quiz2.html', date: '2026-11-19 기출', cat: 'exam', duration: '10문항 풀이',
+    title: '🎯 Quiz 2 기출 10문항 완전 해부 (NS-3 & Wi-Fi)',
+    desc: '실제 Quiz 2 전 10문항 원문·정답·노베이스 해설! NS-3 코드 함정(우선순위·인덱스·스택 중복)과 CSMA/CA CW·Exposed Station.',
+    tags: ['Quiz 2 기출', 'UdpEcho/RTT', 'SetDeviceAttribute', 'nCsma 인덱스', 'CW & Exposed'],
+    widgets: '🎮 RTT·단위 변환 계산기 · NS-3 스택/IP 시뮬레이터 · 실전 10문항 모의 테스트'
+  },
+  {
+    id: '12', badge: '실습 3', file: '12_practice3.html', date: '기말 실습 출제범위', cat: 'exam', duration: '3_wlan.cc 완전정복',
+    title: '🔥 NS-3 실습 3 (Wi-Fi · Hidden Station & A-MPDU)',
+    desc: '기말고사 실습 유일 출제 대상! 3_wlan.cc 전 구간 해부, AP/STA 좌표·IP 순서 함정, Assignment 1~4 실측 결과 & 예상 6문항.',
+    tags: ['3_wlan.cc', 'Hidden Station 5m', 'RtsCtsThreshold', 'A-MPDU', 'Assignment 1~4'],
+    widgets: '🎮 MaxRange/좌표·IP 시뮬레이터 · Throughput 계산기 · 과제 1~4 실험실 & 예상문제'
   }
 ];
 
@@ -442,7 +457,7 @@ function renderGrid() {
   grid.innerHTML = '';
   const filtered = lectures.filter(l => {
     if (currentFilter === 'todo') return !completed[l.id];
-    if (currentFilter === 'lan' || currentFilter === 'wan') return l.cat === currentFilter;
+    if (currentFilter === 'lan' || currentFilter === 'wan' || currentFilter === 'exam') return l.cat === currentFilter;
     return true;
   });
 
@@ -458,7 +473,7 @@ function renderGrid() {
     card.innerHTML = `
       <div class="card-top">
         <div class="lec-meta">
-          <span class="lec-num">${l.id}강</span>
+          <span class="lec-num" style="${l.cat === 'exam' ? 'background:var(--secondary);' : ''}">${l.badge || (l.id + '강')}</span>
           <span class="lec-date">${l.date}</span>
         </div>
         <label class="check-wrap">
@@ -471,7 +486,7 @@ function renderGrid() {
       <div class="tags">${l.tags.map(t => `<span class="tag">#${t}</span>`).join('')}</div>
       <div class="widget-note">${l.widgets}</div>
       <div class="card-footer">
-        <span class="duration">⏱ 강의 ${l.duration}</span>
+        <span class="duration">⏱ ${l.cat === 'exam' ? l.duration : ('강의 ' + l.duration)}</span>
         <a class="open-btn" href="${l.file}">슬라이드 열기 →</a>
       </div>
     `;

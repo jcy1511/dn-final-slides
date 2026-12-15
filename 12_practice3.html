@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>실습 3 · NS-3 Wi-Fi (3_wlan.cc) 완전 정복 — 데이터네트워크</title>
+<style>
+:root {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --primary: #2563eb;
+  --primary-soft: #eff6ff;
+  --secondary: #7c3aed;
+  --secondary-soft: #f5f3ff;
+  --success: #059669;
+  --success-soft: #ecfdf5;
+  --amber: #d97706;
+  --amber-soft: #fffbeb;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --shadow: 0 6px 24px rgba(15, 23, 42, 0.07);
+  --code-bg: #0f172a;
+  --code-text: #e2e8f0;
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #334155;
+  --primary: #60a5fa;
+  --primary-soft: rgba(59, 130, 246, 0.16);
+  --secondary: #a78bfa;
+  --secondary-soft: rgba(139, 92, 246, 0.16);
+  --success: #34d399;
+  --success-soft: rgba(16, 185, 129, 0.16);
+  --amber: #fbbf24;
+  --amber-soft: rgba(245, 158, 11, 0.16);
+  --danger: #f87171;
+  --danger-soft: rgba(239, 68, 68, 0.16);
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+  --code-bg: #020617;
+  --code-text: #e2e8f0;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: background 0.2s, color 0.2s;
+}
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+/* Top Header */
+.top-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+}
+.header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.header-left, .header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  transition: all 0.15s;
+}
+.nav-pill:hover { border-color: var(--primary); color: var(--primary); }
+.nav-pill.done-active {
+  background: var(--success-soft);
+  border-color: var(--success);
+  color: var(--success);
+}
+.lecture-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+.lecture-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.progress-track {
+  width: 100%;
+  height: 4px;
+  background: var(--border);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  transition: width 0.25s ease;
+}
+
+/* Main Stage */
+.stage {
+  flex: 1;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 18px 96px;
+}
+.slide {
+  display: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 32px 34px;
+  box-shadow: var(--shadow);
+  animation: fadeIn 0.22s ease;
+}
+.slide.active { display: block; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.slide-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--primary);
+  background: var(--primary-soft);
+  padding: 4px 11px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+.slide-kicker.danger { color: var(--danger); background: var(--danger-soft); }
+.slide-kicker.secondary { color: var(--secondary); background: var(--secondary-soft); }
+.slide-kicker.success { color: var(--success); background: var(--success-soft); }
+
+.slide h1 {
+  font-size: 1.85rem;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  margin-bottom: 10px;
+}
+.slide h2 {
+  font-size: 1.48rem;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  margin-bottom: 14px;
+}
+.slide h3 {
+  font-size: 1.08rem;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+.subtitle {
+  color: var(--text-muted);
+  font-size: 0.98rem;
+  margin-bottom: 18px;
+}
+
+/* Boxes & Cards */
+.big-picture {
+  background: linear-gradient(135deg, var(--primary-soft), var(--secondary-soft));
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--primary);
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin: 18px 0;
+}
+.big-picture-title {
+  font-weight: 800;
+  color: var(--primary);
+  margin-bottom: 8px;
+  font-size: 1rem;
+}
+.prof-box {
+  background: var(--amber-soft);
+  border: 1px solid var(--amber);
+  border-left: 5px solid var(--amber);
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin: 16px 0;
+}
+.prof-box-title {
+  font-weight: 800;
+  color: var(--amber);
+  font-size: 0.92rem;
+  margin-bottom: 6px;
+}
+.analogy-box {
+  background: var(--success-soft);
+  border: 1px solid var(--success);
+  border-left: 5px solid var(--success);
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin: 14px 0;
+}
+.analogy-title {
+  font-weight: 800;
+  color: var(--success);
+  font-size: 0.92rem;
+  margin-bottom: 5px;
+}
+.warn-box {
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
+  border-left: 5px solid var(--danger);
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin: 14px 0;
+}
+.warn-title {
+  font-weight: 800;
+  color: var(--danger);
+  font-size: 0.92rem;
+  margin-bottom: 5px;
+}
+
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 14px 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 14px 0; }
+.grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 14px 0; }
+
+.card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+}
+.card-title {
+  font-weight: 800;
+  font-size: 0.96rem;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tag {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.tag.sec { background: var(--secondary-soft); color: var(--secondary); }
+.tag.ok { background: var(--success-soft); color: var(--success); }
+.tag.warn { background: var(--amber-soft); color: var(--amber); }
+.tag.err { background: var(--danger-soft); color: var(--danger); }
+
+/* TOC Grid */
+.toc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 16px;
+}
+.toc-btn {
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.15s;
+}
+.toc-btn:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  transform: translateY(-1px);
+}
+.toc-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.82rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.toc-text { font-size: 0.9rem; font-weight: 600; line-height: 1.35; }
+
+/* Code Block */
+pre.code-block {
+  background: var(--code-bg);
+  color: var(--code-text);
+  border-radius: 12px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  margin: 12px 0;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+code.inline {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86em;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 1px 6px;
+  border-radius: 5px;
+  color: var(--primary);
+  font-weight: 600;
+}
+.kw { color: #93c5fd; font-weight: 600; }
+.ty { color: #c4b5fd; }
+.st { color: #86efac; }
+.nm { color: #fcd34d; }
+.cm { color: #94a3b8; font-style: italic; }
+.hl-line {
+  display: block;
+  background: rgba(59, 130, 246, 0.22);
+  margin: 0 -16px;
+  padding: 0 16px;
+  border-left: 3px solid #60a5fa;
+}
+.hl-warn {
+  display: block;
+  background: rgba(239, 68, 68, 0.24);
+  margin: 0 -16px;
+  padding: 0 16px;
+  border-left: 3px solid #f87171;
+}
+
+/* Formula Box */
+.formula {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 18px;
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 12px 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  overflow-x: auto;
+}
+
+/* Tables */
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 0.9rem;
+}
+table.data-table th, table.data-table td {
+  border: 1px solid var(--border);
+  padding: 9px 12px;
+  text-align: left;
+}
+table.data-table th {
+  background: var(--surface-2);
+  font-weight: 700;
+  color: var(--text);
+}
+table.data-table tr.highlight-row td {
+  background: var(--primary-soft);
+  font-weight: 700;
+}
+
+/* SVG Wrapper */
+.svg-wrap {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  margin: 14px 0;
+  overflow-x: auto;
+}
+.svg-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Interactive Widgets */
+.widget-box {
+  background: var(--surface-2);
+  border: 2px solid var(--primary);
+  border-radius: 16px;
+  padding: 18px 20px;
+  margin: 16px 0;
+}
+.widget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.widget-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.action-btn {
+  padding: 7px 14px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  transition: all 0.15s;
+}
+.action-btn:hover { border-color: var(--primary); color: var(--primary); }
+.action-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0;
+  flex-wrap: wrap;
+}
+.slider-row label {
+  min-width: 170px;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+.slider-row input[type="range"] {
+  flex: 1;
+  min-width: 140px;
+  accent-color: var(--primary);
+}
+.slider-val {
+  min-width: 64px;
+  text-align: right;
+  font-weight: 800;
+  color: var(--primary);
+  font-family: ui-monospace, monospace;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+.status-pill.ok { background: var(--success-soft); color: var(--success); border: 1px solid var(--success); }
+.status-pill.err { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
+.status-pill.warn { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber); }
+
+/* Calculator Inputs */
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 12px 0;
+}
+.calc-field label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.calc-field input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-family: ui-monospace, monospace;
+}
+.calc-result-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+.metric-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  text-align: center;
+}
+.metric-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 700; }
+.metric-value { font-size: 1.35rem; font-weight: 900; color: var(--primary); margin-top: 4px; font-family: ui-monospace, monospace; }
+
+/* Bar Chart */
+.bar-row {
+  display: grid;
+  grid-template-columns: 115px 1fr 95px;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+  padding: 6px 8px;
+  border-radius: 10px;
+  transition: background 0.15s;
+}
+.bar-row.selected {
+  background: var(--primary-soft);
+  outline: 1.5px solid var(--primary);
+}
+.bar-track {
+  height: 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 7px;
+  transition: width 0.35s ease;
+}
+
+/* Quiz Cards */
+.quiz-list { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+.quiz-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+.quiz-card.open { border-color: var(--primary); }
+.quiz-q {
+  width: 100%;
+  text-align: left;
+  padding: 15px 18px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 700;
+  font-size: 0.96rem;
+}
+.quiz-q:hover { background: var(--primary-soft); }
+.quiz-badge {
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 6px;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+.quiz-arrow { color: var(--text-muted); font-weight: 800; transition: transform 0.2s; }
+.quiz-card.open .quiz-arrow { transform: rotate(180deg); color: var(--primary); }
+.quiz-a {
+  display: none;
+  padding: 0 18px 16px;
+  border-top: 1px dashed var(--border);
+  margin-top: 0;
+  padding-top: 13px;
+  font-size: 0.92rem;
+}
+.quiz-card.open .quiz-a { display: block; }
+.answer-line {
+  font-weight: 800;
+  color: var(--success);
+  margin-bottom: 6px;
+}
+
+/* Bottom Navigation Bar */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 90;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 10px 18px;
+}
+.bottom-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.nav-btn {
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  transition: all 0.15s;
+}
+.nav-btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+.nav-btn.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+.nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.dot-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.dot-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  transition: all 0.15s;
+}
+.dot-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+.page-counter {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-left: 6px;
+}
+
+ul.clean-list { padding-left: 20px; margin: 8px 0; }
+ul.clean-list li { margin-bottom: 5px; font-size: 0.93rem; }
+
+@media (max-width: 768px) {
+  .slide { padding: 22px 18px; }
+  .grid-2, .grid-3, .grid-5, .toc-grid, .calc-grid, .calc-result-grid { grid-template-columns: 1fr; }
+  .bar-row { grid-template-columns: 95px 1fr 80px; font-size: 0.82rem; }
+  .dot-btn { width: 24px; height: 24px; font-size: 0.72rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- Top Header -->
+<header class="top-header">
+  <div class="header-inner">
+    <div class="header-left">
+      <a href="index.html" class="nav-pill">🏠 전체 목차</a>
+      <span class="lecture-badge">실습 3 · NS-3 Wi-Fi (기말 실습 출제범위)</span>
+      <span class="lecture-title">NS-3 Wireless LAN (`3_wlan.cc`) 완전 정복</span>
+    </div>
+    <div class="header-right">
+      <a href="11_quiz2.html" class="nav-pill">← Quiz 2</a>
+      <button id="btnComplete" class="nav-pill" type="button">✓ 학습 완료</button>
+      <button id="btnTheme" class="nav-pill" type="button" aria-label="테마 전환">🌙 다크</button>
+    </div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+</header>
+
+<!-- Main Stage -->
+<main class="stage">
+
+  <!-- ==================== SLIDE 1 ==================== -->
+  <section class="slide active" data-title="커버 & 30초 큰 그림">
+    <span class="slide-kicker danger">🔥 기말고사 실습 출제 범위 100% 타겟</span>
+    <h1>NS-3 실습 3: Wireless LAN (<code class="inline">3_wlan.cc</code>) 완전 정복</h1>
+    <p class="subtitle">백상헌 교수님 · Practice 3 WLAN (PPTX 40슬라이드 + <code class="inline">3_wlan.cc</code> 전체 코드 + Assignment 1~4 실측 분석)</p>
+
+    <div class="big-picture">
+      <div class="big-picture-title">⏱️ 30초 큰 그림 — 왜 이 슬라이드가 시험 치트키인가?</div>
+      <p style="font-size:0.95rem;">
+        교수님이 공지하신 대로 <strong>기말고사 실습 문제는 오직 실습 3(Wi-Fi, <code class="inline">3_wlan.cc</code>) 기준으로만 출제</strong>됩니다!<br>
+        전체 시나리오는 딱 하나입니다: <strong>AP(가운데, 5m)</strong>를 사이에 두고 <strong>STA1(0m)</strong>과 <strong>STA2(10m)</strong>가 서로 10m 떨어져 있는데, 무선 전파 도달 거리(<code class="inline">MaxRange</code>)가 <strong>5m</strong>라서 서로 못 보는 <strong>Hidden Station(숨겨진 단말)</strong> 상황을 NS-3 코드 10단계로 구현합니다.<br>
+        여기에 <strong>A-MPDU 집약(<code class="inline">nMpdus</code>)</strong>, <strong>패킷 크기(<code class="inline">payloadSize</code>)</strong>, <strong>RTS/CTS ON·OFF(<code class="inline">enableRts</code>)</strong>를 바꿔가며 처리율(Throughput)이 왜 오르고 떨어지는지 이해하면 기말 실습 문제는 만점입니다!
+      </p>
+    </div>
+
+    <div class="prof-box">
+      <div class="prof-box-title">💬 시험 출제 핵심 3대 축</div>
+      <ul class="clean-list">
+        <li><strong>코드 빈칸·함정</strong>: <code class="inline">RtsCtsThreshold</code>(<code class="inline">"0"</code> vs <code class="inline">"999999"</code>), <code class="inline">positionAlloc</code> vs <code class="inline">address.Assign</code> 순서 함정, <code class="inline">DataMode</code>/<code class="inline">ControlMode</code></li>
+        <li><strong>수식 계산</strong>: <code class="inline">maxAmpduSize = nMpdus * (payloadSize + 200)</code> 및 <code class="inline">Throughput</code>(Mbit/s) 공식</li>
+        <li><strong>실험 결과 해석 (Assignment 1~4)</strong>: 왜 <code class="inline">payloadSize</code>↑→속도↑, <code class="inline">nMpdus</code>↓→속도↓, 특히 <strong>RTS/CTS를 켰는데도 속도가 떨어진 이유</strong>!</li>
+      </ul>
+    </div>
+
+    <h3 style="margin-top:18px;">📑 슬라이드 목차 (클릭하면 바로 이동)</h3>
+    <div class="toc-grid" id="tocGrid"></div>
+  </section>
+
+  <!-- ==================== SLIDE 2 ==================== -->
+  <section class="slide" data-title="NS-3 5대 추상화 & 802.11 모델">
+    <span class="slide-kicker">Slide 2 · NS-3 기본 구조 & Wi-Fi 아키텍처</span>
+    <h2>NS-3 5대 핵심 추상화 &amp; 802.11 계층 모델</h2>
+    <p class="subtitle">코드를 읽기 전에 NS-3가 현실 네트워크 장비를 어떤 클래스로 쪼개놓았는지 1분 만에 잡기</p>
+
+    <div class="grid-5">
+      <div class="card">
+        <div class="card-title">💻 Node</div>
+        <p style="font-size:0.83rem;color:var(--text-muted);">컴퓨터 본체 껍데기 (<code class="inline">class Node</code>). 아직 랜카드도 앱도 없는 빈 PC.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">🔌 NetDevice</div>
+        <p style="font-size:0.83rem;color:var(--text-muted);">랜카드·Wi-Fi 칩셋 (<code class="inline">class NetDevice</code>). 노드를 채널에 연결.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">📡 Channel</div>
+        <p style="font-size:0.83rem;color:var(--text-muted);">전선 또는 무선 공기 (<code class="inline">class Channel</code>). 패킷이 지나가는 매체.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">📱 Application</div>
+        <p style="font-size:0.83rem;color:var(--text-muted);">트래픽 생성 프로그램 (<code class="inline">UdpServer</code>, <code class="inline">UdpClient</code> 등).</p>
+      </div>
+      <div class="card">
+        <div class="card-title">🛠️ Helper</div>
+        <p style="font-size:0.83rem;color:var(--text-muted);">조립 도우미 (<code class="inline">WifiHelper</code> 등). 노드·디바이스·IP를 한 방에 연결.</p>
+      </div>
+    </div>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 920 300" role="img" aria-label="NS-3 802.11 Wi-Fi 계층 모델">
+        <defs>
+          <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"/>
+          </marker>
+        </defs>
+        <!-- Title -->
+        <text x="460" y="24" text-anchor="middle" font-size="15" font-weight="800" fill="var(--text)">NS-3 IEEE 802.11 Wi-Fi 계층 구조 (PPTX Slide 10)</text>
+
+        <!-- Left Stack: MAC High -> MAC Low -> PHY -->
+        <!-- MAC High -->
+        <rect x="40" y="44" width="540" height="68" rx="12" fill="var(--secondary-soft)" stroke="var(--secondary)" stroke-width="2"/>
+        <text x="60" y="68" font-size="13" font-weight="800" fill="var(--secondary)">MAC High 모델 (상위 MAC — 역할별 관리·비콘·연결)</text>
+        <rect x="60" y="78" width="150" height="24" rx="6" fill="var(--surface)" stroke="var(--secondary)"/>
+        <text x="135" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">ApWifiMac (AP)</text>
+        <rect x="225" y="78" width="155" height="24" rx="6" fill="var(--surface)" stroke="var(--secondary)"/>
+        <text x="302" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">StaWifiMac (단말)</text>
+        <rect x="395" y="78" width="165" height="24" rx="6" fill="var(--surface)" stroke="var(--secondary)"/>
+        <text x="477" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">AdhocWifiMac (애드혹)</text>
+
+        <!-- Arrow -->
+        <line x1="310" y1="112" x2="310" y2="132" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrBlue)"/>
+
+        <!-- MAC Low -->
+        <rect x="40" y="135" width="540" height="82" rx="12" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>
+        <text x="60" y="158" font-size="13" font-weight="800" fill="var(--primary)">MAC Low 모델 (하위 MAC — 실시간 채널 경쟁 &amp; 프레임 송수신)</text>
+        <rect x="55" y="168" width="158" height="38" rx="6" fill="var(--surface)" stroke="var(--primary)"/>
+        <text x="134" y="184" text-anchor="middle" font-size="11" font-weight="800" fill="var(--text)">MacLow</text>
+        <text x="134" y="199" text-anchor="middle" font-size="10" fill="var(--text-muted)">RTS/CTS/DATA/ACK</text>
+
+        <rect x="223" y="168" width="175" height="38" rx="6" fill="var(--surface)" stroke="var(--primary)"/>
+        <text x="310" y="184" text-anchor="middle" font-size="11" font-weight="800" fill="var(--text)">ChannelAccessManager</text>
+        <text x="310" y="199" text-anchor="middle" font-size="10" fill="var(--text-muted)">DcfState (DCF/EDCAF)</text>
+
+        <rect x="408" y="168" width="158" height="38" rx="6" fill="var(--surface)" stroke="var(--primary)"/>
+        <text x="487" y="184" text-anchor="middle" font-size="11" font-weight="800" fill="var(--text)">Txop / QosTxop</text>
+        <text x="487" y="199" text-anchor="middle" font-size="10" fill="var(--text-muted)">큐·단편화·재전송</text>
+
+        <!-- Arrow -->
+        <line x1="310" y1="217" x2="310" y2="236" stroke="var(--primary)" stroke-width="2" marker-end="url(#arrBlue)"/>
+
+        <!-- PHY Layer -->
+        <rect x="40" y="239" width="540" height="48" rx="12" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2"/>
+        <text x="310" y="260" text-anchor="middle" font-size="13" font-weight="800" fill="var(--success)">PHY 계층: ns3::WifiPhy (YansWifiPhy)</text>
+        <text x="310" y="277" text-anchor="middle" font-size="11" fill="var(--text-muted)">전파 송수신, 신호 세기·간섭(SINR) 계산, YansWifiChannel과 연결</text>
+
+        <!-- Right Side: WifiRemoteStationManager -->
+        <rect x="615" y="64" width="270" height="196" rx="14" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2"/>
+        <text x="750" y="92" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--amber)">Rate Control &amp; RTS 판단</text>
+        <text x="750" y="114" text-anchor="middle" font-size="12" font-weight="800" fill="var(--text)">WifiRemoteStationManager</text>
+        <line x1="635" y1="126" x2="865" y2="126" stroke="var(--amber)" stroke-dasharray="4 3"/>
+        <text x="635" y="148" font-size="11.5" fill="var(--text)">• 전송 속도(MCS) 결정 알고리즘</text>
+        <text x="645" y="167" font-size="11" fill="var(--text-muted)">ConstantRate, Minstrel, Aarf 등</text>
+        <text x="635" y="192" font-size="11.5" fill="var(--text)">• RTS/CTS 사용 여부 결정!</text>
+        <text x="645" y="211" font-size="11" font-weight="700" fill="var(--danger)">RtsCtsThreshold 속성 보유</text>
+        <text x="635" y="238" font-size="11" fill="var(--text-muted)">실습 3에서는 ConstantRateWifiManager</text>
+
+        <!-- Horizontal link -->
+        <line x1="580" y1="172" x2="613" y2="172" stroke="var(--amber)" stroke-width="2" stroke-dasharray="5 3"/>
+      </svg>
+    </div>
+
+    <div class="analogy-box">
+      <div class="analogy-title">💡 노베이스 비유: NS-3 시뮬레이션 4단계 절차</div>
+      <p style="font-size:0.9rem;">
+        ① <strong>로그 켜기</strong>(선택) → ② <strong>토폴로지 만들기</strong>(노드·채널·PHY·MAC·위치·IP) → ③ <strong>앱(트래픽) 설치</strong>(UDP 서버/클라이언트) → ④ <strong>시뮬레이터 실행 &amp; 결과 분석</strong>(<code class="inline">Simulator::Run()</code>, Throughput 출력, Wireshark PCAP 분석).
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 3 ==================== -->
+  <section class="slide" data-title="Step 0: 인자·RTS/CTS·A-MPDU">
+    <span class="slide-kicker">Slide 3 · Step 0 — main() 초반 핵심 설정</span>
+    <h2>커맨드라인 인자, <code class="inline">RtsCtsThreshold</code> &amp; <code class="inline">maxAmpduSize</code></h2>
+    <p class="subtitle">실험 파라미터 4개를 터미널에서 받아 RTS/CTS 스위치와 A-MPDU 최대 크기를 결정하는 구간</p>
+
+    <pre class="code-block"><span class="ty">uint32_t</span> payloadSize{<span class="nm">1472</span>};   <span class="cm">// 기본 1472 bytes (실습 실행 시 --payloadSize=100 등으로 덮어씀)</span>
+<span class="ty">Time</span>     simulationTime{<span class="st">"10s"</span>};
+<span class="ty">uint32_t</span> nMpdus{<span class="nm">1</span>};           <span class="cm">// 한 번에 묶어 보낼 MPDU(프레임) 개수</span>
+<span class="ty">uint32_t</span> maxAmpduSize{<span class="nm">0</span>};
+<span class="ty">bool</span>     enableRts{<span class="kw">false</span>};    <span class="cm">// RTS/CTS 사용 여부</span>
+
+RngSeedManager::SetSeed(<span class="nm">1</span>);   <span class="cm">// 난수 시드 고정 → 매번 재현 가능한 동일한 결과</span>
+RngSeedManager::SetRun(<span class="nm">7</span>);
+
+<span class="ty">CommandLine</span> cmd(__FILE__);
+cmd.AddValue(<span class="st">"nMpdus"</span>, <span class="st">"Number of aggregated MPDUs"</span>, nMpdus);
+cmd.AddValue(<span class="st">"payloadSize"</span>, <span class="st">"Payload size in bytes"</span>, payloadSize);
+cmd.AddValue(<span class="st">"enableRts"</span>, <span class="st">"Enable RTS/CTS"</span>, enableRts);
+cmd.AddValue(<span class="st">"simulationTime"</span>, <span class="st">"Simulation time"</span>, simulationTime);
+cmd.Parse(argc, argv);
+
+<span class="hl-warn"><span class="kw">if</span> (!enableRts) {
+    Config::SetDefault(<span class="st">"ns3::WifiRemoteStationManager::RtsCtsThreshold"</span>, StringValue(<span class="st">"999999"</span>));
+} <span class="kw">else</span> {
+    Config::SetDefault(<span class="st">"ns3::WifiRemoteStationManager::RtsCtsThreshold"</span>, StringValue(<span class="st">"0"</span>));
+}</span>
+<span class="hl-line">maxAmpduSize = nMpdus * (payloadSize + <span class="nm">200</span>);</span></pre>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">🚦 <code class="inline">RtsCtsThreshold</code> 동작 원리 <span class="tag err">단골 출제</span></div>
+        <p style="font-size:0.9rem;margin-bottom:8px;">
+          전송할 프레임 크기가 <strong>Threshold(임계값, bytes)보다 클 때만</strong> RTS/CTS를 발동합니다.
+        </p>
+        <ul class="clean-list">
+          <li><strong><code class="inline">enableRts == false</code> → <code class="inline">"999999"</code></strong><br>
+            <span style="color:var(--text-muted);font-size:0.86rem;">임계값이 999,999바이트로 엄청 커서 어떤 패킷도 넘지 못함 → 사실상 <strong>RTS/CTS 항상 OFF</strong>!</span>
+          </li>
+          <li><strong><code class="inline">enableRts == true</code> → <code class="inline">"0"</code></strong><br>
+            <span style="color:var(--text-muted);font-size:0.86rem;">임계값이 0바이트이므로 모든 데이터 프레임이 0보다 큼 → <strong>RTS/CTS 항상 ON</strong>!</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📦 <code class="inline">maxAmpduSize</code> 수식 해부 <span class="tag">계산 주의</span></div>
+        <div class="formula" style="font-size:0.98rem;">maxAmpduSize = nMpdus × (payloadSize + 200)</div>
+        <p style="font-size:0.88rem;color:var(--text-muted);">
+          <strong>A-MPDU (Aggregated MPDU)</strong>는 여러 개의 MAC 프레임(MPDU)을 <strong>하나의 큰 택배 상자</strong>로 묶어 한 번의 채널 경쟁으로 쏘고, Block ACK 한 번으로 확인받는 802.11n 고속화 기술입니다.<br>
+          여기서 <strong><code class="inline">+ 200</code></strong>은 각 UDP 페이로드에 붙는 <strong>UDP/IP/MAC/A-MPDU 구분자 헤더 여유분(오버헤드)</strong>을 넉넉히 더한 값입니다!
+        </p>
+      </div>
+    </div>
+
+    <div class="prof-box">
+      <div class="prof-box-title">💬 시험 함정 체크!</div>
+      <p style="font-size:0.9rem;">
+        <code class="inline">RtsCtsThreshold</code> 값을 <strong><code class="inline">"0"</code></strong>으로 주면 "RTS/CTS 끄기"라고 착각하기 쉽습니다! 절대 아닙니다!<br>
+        <strong>0 = 기준선이 0바이트 = 무조건 RTS/CTS 켜기(ON)</strong>이고, <strong>999999 = 기준선이 무한대 = 끄기(OFF)</strong>입니다!
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 4 ==================== -->
+  <section class="slide" data-title="Step 1~3: 노드·채널/PHY·WLAN">
+    <span class="slide-kicker">Slide 4 · Step 1 ~ Step 3</span>
+    <h2>노드 생성, 무선 채널/PHY &amp; 802.11n 속도 제어 설정</h2>
+    <p class="subtitle">Hidden Station을 만드는 <code class="inline">MaxRange=5</code>와 데이터/제어 프레임 속도 분리(<code class="inline">HtMcs7</code> vs <code class="inline">HtMcs0</code>)</p>
+
+    <pre class="code-block"><span class="cm">// Step 0-3: 무선 전파 최대 도달 거리를 5m로 제한 (Hidden Station 핵심 조건!)</span>
+<span class="hl-warn">Config::SetDefault(<span class="st">"ns3::RangePropagationLossModel::MaxRange"</span>, DoubleValue(<span class="nm">5</span>));</span>
+
+<span class="cm">// 1. Create Nodes (STA 2대, AP 1대)</span>
+<span class="ty">NodeContainer</span> wifiStaNodes;  wifiStaNodes.Create(<span class="nm">2</span>);
+<span class="ty">NodeContainer</span> wifiApNode;    wifiApNode.Create(<span class="nm">1</span>);
+
+<span class="cm">// 2-1. Create Wireless Channel (YANS = Yet Another Network Simulator)</span>
+<span class="ty">YansWifiChannelHelper</span> channel = YansWifiChannelHelper::Default();
+channel.AddPropagationLoss(<span class="st">"ns3::RangePropagationLossModel"</span>); <span class="cm">// 5m 넘으면 수신 불가!</span>
+
+<span class="cm">// 2-2. Create PHY Layer</span>
+<span class="ty">YansWifiPhyHelper</span> phy;
+phy.SetPcapDataLinkType(WifiPhyHelper::DLT_IEEE802_11_RADIO); <span class="cm">// Wireshark용 802.11 Radiotap 헤더</span>
+phy.SetChannel(channel.Create());
+
+<span class="cm">// 3. Create WLAN Setting (802.11n 5GHz + 고정 전송 속도)</span>
+<span class="ty">WifiHelper</span> wifi;
+wifi.SetStandard(WIFI_STANDARD_80211n_5GHZ);
+<span class="hl-line">wifi.SetRemoteStationManager(<span class="st">"ns3::ConstantRateWifiManager"</span>,
+                             <span class="st">"DataMode"</span>,    StringValue(<span class="st">"HtMcs7"</span>),
+                             <span class="st">"ControlMode"</span>, StringValue(<span class="st">"HtMcs0"</span>));</span></pre>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-title">📏 RangePropagationLossModel</div>
+        <p style="font-size:0.86rem;color:var(--text-muted);">
+          거리 기반 단순 차단 모델. <code class="inline">MaxRange=5</code>로 설정하면 송신기에서 <strong>5m 이내</strong>만 수신되고, <strong>5m 초과</strong>(예: STA1↔STA2 10m)면 신호가 아예 닿지 않습니다.
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-title">🔬 DLT_IEEE802_11_RADIO</div>
+        <p style="font-size:0.86rem;color:var(--text-muted);">
+          PCAP 파일에 802.11 무선 프레임 + 물리 계층 정보(Radiotap: 채널, 전송률, 신호세기)까지 기록하여 <strong>Wireshark에서 RTS/CTS/Block ACK</strong>를 볼 수 있게 합니다.
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-title">⚡ ConstantRateWifiManager</div>
+        <p style="font-size:0.86rem;color:var(--text-muted);">
+          상황에 따라 속도를 바꾸지 않고(Minstrel 등과 반대), <strong>항상 고정된 MCS</strong>로 전송해 실험 변수를 통제합니다.
+        </p>
+      </div>
+    </div>
+
+    <div class="analogy-box">
+      <div class="analogy-title">💡 왜 DataMode는 "HtMcs7"(가장 빠름)이고, ControlMode는 "HtMcs0"(가장 느림)일까?</div>
+      <p style="font-size:0.9rem;">
+        802.11n(HT)에서 MCS는 0(가장 느리지만 튼튼함, BPSK 1/2) ~ 7(가장 빠르지만 잡음에 약함, 64-QAM 5/6)까지 있습니다.<br>
+        • <strong>DataMode = <code class="inline">HtMcs7</code></strong>: 본문 데이터(UDP)는 크기가 크므로 최고 속도로 쏴야 처리율(Throughput)이 높습니다.<br>
+        • <strong>ControlMode = <code class="inline">HtMcs0</code></strong>: <strong>RTS, CTS, ACK 같은 제어 프레임</strong>은 크기는 작지만 단 하나라도 깨지면 전체 전송이 실패하거나 Hidden Station들이 NAV를 못 읽습니다! 따라서 <strong>가장 느려도 신뢰성(수신 확률)이 최고인 MCS0</strong>로 안전하게 보냅니다.
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 5 ==================== -->
+  <section class="slide" data-title="Step 4~5: MAC·NetDevice·BE_MaxAmpduSize">
+    <span class="slide-kicker">Slide 5 · Step 4 ~ Step 5</span>
+    <h2>MAC 계층, NetDevice 설치 &amp; <code class="inline">BE_MaxAmpduSize</code></h2>
+    <p class="subtitle">AP와 STA에 서로 다른 MAC 역할을 입히고, A-MPDU 최대 크기를 전역 경로(<code class="inline">Config::Set</code>)로 주입</p>
+
+    <pre class="code-block"><span class="cm">// 4. Create MAC Layer (단말용 StaWifiMac vs 공유기용 ApWifiMac)</span>
+<span class="ty">WifiMacHelper</span> mac_STA, mac_AP;
+<span class="ty">Ssid</span> ssid = Ssid(<span class="st">"comnet"</span>);
+
+mac_STA.SetType(<span class="st">"ns3::StaWifiMac"</span>, <span class="st">"Ssid"</span>, SsidValue(ssid));
+mac_AP.SetType(<span class="st">"ns3::ApWifiMac"</span>, <span class="st">"Ssid"</span>, SsidValue(ssid),
+               <span class="st">"EnableBeaconJitter"</span>, BooleanValue(<span class="kw">false</span>));
+
+<span class="cm">// 5. Install NetDevices (PHY + MAC + Node 조립!)</span>
+<span class="ty">NetDeviceContainer</span> staDevices = wifi.Install(phy, mac_STA, wifiStaNodes);
+<span class="ty">NetDeviceContainer</span> apDevice   = wifi.Install(phy, mac_AP,  wifiApNode);
+
+<span class="cm">// Set MPDU aggregator (Best-Effort 트래픽의 최대 A-MPDU 크기 설정)</span>
+<span class="hl-line">Config::Set(<span class="st">"/NodeList/*/DeviceList/*/$ns3::WifiNetDevice/Mac/BE_MaxAmpduSize"</span>,
+            UintegerValue(maxAmpduSize));</span></pre>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">🏷️ MAC 설정 포인트 3가지</div>
+        <ul class="clean-list">
+          <li><strong><code class="inline">Ssid("comnet")</code></strong>: AP와 STA가 같은 와이파이 이름(SSID)을 가져야 서로 결합(Association)됩니다.</li>
+          <li><strong><code class="inline">StaWifiMac</code> vs <code class="inline">ApWifiMac</code></strong>: <code class="inline">wifi.Install()</code>할 때 STA 노드에는 <code class="inline">mac_STA</code>, AP 노드에는 <code class="inline">mac_AP</code>를 정확히 짝지어 설치해야 합니다.</li>
+          <li><strong><code class="inline">EnableBeaconJitter=false</code></strong>: AP가 주기적으로 쏘는 비콘 프레임에 랜덤 지연을 꺼서 시뮬레이션 재현성을 높입니다.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔍 <code class="inline">Config::Set</code> 경로 문자열 해부</div>
+        <table class="data-table" style="font-size:0.84rem;margin:6px 0;">
+          <tr><th>경로 조각</th><th>의미</th></tr>
+          <tr><td><code class="inline">/NodeList/*</code></td><td>시뮬레이션의 <strong>모든 노드</strong>(STA1, STA2, AP)</td></tr>
+          <tr><td><code class="inline">/DeviceList/*</code></td><td>각 노드에 달린 <strong>모든 NetDevice</strong></td></tr>
+          <tr><td><code class="inline">/$ns3::WifiNetDevice</code></td><td>그중 Wi-Fi 디바이스 객체 선택</td></tr>
+          <tr><td><code class="inline">/Mac/BE_MaxAmpduSize</code></td><td>MAC의 <strong>Best-Effort(일반 UDP)</strong> A-MPDU 최대 바이트</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="prof-box">
+      <div class="prof-box-title">💬 왜 <code class="inline">Config::SetDefault</code>가 아니라 <code class="inline">Config::Set</code>인가?</div>
+      <p style="font-size:0.9rem;">
+        • <strong><code class="inline">Config::SetDefault(...)</code></strong>는 객체가 <strong>생성되기 전</strong>에 "앞으로 만들 객체의 기본값"을 정할 때 씁니다 (Step 0의 <code class="inline">RtsCtsThreshold</code>, <code class="inline">MaxRange</code>).<br>
+        • <strong><code class="inline">Config::Set("/NodeList/...", ...)</code></strong>는 <code class="inline">wifi.Install()</code>로 객체가 <strong>이미 생성된 후</strong>에 실제 인스턴스의 속성을 직접 수정할 때 씁니다!
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 6 ==================== -->
+  <section class="slide" data-title="★시험 함정 1순위: Mobility vs IP 순서">
+    <span class="slide-kicker danger">Slide 6 · ★ 시험 함정 1순위! Step 6 ~ Step 7</span>
+    <h2>Mobility 좌표 순서 vs IP 할당 순서 비교 + Hidden Station 시뮬레이터</h2>
+    <p class="subtitle">AP와 STA를 설치하는 <strong>순서가 Step 6와 Step 7에서 정반대</strong>입니다! 시험에서 100% 낚는 포인트!</p>
+
+    <div class="grid-2">
+      <div class="card" style="border-color:var(--secondary);">
+        <div class="card-title" style="color:var(--secondary);">📍 Step 6: Mobility — AP 먼저, STA 나중!</div>
+        <pre class="code-block" style="margin:6px 0;font-size:0.8rem;">positionAlloc-&gt;Add(Vector(<span class="nm">5.0</span>, <span class="nm">0.0</span>, <span class="nm">0.0</span>));  <span class="cm">// 1번 → AP</span>
+positionAlloc-&gt;Add(Vector(<span class="nm">0.0</span>, <span class="nm">0.0</span>, <span class="nm">0.0</span>));  <span class="cm">// 2번 → STA1</span>
+positionAlloc-&gt;Add(Vector(<span class="nm">10.0</span>, <span class="nm">0.0</span>, <span class="nm">0.0</span>)); <span class="cm">// 3번 → STA2</span>
+mobility.SetMobilityModel(<span class="st">"ns3::ConstantPositionMobilityModel"</span>);
+<span class="hl-warn">mobility.Install(wifiApNode);   <span class="cm">// AP에 (5,0,0) 배정!</span>
+mobility.Install(wifiStaNodes); <span class="cm">// STA1(0,0,0), STA2(10,0,0)</span></span></pre>
+      </div>
+
+      <div class="card" style="border-color:var(--primary);">
+        <div class="card-title" style="color:var(--primary);">🌐 Step 7: IP 할당 — STA 먼저, AP 나중!</div>
+        <pre class="code-block" style="margin:6px 0;font-size:0.8rem;">InternetStackHelper stack;
+stack.Install(wifiApNode); stack.Install(wifiStaNodes);
+Ipv4AddressHelper address;
+address.SetBase(<span class="st">"192.168.1.0"</span>, <span class="st">"255.255.255.0"</span>);
+<span class="hl-line">StaInterface = address.Assign(staDevices); <span class="cm">// .1, .2</span>
+ApInterface  = address.Assign(apDevice);   <span class="cm">// .3 !!</span></span></pre>
+        <p style="font-size:0.84rem;color:var(--danger);font-weight:700;margin-top:6px;">
+          ⚠️ 그래서 AP의 IP는 192.168.1.1이 아니라 <u>192.168.1.3</u>입니다!
+        </p>
+      </div>
+    </div>
+
+    <!-- Interactive Widget 1: Hidden Station & MaxRange Simulator -->
+    <div class="widget-box">
+      <div class="widget-header">
+        <div class="widget-title">🎮 인터랙티브 위젯 1 — Hidden Station 토폴로지 &amp; <code class="inline">MaxRange</code> 시뮬레이터</div>
+        <div class="btn-group">
+          <button type="button" class="action-btn" id="btnPresetDefault">기본값 (5m / 10m / Range 5m)</button>
+          <button type="button" class="action-btn" id="btnPresetVisible">Range 11m (Hidden 해제)</button>
+          <button type="button" class="action-btn" id="btnPresetSwap">함정: Install 순서 뒤집기!</button>
+        </div>
+      </div>
+
+      <div class="slider-row">
+        <label for="rngMax">MaxRange (전파 반경)</label>
+        <input type="range" id="rngMax" min="2" max="14" step="0.5" value="5">
+        <span class="slider-val" id="valMax">5.0 m</span>
+      </div>
+      <div class="slider-row">
+        <label for="rngDist">STA1↔AP / AP↔STA2 거리</label>
+        <input type="range" id="rngDist" min="2" max="8" step="0.5" value="5">
+        <span class="slider-val" id="valDist">5.0 m</span>
+      </div>
+
+      <div class="svg-wrap" style="margin:10px 0;">
+        <svg id="topoSvg" viewBox="0 0 880 220" role="img" aria-label="Hidden Station 토폴로지 시뮬레이터"></svg>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <div id="topoStatusBadge"></div>
+        <div id="topoDetailText" style="font-size:0.88rem;color:var(--text-muted);"></div>
+      </div>
+
+      <table class="data-table" style="margin-top:10px;font-size:0.85rem;">
+        <thead>
+          <tr><th>노드</th><th>NodeContainer 인덱스</th><th>Mobility 좌표 (기본)</th><th>IP 주소 (Step 7)</th><th>PCAP 파일명</th></tr>
+        </thead>
+        <tbody id="topoTableBody">
+          <tr><td><strong>STA1</strong></td><td><code class="inline">wifiStaNodes.Get(0)</code></td><td>(0, 0, 0)</td><td><strong>192.168.1.1</strong></td><td><code class="inline">SimpleHtHiddenStations_Sta1-0-0.pcap</code></td></tr>
+          <tr><td><strong>STA2</strong></td><td><code class="inline">wifiStaNodes.Get(1)</code></td><td>(10, 0, 0)</td><td><strong>192.168.1.2</strong></td><td><code class="inline">SimpleHtHiddenStations_Sta2-1-0.pcap</code></td></tr>
+          <tr class="highlight-row"><td><strong>AP (서버)</strong></td><td><code class="inline">wifiApNode.Get(0)</code></td><td>(5, 0, 0)</td><td><strong>192.168.1.3</strong></td><td><code class="inline">SimpleHtHiddenStations_Ap-2-0.pcap</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 7 ==================== -->
+  <section class="slide" data-title="Step 8~9: UDP 포화 트래픽 & PCAP">
+    <span class="slide-kicker">Slide 7 · Step 8 ~ Step 9</span>
+    <h2>UDP 서버/포화 클라이언트, PCAP 3파일 &amp; 시뮬레이션 실행</h2>
+    <p class="subtitle">두 STA가 AP(포트 9)를 향해 초당 10,000개씩 UDP를 쉴 새 없이 퍼붓는 <strong>포화(Saturated) 트래픽</strong> 구성</p>
+
+    <pre class="code-block"><span class="cm">// 8-1. UDP Server on AP (0초 시작 ~ simulationTime+1초 종료)</span>
+<span class="ty">uint16_t</span> port = <span class="nm">9</span>;
+<span class="ty">UdpServerHelper</span> server(port);
+<span class="ty">ApplicationContainer</span> serverApp = server.Install(wifiApNode);
+serverApp.Start(Seconds(<span class="nm">0.0</span>));
+serverApp.Stop(simulationTime + Seconds(<span class="nm">1.0</span>));
+
+<span class="cm">// 8-2 ~ 8-3. Saturated UDP Client on STA1, STA2 (1초 시작 ~ simulationTime+1초 종료)</span>
+<span class="hl-line"><span class="ty">UdpClientHelper</span> client(ApInterface.GetAddress(<span class="nm">0</span>), port); <span class="cm">// 목적지: 192.168.1.3:9</span></span>
+client.SetAttribute(<span class="st">"MaxPackets"</span>, UintegerValue(<span class="nm">4294967295U</span>)); <span class="cm">// 2^32 - 1 (사실상 무제한)</span>
+client.SetAttribute(<span class="st">"Interval"</span>,   TimeValue(Time(<span class="st">"0.0001"</span>)));  <span class="cm">// 0.1ms 간격 = 초당 10,000패킷!</span>
+client.SetAttribute(<span class="st">"PacketSize"</span>, UintegerValue(payloadSize));
+
+<span class="ty">ApplicationContainer</span> clientApp1 = client.Install(wifiStaNodes);
+clientApp1.Start(Seconds(<span class="nm">1.0</span>));
+clientApp1.Stop(simulationTime + Seconds(<span class="nm">1.0</span>));
+
+<span class="cm">// PCAP 3파일 생성 (노드ID: STA1=0, STA2=1, AP=2 → 생성 순서대로!)</span>
+phy.EnablePcap(<span class="st">"SimpleHtHiddenStations_Ap"</span>,   apDevice.Get(<span class="nm">0</span>));   <span class="cm">// ..._Ap-2-0.pcap</span>
+phy.EnablePcap(<span class="st">"SimpleHtHiddenStations_Sta1"</span>, staDevices.Get(<span class="nm">0</span>)); <span class="cm">// ..._Sta1-0-0.pcap</span>
+phy.EnablePcap(<span class="st">"SimpleHtHiddenStations_Sta2"</span>, staDevices.Get(<span class="nm">1</span>)); <span class="cm">// ..._Sta2-1-0.pcap</span>
+
+<span class="cm">// 9. Running Simulation</span>
+Simulator::Stop(simulationTime + Seconds(<span class="nm">1.0</span>));
+Simulator::Run();
+<span class="ty">double</span> totalPacketsThrough = DynamicCast&lt;<span class="ty">UdpServer</span>&gt;(serverApp.Get(<span class="nm">0</span>))-&gt;GetReceived();
+Simulator::Destroy();</pre>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 880 155" role="img" aria-label="시뮬레이션 타임라인">
+        <text x="440" y="22" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">⏱️ 시뮬레이션 타임라인 (simulationTime = 10s 기준, 총 11초 실행)</text>
+        <!-- Axis -->
+        <line x1="80" y1="125" x2="820" y2="125" stroke="var(--text-muted)" stroke-width="2"/>
+        <circle cx="100" cy="125" r="5" fill="var(--text)"/>
+        <text x="100" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)">0.0s</text>
+        <circle cx="180" cy="125" r="5" fill="var(--primary)"/>
+        <text x="180" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary)">1.0s</text>
+        <circle cx="780" cy="125" r="5" fill="var(--danger)"/>
+        <text x="780" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="var(--danger)">11.0s (sim + 1s)</text>
+
+        <!-- Server Bar -->
+        <rect x="100" y="42" width="680" height="28" rx="7" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2"/>
+        <text x="440" y="61" text-anchor="middle" font-size="12" font-weight="800" fill="var(--success)">UDP Server (AP, Port 9): 0.0s ~ 11.0s 대기 및 수신</text>
+
+        <!-- Warmup label -->
+        <rect x="100" y="80" width="80" height="28" rx="7" fill="var(--amber-soft)" stroke="var(--amber)" stroke-dasharray="4 2"/>
+        <text x="140" y="98" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--amber)">연결 준비</text>
+
+        <!-- Client Bar -->
+        <rect x="180" y="80" width="600" height="28" rx="7" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>
+        <text x="480" y="99" text-anchor="middle" font-size="12" font-weight="800" fill="var(--primary)">UDP Client (STA1 &amp; STA2): 1.0s ~ 11.0s (정확히 simulationTime = 10초간 포화 전송!)</text>
+      </svg>
+    </div>
+
+    <div class="prof-box">
+      <div class="prof-box-title">💬 왜 클라이언트는 1초에 시작하고 11초(<code class="inline">simulationTime + 1</code>)에 멈출까?</div>
+      <p style="font-size:0.9rem;">
+        0초~1초 사이에 STA들이 AP의 비콘을 듣고 Wi-Fi 연결(Association) 및 ARP 테이블 구성을 끝낼 여유 시간(1초)을 주기 위해서입니다!
+        덕분에 실제 데이터 전송 구간은 정확히 <code class="inline">(sim + 1) - 1 = simulationTime</code>(10초)이 됩니다.
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 8 ==================== -->
+  <section class="slide" data-title="Step 10: Throughput 공식 & 계산기">
+    <span class="slide-kicker success">Slide 8 · Step 10 — 처리율 계산 공식 해부</span>
+    <h2>Throughput 계산 공식 &amp; 실시간 계산기</h2>
+    <p class="subtitle">왜 <code class="inline">simulationTime.GetMicroSeconds()</code>(μs)로 나누면 단위가 자동으로 <strong>Mbit/s</strong>가 될까?</p>
+
+    <pre class="code-block"><span class="cm">// 10. Calculate Throughput</span>
+<span class="hl-line"><span class="kw">auto</span> throughput = totalPacketsThrough * payloadSize * <span class="nm">8</span> / simulationTime.GetMicroSeconds();</span>
+std::cout &lt;&lt; <span class="st">"Throughput: "</span> &lt;&lt; throughput &lt;&lt; <span class="st">" Mbit/s"</span> &lt;&lt; <span class="st">'\n'</span>;</pre>
+
+    <div class="formula">
+      Throughput (Mbit/s) = (수신 패킷 수 × payloadSize[Byte] × 8[bit/Byte]) ÷ (simulationTime[s] × 10<sup>6</sup>)
+    </div>
+
+    <div class="analogy-box">
+      <div class="analogy-title">🧮 단위 소거 마법 — 왜 μs로 나누면 바로 Mbit/s가 되는가?</div>
+      <p style="font-size:0.9rem;">
+        • 원래 <strong>bit/s (bps)</strong>를 <strong>Mbit/s (Mbps)</strong>로 바꾸려면 <strong>10<sup>6</sup></strong>으로 나눠야 합니다.<br>
+        • 그런데 <strong>1초 = 10<sup>6</sup> 마이크로초(μs)</strong>이므로, <code class="inline">simulationTime.GetMicroSeconds()</code> 자체가 이미 <code class="inline">simulationTime(초) × 10<sup>6</sup></code>입니다!<br>
+        • 즉, <strong>총 비트 수(bit) ÷ 시간(μs) = Mbit/s</strong>가 정확히 일치합니다! (10<sup>6</sup>을 따로 곱할 필요가 없음!)
+      </p>
+    </div>
+
+    <!-- Real-time Calculator -->
+    <div class="widget-box">
+      <div class="widget-header">
+        <div class="widget-title">🧮 실시간 Throughput &amp; <code class="inline">maxAmpduSize</code> 계산기</div>
+        <div class="btn-group">
+          <button type="button" class="action-btn" data-calc-preset="a1">과제 1 프리셋</button>
+          <button type="button" class="action-btn" data-calc-preset="a2">과제 2 프리셋</button>
+          <button type="button" class="action-btn" data-calc-preset="a3">과제 3 프리셋</button>
+          <button type="button" class="action-btn" data-calc-preset="a4">과제 4 프리셋</button>
+        </div>
+      </div>
+
+      <div class="calc-grid">
+        <div class="calc-field">
+          <label for="inPkts">수신 패킷 수 (totalPacketsThrough)</label>
+          <input type="number" id="inPkts" value="169034" min="0" step="100">
+        </div>
+        <div class="calc-field">
+          <label for="inPayload">payloadSize (Bytes)</label>
+          <input type="number" id="inPayload" value="100" min="1" step="50">
+        </div>
+        <div class="calc-field">
+          <label for="inNMpdus">nMpdus (집약 개수)</label>
+          <input type="number" id="inNMpdus" value="4" min="1" max="64" step="1">
+        </div>
+        <div class="calc-field">
+          <label for="inSimTime">simulationTime (초)</label>
+          <input type="number" id="inSimTime" value="10" min="1" step="1">
+        </div>
+      </div>
+
+      <div class="calc-result-grid">
+        <div class="metric-card">
+          <div class="metric-label">계산된 Throughput</div>
+          <div class="metric-value" id="outThroughput">13.5227 Mbit/s</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">maxAmpduSize = nMpdus×(payload+200)</div>
+          <div class="metric-value" style="color:var(--secondary);" id="outAmpdu">1,200 Bytes</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">초당 평균 수신 패킷</div>
+          <div class="metric-value" style="color:var(--success);" id="outPps">16,903 pkt/s</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 9 ==================== -->
+  <section class="slide" data-title="🎮 Assignment 1~4 실험실 & Wireshark">
+    <span class="slide-kicker secondary">Slide 9 · 🎮 인터랙티브 위젯 2 — 실측 데이터 완전 분석</span>
+    <h2>Assignment 1~4 실험실 &amp; Wireshark RTS/CTS 분석기</h2>
+    <p class="subtitle">실제 NS-3 실행 결과 4가지를 클릭하며 파라미터 변화 → 처리율 변화 → Wireshark 패킷 흐름을 한눈에 비교!</p>
+
+    <div class="widget-box">
+      <div class="widget-header">
+        <div class="widget-title">🔬 Assignment 1 ~ 4 클릭하여 실험 결과 &amp; 패킷 흐름 전환</div>
+        <div class="btn-group" id="assignBtnGroup">
+          <button type="button" class="action-btn active" data-assign="1">Assignment 1 (기본)</button>
+          <button type="button" class="action-btn" data-assign="2">Assignment 2 (Payload↑)</button>
+          <button type="button" class="action-btn" data-assign="3">Assignment 3 (nMpdus↓)</button>
+          <button type="button" class="action-btn" data-assign="4">Assignment 4 (RTS/CTS ON)</button>
+        </div>
+      </div>
+
+      <pre class="code-block" id="assignCmd" style="margin:8px 0;font-size:0.82rem;"></pre>
+
+      <div class="grid-2" style="margin:10px 0;">
+        <div class="card" style="background:var(--surface);">
+          <div class="card-title">📊 실측 Throughput 비교 (Mbit/s)</div>
+          <div id="assignBars">
+            <div class="bar-row selected" data-bar="1">
+              <span><strong>과제 1</strong> (4, 100, F)</span>
+              <div class="bar-track"><div class="bar-fill" style="width:67.3%;background:var(--primary);"></div></div>
+              <span style="text-align:right;font-weight:800;">13.5227</span>
+            </div>
+            <div class="bar-row" data-bar="2">
+              <span><strong>과제 2</strong> (4, 200, F)</span>
+              <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--success);"></div></div>
+              <span style="text-align:right;font-weight:800;">20.0960</span>
+            </div>
+            <div class="bar-row" data-bar="3">
+              <span><strong>과제 3</strong> (2, 200, F)</span>
+              <div class="bar-track"><div class="bar-fill" style="width:52.8%;background:var(--amber);"></div></div>
+              <span style="text-align:right;font-weight:800;">10.6147</span>
+            </div>
+            <div class="bar-row" data-bar="4">
+              <span><strong>과제 4</strong> (2, 200, T)</span>
+              <div class="bar-track"><div class="bar-fill" style="width:39.3%;background:var(--danger);"></div></div>
+              <span style="text-align:right;font-weight:800;">7.90464</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="background:var(--surface);">
+          <div class="card-title" id="assignDetailTitle"></div>
+          <div id="assignParamBadges" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>
+          <p id="assignExplanation" style="font-size:0.89rem;line-height:1.6;"></p>
+        </div>
+      </div>
+
+      <div class="svg-wrap" style="margin-top:10px;">
+        <svg id="wiresharkSvg" viewBox="0 0 880 205" role="img" aria-label="Wireshark 패킷 교환 흐름"></svg>
+      </div>
+    </div>
+
+    <div class="warn-box">
+      <div class="warn-title">🔥 시험 1순위 서술형 포인트: 왜 Assignment 4에서 RTS/CTS를 켰는데 속도가 떨어졌나?</div>
+      <p style="font-size:0.9rem;">
+        RTS/CTS는 Hidden Station 간 충돌을 막아주지만, <strong>매 데이터 전송마다 <code class="inline">RTS(MCS0) + SIFS + CTS(MCS0) + SIFS</code>라는 제어 프레임 오버헤드</strong>를 추가로 소모합니다.
+        Assignment 4는 <code class="inline">nMpdus=2, payloadSize=200</code>으로 한 번에 보내는 데이터 크기가 작아서(총 400B), <strong>충돌 방지 이득보다 RTS/CTS 제어 오버헤드가 훨씬 커져</strong> 처리율이 <strong>10.6147 → 7.90464 Mbit/s</strong>로 오히려 하락했습니다!
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 10 ==================== -->
+  <section class="slide" data-title="🔥 기말고사 예상 문제 6문항">
+    <span class="slide-kicker danger">Slide 10 · 🔥 기말고사 실습 3 실전 대비</span>
+    <h2>기말고사 실습 3 예상 문제 6문항 (Quiz 2 출제 스타일)</h2>
+    <p class="subtitle">각 문항을 클릭하면 정답과 핵심 해설이 펼쳐집니다. 시험 직전 6문제만 완벽히 답할 수 있으면 실습 문제 끝!</p>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+      <button type="button" class="action-btn" id="btnToggleAllQuiz">📖 전체 정답 펼치기</button>
+      <span style="font-size:0.85rem;color:var(--text-muted);">문항을 눌러 스스로 먼저 답해보세요!</span>
+    </div>
+
+    <div class="quiz-list" id="quizList">
+      <!-- Q1 -->
+      <div class="quiz-card">
+        <button type="button" class="quiz-q">
+          <span><span class="quiz-badge">Q1</span><code class="inline">3_wlan.cc</code>에서 <code class="inline">enableRts</code>가 <code class="inline">true</code>일 때와 <code class="inline">false</code>일 때 <code class="inline">RtsCtsThreshold</code>는 각각 얼마로 설정되며, 왜 그렇게 설정하는가?</span>
+          <span class="quiz-arrow">▼</span>
+        </button>
+        <div class="quiz-a">
+          <div class="answer-line">정답: enableRts = true → "0", enableRts = false → "999999"</div>
+          <p><strong>해설:</strong> <code class="inline">RtsCtsThreshold</code>는 "이 바이트 크기보다 큰 프레임일 때만 RTS/CTS를 사용하라"는 임계값입니다. 따라서 <code class="inline">"0"</code>으로 두면 모든 프레임이 0보다 크므로 RTS/CTS가 <strong>항상 활성화(ON)</strong>되고, <code class="inline">"999999"</code>로 두면 어떤 프레임도 넘지 못해 <strong>항상 비활성화(OFF)</strong>됩니다.</p>
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="quiz-card">
+        <button type="button" class="quiz-q">
+          <span><span class="quiz-badge">Q2</span><code class="inline">UdpClientHelper client(ApInterface.GetAddress(0), port);</code>에서 <code class="inline">ApInterface.GetAddress(0)</code>가 가리키는 실제 IPv4 주소는 무엇인가?</span>
+          <span class="quiz-arrow">▼</span>
+        </button>
+        <div class="quiz-a">
+          <div class="answer-line">정답: 192.168.1.3 (포트 9)</div>
+          <p><strong>해설:</strong> Step 7에서 <code class="inline">address.SetBase("192.168.1.0", "255.255.255.0")</code> 후 <code class="inline">address.Assign(staDevices)</code>를 먼저 호출해 STA1=<code class="inline">192.168.1.1</code>, STA2=<code class="inline">192.168.1.2</code>가 배정되고, 그다음 <code class="inline">address.Assign(apDevice)</code>를 호출하므로 AP는 <code class="inline">192.168.1.3</code>을 받습니다! (함정: 192.168.1.1이 아님!)</p>
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="quiz-card">
+        <button type="button" class="quiz-q">
+          <span><span class="quiz-badge">Q3</span>Step 6에서 <code class="inline">mobility.Install(wifiApNode)</code>와 <code class="inline">mobility.Install(wifiStaNodes)</code>의 호출 순서를 서로 바꾸면 어떤 문제가 발생하는가?</span>
+          <span class="quiz-arrow">▼</span>
+        </button>
+        <div class="quiz-a">
+          <div class="answer-line">정답: STA1=(5,0,0), STA2=(0,0,0), AP=(10,0,0)이 되어 Hidden Station 구조가 깨지고 STA2는 AP와 통신 불가!</div>
+          <p><strong>해설:</strong> <code class="inline">positionAlloc</code>에는 <strong>(5,0,0) → (0,0,0) → (10,0,0)</strong> 순으로 좌표가 들어 있습니다. <code class="inline">wifiStaNodes</code>를 먼저 설치하면 STA1이 (5,0,0), STA2가 (0,0,0), AP가 (10,0,0)에 배치됩니다. 이때 AP(10m)와 STA2(0m) 거리가 10m > MaxRange(5m)가 되어 STA2는 AP에 아예 패킷을 보낼 수 없게 됩니다.</p>
+        </div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="quiz-card">
+        <button type="button" class="quiz-q">
+          <span><span class="quiz-badge">Q4</span><code class="inline">ConstantRateWifiManager</code>에서 <code class="inline">DataMode</code>는 <code class="inline">"HtMcs7"</code>로, <code class="inline">ControlMode</code>는 <code class="inline">"HtMcs0"</code>로 다르게 설정하는 이유는 무엇인가?</span>
+          <span class="quiz-arrow">▼</span>
+        </button>
+        <div class="quiz-a">
+          <div class="answer-line">정답: 데이터는 고속 전송(HtMcs7)으로 처리율을 높이고, 제어 프레임(RTS/CTS/ACK)은 가장 강건한 저속 모드(HtMcs0)로 높은 수신 신뢰성을 보장하기 위해</div>
+          <p><strong>해설:</strong> MCS 숫자가 높을수록 전송 속도는 빠르지만 잡음·간섭에 취약합니다. RTS/CTS/ACK 같은 제어 프레임은 손실되면 전체 통신 및 NAV 설정이 망가지므로 가장 느려도 오류율이 최저인 <code class="inline">HtMcs0</code>로 전송합니다.</p>
+        </div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="quiz-card">
+        <button type="button" class="quiz-q">
+          <span><span class="quiz-badge">Q5</span><code class="inline">nMpdus=4, payloadSize=200, simulationTime=10s</code>일 때 ① <code class="inline">maxAmpduSize</code> 값과, ② UDP 서버가 총 125,600개 패킷을 수신했을 때의 Throughput(Mbit/s)을 구하시오.</span>
+          <span class="quiz-arrow">▼</span>
+        </button>
+        <div class="quiz-a">
+          <div class="answer-line">정답: ① maxAmpduSize = 1600 Bytes, ② Throughput = 20.096 Mbit/s</div>
+          <p><strong>해설:</strong><br>
+            ① <code class="inline">maxAmpduSize = nMpdus × (payloadSize + 200) = 4 × (200 + 200) = 1600</code> Bytes.<br>
+            ② <code class="inline">Throughput = (125,600 × 200 × 8) ÷ (10 × 10<sup>6</sup>) = 200,960,000 ÷ 10,000,000 = 20.096 Mbit/s</code> (실제 Assignment 2 측정값!).
+          </p>
+        </div>
+      </div>
+
+      <!-- Q6 -->
+      <div class="quiz-card">
+        <button type="button" class="quiz-q">
+          <span><span class="quiz-badge">Q6</span>Assignment 4(<code class="inline">nMpdus=2, payloadSize=200, enableRts=true</code>)에서 RTS/CTS를 켜서 Hidden Station 충돌을 막았음에도, Assignment 3(10.6147 Mbit/s)보다 Throughput이 7.90464 Mbit/s로 오히려 감소한 이유는?</span>
+          <span class="quiz-arrow">▼</span>
+        </button>
+        <div class="quiz-a">
+          <div class="answer-line">정답: 전송하는 데이터 크기가 작아서, 매 전송마다 추가되는 RTS/CTS 교환(제어 프레임+SIFS) 오버헤드가 충돌 방지 이득보다 더 크기 때문</div>
+          <p><strong>해설:</strong> RTS/CTS는 <code class="inline">ControlMode=HtMcs0</code>(저속)으로 매번 주고받아야 하므로 시간 비용이 큽니다. 패킷 크기(<code class="inline">payloadSize</code>)나 집약 개수(<code class="inline">nMpdus</code>)가 아주 클 때는 충돌 1번의 피해가 커서 RTS/CTS가 유리하지만, Assignment 4처럼 작은 데이터(2×200B)에서는 제어 오버헤드가 더 큰 손해를 만듭니다.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:22px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+      <button type="button" class="nav-btn primary" id="btnFinishComplete">🎉 실습 3 학습 완료 표시</button>
+      <a href="11_quiz2.html" class="nav-btn">← Quiz 2 복습하기</a>
+      <a href="index.html" class="nav-btn">🏠 전체 목차로 돌아가기</a>
+    </div>
+  </section>
+
+</main>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav" aria-label="슬라이드 탐색">
+  <div class="bottom-inner">
+    <button type="button" class="nav-btn" id="btnPrev">← 이전</button>
+    <div style="display:flex;align-items:center;">
+      <div class="dot-bar" id="dotBar"></div>
+      <span class="page-counter" id="pageCounter">1 / 10</span>
+    </div>
+    <button type="button" class="nav-btn primary" id="btnNext">다음 →</button>
+  </div>
+</nav>
+
+<script>
+(function () {
+  const EPISODE_ID = '12';
+  const THEME_KEY = 'dn_final_theme_v1';
+  const COMPLETED_KEY = 'dn_final_completed_v1';
+
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const totalSlides = slides.length;
+  let current = 0;
+
+  const progressFill = document.getElementById('progressFill');
+  const dotBar = document.getElementById('dotBar');
+  const pageCounter = document.getElementById('pageCounter');
+  const btnPrev = document.getElementById('btnPrev');
+  const btnNext = document.getElementById('btnNext');
+  const btnTheme = document.getElementById('btnTheme');
+  const btnComplete = document.getElementById('btnComplete');
+  const btnFinishComplete = document.getElementById('btnFinishComplete');
+  const tocGrid = document.getElementById('tocGrid');
+
+  /* ===== Theme Management ===== */
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    btnTheme.textContent = theme === 'dark' ? '☀️ 라이트' : '🌙 다크';
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+  }
+  (function initTheme() {
+    let saved = 'light';
+    try { saved = localStorage.getItem(THEME_KEY) || 'light'; } catch (e) {}
+    applyTheme(saved);
+  })();
+  btnTheme.addEventListener('click', function () {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+  });
+
+  /* ===== Completion Management ===== */
+  function getCompletedMap() {
+    try { return JSON.parse(localStorage.getItem(COMPLETED_KEY) || '{}'); } catch (e) { return {}; }
+  }
+  function renderCompleteUI() {
+    const done = !!getCompletedMap()[EPISODE_ID];
+    btnComplete.classList.toggle('done-active', done);
+    btnComplete.textContent = done ? '✓ 학습 완료됨' : '✓ 학습 완료';
+    if (btnFinishComplete) {
+      btnFinishComplete.textContent = done ? '✅ 실습 3 학습 완료! (클릭 시 해제)' : '🎉 실습 3 학습 완료 표시';
+    }
+  }
+  function toggleComplete() {
+    const map = getCompletedMap();
+    map[EPISODE_ID] = !map[EPISODE_ID];
+    try { localStorage.setItem(COMPLETED_KEY, JSON.stringify(map)); } catch (e) {}
+    renderCompleteUI();
+  }
+  btnComplete.addEventListener('click', toggleComplete);
+  if (btnFinishComplete) btnFinishComplete.addEventListener('click', toggleComplete);
+  renderCompleteUI();
+
+  /* ===== TOC & Dots ===== */
+  slides.forEach(function (sl, idx) {
+    const title = sl.getAttribute('data-title') || ('Slide ' + (idx + 1));
+    const tBtn = document.createElement('button');
+    tBtn.type = 'button';
+    tBtn.className = 'toc-btn';
+    tBtn.innerHTML = '<span class="toc-num">' + (idx + 1) + '</span><span class="toc-text">' + title + '</span>';
+    tBtn.addEventListener('click', function () { goTo(idx); });
+    tocGrid.appendChild(tBtn);
+
+    const dBtn = document.createElement('button');
+    dBtn.type = 'button';
+    dBtn.className = 'dot-btn';
+    dBtn.textContent = String(idx + 1);
+    dBtn.title = title;
+    dBtn.addEventListener('click', function () { goTo(idx); });
+    dotBar.appendChild(dBtn);
+  });
+
+  function goTo(index) {
+    if (index < 0) index = 0;
+    if (index >= totalSlides) index = totalSlides - 1;
+    current = index;
+    slides.forEach(function (s, i) { s.classList.toggle('active', i === current); });
+    Array.from(dotBar.children).forEach(function (d, i) { d.classList.toggle('active', i === current); });
+    pageCounter.textContent = (current + 1) + ' / ' + totalSlides;
+    progressFill.style.width = (((current + 1) / totalSlides) * 100) + '%';
+    btnPrev.disabled = current === 0;
+    btnNext.disabled = current === totalSlides - 1;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  btnPrev.addEventListener('click', function () { goTo(current - 1); });
+  btnNext.addEventListener('click', function () { goTo(current + 1); });
+
+  document.addEventListener('keydown', function (e) {
+    const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); goTo(current + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goTo(current - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+    else if (e.key === 'End') { e.preventDefault(); goTo(totalSlides - 1); }
+  });
+  goTo(0);
+
+  /* ===== Widget 1: Hidden Station & MaxRange Simulator (Slide 6) ===== */
+  const rngMax = document.getElementById('rngMax');
+  const rngDist = document.getElementById('rngDist');
+  const valMax = document.getElementById('valMax');
+  const valDist = document.getElementById('valDist');
+  const topoSvg = document.getElementById('topoSvg');
+  const topoStatusBadge = document.getElementById('topoStatusBadge');
+  const topoDetailText = document.getElementById('topoDetailText');
+  const topoTableBody = document.getElementById('topoTableBody');
+  let isSwappedOrder = false;
+
+  function renderTopology() {
+    const maxRange = parseFloat(rngMax.value);
+    const d = parseFloat(rngDist.value);
+    valMax.textContent = maxRange.toFixed(1) + ' m';
+    valDist.textContent = d.toFixed(1) + ' m';
+
+    // Positions in meters:
+    // Normal: STA1=0, AP=d, STA2=2d
+    // Swapped (Install StaNodes first): STA1=d, STA2=0, AP=2d
+    const pos = isSwappedOrder
+      ? { sta1: d, sta2: 0, ap: 2 * d }
+      : { sta1: 0, ap: d, sta2: 2 * d };
+
+    const distSta1Ap = Math.abs(pos.sta1 - pos.ap);
+    const distSta2Ap = Math.abs(pos.sta2 - pos.ap);
+    const distSta1Sta2 = Math.abs(pos.sta1 - pos.sta2);
+
+    const sta1CanAp = distSta1Ap <= maxRange;
+    const sta2CanAp = distSta2Ap <= maxRange;
+    const sta1CanSta2 = distSta1Sta2 <= maxRange;
+
+    // Map meter [0..16] to SVG x [90..790]
+    const maxAxis = Math.max(12, 2 * d + 2);
+    const scale = 680 / maxAxis;
+    function mx(m) { return 100 + m * scale; }
+    const cy = 112;
+    const rPx = Math.min(260, maxRange * scale);
+
+    const xSta1 = mx(pos.sta1);
+    const xSta2 = mx(pos.sta2);
+    const xAp = mx(pos.ap);
+
+    let svg = '';
+    // Range circles for STA1 and STA2
+    svg += '<circle cx="' + xSta1 + '" cy="' + cy + '" r="' + rPx + '" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.75"/>';
+    svg += '<circle cx="' + xSta2 + '" cy="' + cy + '" r="' + rPx + '" fill="var(--secondary-soft)" stroke="var(--secondary)" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.75"/>';
+
+    // Axis line
+    svg += '<line x1="60" y1="190" x2="820" y2="190" stroke="var(--border)" stroke-width="2"/>';
+
+    // Links
+    function drawLink(x1, x2, yOff, ok, label) {
+      const col = ok ? 'var(--success)' : 'var(--danger)';
+      const dash = ok ? '' : 'stroke-dasharray="5 5"';
+      svg += '<line x1="' + x1 + '" y1="' + (cy + yOff) + '" x2="' + x2 + '" y2="' + (cy + yOff) + '" stroke="' + col + '" stroke-width="2.5" ' + dash + '/>';
+      const mid = (x1 + x2) / 2;
+      svg += '<rect x="' + (mid - 58) + '" y="' + (cy + yOff - 22) + '" width="116" height="18" rx="5" fill="var(--surface)" stroke="' + col + '"/>';
+      svg += '<text x="' + mid + '" y="' + (cy + yOff - 9) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + col + '">' + label + '</text>';
+    }
+    drawLink(xSta1, xAp, -36, sta1CanAp, 'STA1↔AP: ' + distSta1Ap.toFixed(1) + 'm ' + (sta1CanAp ? '✓' : '✗'));
+    drawLink(xSta2, xAp, 36, sta2CanAp, 'STA2↔AP: ' + distSta2Ap.toFixed(1) + 'm ' + (sta2CanAp ? '✓' : '✗'));
+    drawLink(xSta1, xSta2, -74, sta1CanSta2, 'STA1↔STA2: ' + distSta1Sta2.toFixed(1) + 'm ' + (sta1CanSta2 ? '보임' : 'Hidden!'));
+
+    // Nodes
+    function drawNode(x, label, ip, coordM, color) {
+      svg += '<circle cx="' + x + '" cy="' + cy + '" r="22" fill="var(--surface)" stroke="' + color + '" stroke-width="3"/>';
+      svg += '<text x="' + x + '" y="' + (cy + 4) + '" text-anchor="middle" font-size="12" font-weight="800" fill="' + color + '">' + label + '</text>';
+      svg += '<text x="' + x + '" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">(' + coordM.toFixed(1) + ', 0, 0)</text>';
+      svg += '<text x="' + x + '" y="207" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + color + '">' + ip + '</text>';
+    }
+    drawNode(xSta1, 'STA1', '192.168.1.1', pos.sta1, 'var(--primary)');
+    drawNode(xSta2, 'STA2', '192.168.1.2', pos.sta2, 'var(--secondary)');
+    drawNode(xAp, 'AP', '192.168.1.3', pos.ap, 'var(--success)');
+
+    topoSvg.innerHTML = svg;
+
+    // Status message
+    if (!sta1CanAp || !sta2CanAp) {
+      topoStatusBadge.innerHTML = '<span class="status-pill err">❌ 통신 불가 노드 발생!</span>';
+      topoDetailText.textContent = isSwappedOrder
+        ? 'Install 순서가 뒤집혀 STA2(0m)와 AP(' + pos.ap.toFixed(1) + 'm) 거리가 ' + distSta2Ap.toFixed(1) + 'm > MaxRange(' + maxRange.toFixed(1) + 'm)가 되어 STA2가 끊깁니다!'
+        : 'STA와 AP 거리가 MaxRange(' + maxRange.toFixed(1) + 'm)를 초과해 통신할 수 없습니다.';
+    } else if (!sta1CanSta2) {
+      topoStatusBadge.innerHTML = '<span class="status-pill warn">⚠️ Hidden Station 성립! (실습 3 시나리오)</span>';
+      topoDetailText.textContent = 'STA1↔AP(' + distSta1Ap.toFixed(1) + 'm) 및 STA2↔AP(' + distSta2Ap.toFixed(1) + 'm)는 통신 가능하지만, STA1↔STA2(' + distSta1Sta2.toFixed(1) + 'm)는 MaxRange 초과로 서로 못 봅니다!';
+    } else {
+      topoStatusBadge.innerHTML = '<span class="status-pill ok">✅ Hidden Station 해제 (모두 서로 감지)</span>';
+      topoDetailText.textContent = 'STA1↔STA2 거리(' + distSta1Sta2.toFixed(1) + 'm) ≤ MaxRange(' + maxRange.toFixed(1) + 'm)이므로 일반 CSMA/CA로 서로를 감지합니다.';
+    }
+
+    topoTableBody.innerHTML =
+      '<tr><td><strong>STA1</strong></td><td><code class="inline">wifiStaNodes.Get(0)</code></td><td>(' + pos.sta1.toFixed(1) + ', 0, 0)</td><td><strong>192.168.1.1</strong></td><td><code class="inline">SimpleHtHiddenStations_Sta1-0-0.pcap</code></td></tr>' +
+      '<tr><td><strong>STA2</strong></td><td><code class="inline">wifiStaNodes.Get(1)</code></td><td>(' + pos.sta2.toFixed(1) + ', 0, 0)</td><td><strong>192.168.1.2</strong></td><td><code class="inline">SimpleHtHiddenStations_Sta2-1-0.pcap</code></td></tr>' +
+      '<tr class="highlight-row"><td><strong>AP (서버)</strong></td><td><code class="inline">wifiApNode.Get(0)</code></td><td>(' + pos.ap.toFixed(1) + ', 0, 0)</td><td><strong>192.168.1.3</strong></td><td><code class="inline">SimpleHtHiddenStations_Ap-2-0.pcap</code></td></tr>';
+  }
+
+  rngMax.addEventListener('input', renderTopology);
+  rngDist.addEventListener('input', renderTopology);
+  document.getElementById('btnPresetDefault').addEventListener('click', function () {
+    isSwappedOrder = false; rngMax.value = 5; rngDist.value = 5; renderTopology();
+  });
+  document.getElementById('btnPresetVisible').addEventListener('click', function () {
+    isSwappedOrder = false; rngMax.value = 11; rngDist.value = 5; renderTopology();
+  });
+  document.getElementById('btnPresetSwap').addEventListener('click', function () {
+    isSwappedOrder = true; rngMax.value = 5; rngDist.value = 5; renderTopology();
+  });
+  renderTopology();
+
+  /* ===== Slide 8: Throughput & maxAmpduSize Calculator ===== */
+  const inPkts = document.getElementById('inPkts');
+  const inPayload = document.getElementById('inPayload');
+  const inNMpdus = document.getElementById('inNMpdus');
+  const inSimTime = document.getElementById('inSimTime');
+  const outThroughput = document.getElementById('outThroughput');
+  const outAmpdu = document.getElementById('outAmpdu');
+  const outPps = document.getElementById('outPps');
+
+  function updateCalc() {
+    const pkts = Math.max(0, parseFloat(inPkts.value) || 0);
+    const payload = Math.max(1, parseFloat(inPayload.value) || 1);
+    const nMpdus = Math.max(1, parseInt(inNMpdus.value, 10) || 1);
+    const simSec = Math.max(0.1, parseFloat(inSimTime.value) || 1);
+
+    const thr = (pkts * payload * 8) / (simSec * 1e6);
+    const ampdu = nMpdus * (payload + 200);
+    const pps = pkts / simSec;
+
+    outThroughput.textContent = thr.toFixed(4) + ' Mbit/s';
+    outAmpdu.textContent = ampdu.toLocaleString() + ' Bytes';
+    outPps.textContent = Math.round(pps).toLocaleString() + ' pkt/s';
+  }
+  [inPkts, inPayload, inNMpdus, inSimTime].forEach(function (el) {
+    el.addEventListener('input', updateCalc);
+  });
+  const calcPresets = {
+    a1: { pkts: 169034, payload: 100, nMpdus: 4, sim: 10 },
+    a2: { pkts: 125600, payload: 200, nMpdus: 4, sim: 10 },
+    a3: { pkts: 66342,  payload: 200, nMpdus: 2, sim: 10 },
+    a4: { pkts: 49404,  payload: 200, nMpdus: 2, sim: 10 }
+  };
+  document.querySelectorAll('[data-calc-preset]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const p = calcPresets[btn.getAttribute('data-calc-preset')];
+      if (!p) return;
+      inPkts.value = p.pkts;
+      inPayload.value = p.payload;
+      inNMpdus.value = p.nMpdus;
+      inSimTime.value = p.sim;
+      updateCalc();
+    });
+  });
+  updateCalc();
+
+  /* ===== Widget 2: Assignment 1~4 Lab & Wireshark Analyzer (Slide 9) ===== */
+  const assignData = {
+    '1': {
+      cmd: './waf --run "scratch/wlan --nMpdus=4 --payloadSize=100 --enableRts=false"',
+      title: 'Assignment 1 — 기본 설정 (기준점)',
+      nMpdus: 4, payload: 100, rts: false, thr: '13.5227 Mbit/s',
+      ampdu: 1200, threshold: '"999999" (OFF)',
+      explain: '한 번의 채널 획득 시 최대 4개의 UDP(각 100B)를 A-MPDU(1200B)로 묶어 전송합니다. RTS/CTS가 꺼져 있어 STA1과 STA2가 서로를 보지 못한 채 동시에 AP로 쏘면 충돌이 발생하지만, A-MPDU 집약 덕분에 13.5227 Mbit/s를 달성합니다.'
+    },
+    '2': {
+      cmd: './waf --run "scratch/wlan --nMpdus=4 --payloadSize=200 --enableRts=false"',
+      title: 'Assignment 2 — payloadSize 100 → 200 (+48.6% 대폭 상승!)',
+      nMpdus: 4, payload: 200, rts: false, thr: '20.096 Mbit/s',
+      ampdu: 1600, threshold: '"999999" (OFF)',
+      explain: '페이로드가 2배(100→200B)가 되면서 maxAmpduSize도 1600B로 커졌습니다. 동일한 헤더·백오프·ACK 오버헤드 대비 순수 데이터(Payload) 비중이 크게 늘어나 처리율이 13.52 → 20.096 Mbit/s로 가장 높게 상승합니다!'
+    },
+    '3': {
+      cmd: './waf --run "scratch/wlan --nMpdus=2 --payloadSize=200 --enableRts=false"',
+      title: 'Assignment 3 — nMpdus 4 → 2 (-47.2% 하락)',
+      nMpdus: 2, payload: 200, rts: false, thr: '10.6147 Mbit/s',
+      ampdu: 800, threshold: '"999999" (OFF)',
+      explain: '한 번에 묶어 보내는 A-MPDU 개수가 4개에서 2개로 절반 축소(maxAmpduSize 1600→800B)되었습니다. 같은 양의 데이터를 보내려면 채널 경쟁(DIFS+Backoff)과 Block ACK을 2배 더 자주 수행해야 하므로 처리율이 절반 가까이 떨어집니다.'
+    },
+    '4': {
+      cmd: './waf --run "scratch/wlan --nMpdus=2 --payloadSize=200 --enableRts=true"',
+      title: 'Assignment 4 — enableRts false → true (-25.5% 추가 하락!)',
+      nMpdus: 2, payload: 200, rts: true, thr: '7.90464 Mbit/s',
+      ampdu: 800, threshold: '"0" (ON)',
+      explain: 'RTS/CTS를 켜서 Hidden Station 충돌은 막았지만, 매 전송마다 저속(HtMcs0)으로 RTS→CTS를 주고받는 오버헤드가 추가됩니다. 데이터 크기가 작아(2×200B) 충돌 방지 이득보다 제어 오버헤드가 더 커서 처리율이 오히려 7.90464 Mbit/s로 최저가 됩니다!'
+    }
+  };
+
+  const assignCmd = document.getElementById('assignCmd');
+  const assignDetailTitle = document.getElementById('assignDetailTitle');
+  const assignParamBadges = document.getElementById('assignParamBadges');
+  const assignExplanation = document.getElementById('assignExplanation');
+  const wiresharkSvg = document.getElementById('wiresharkSvg');
+
+  function renderWiresharkSvg(d) {
+    let s = '';
+    if (d.rts) {
+      // RTS -> CTS -> A-MPDU (2 UDP) -> Block Ack
+      s += '<text x="440" y="22" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--success)">📡 Wireshark 캡처 흐름 (Assignment 4: RTS/CTS ON — 충돌 방지!)</text>';
+      // Swimlanes
+      const lanes = [
+        { y: 58, name: 'STA2 (.1.2)', col: 'var(--secondary)' },
+        { y: 112, name: 'AP (.1.3)', col: 'var(--success)' },
+        { y: 166, name: 'STA1 (.1.1)', col: 'var(--primary)' }
+      ];
+      lanes.forEach(function (l) {
+        s += '<rect x="16" y="' + (l.y - 16) + '" width="96" height="32" rx="8" fill="var(--surface)" stroke="' + l.col + '" stroke-width="2"/>';
+        s += '<text x="64" y="' + (l.y + 4) + '" text-anchor="middle" font-size="11.5" font-weight="800" fill="' + l.col + '">' + l.name + '</text>';
+        s += '<line x1="112" y1="' + l.y + '" x2="860" y2="' + l.y + '" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="4 3"/>';
+      });
+      // 1. RTS (STA2 -> AP)
+      s += '<rect x="135" y="42" width="110" height="32" rx="7" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2"/>';
+      s += '<text x="190" y="62" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--amber)">① RTS (MCS0)</text>';
+      s += '<line x1="190" y1="74" x2="210" y2="96" stroke="var(--amber)" stroke-width="2"/>';
+
+      // 2. CTS (AP -> Both STA2 & STA1)
+      s += '<rect x="265" y="96" width="120" height="32" rx="7" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2"/>';
+      s += '<text x="325" y="116" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--success)">② CTS (MCS0)</text>';
+      s += '<line x1="325" y1="96" x2="345" y2="74" stroke="var(--success)" stroke-width="2"/>';
+      s += '<line x1="325" y1="128" x2="345" y2="150" stroke="var(--success)" stroke-width="2"/>';
+
+      // NAV on STA1
+      s += '<rect x="355" y="150" width="465" height="32" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" stroke-dasharray="5 3"/>';
+      s += '<text x="587" y="170" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--danger)">🔇 STA1: CTS 수신 후 NAV(대기 타이머) 설정 → 침묵하여 충돌 방지!</text>';
+
+      // 3. A-MPDU (2 UDP frames)
+      s += '<rect x="410" y="40" width="245" height="36" rx="8" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>';
+      s += '<text x="532" y="56" text-anchor="middle" font-size="11" font-weight="800" fill="var(--primary)">③ A-MPDU (HtMcs7)</text>';
+      s += '<text x="532" y="70" text-anchor="middle" font-size="10.5" fill="var(--text)">[UDP #1 (200B)] + [UDP #2 (200B)]</text>';
+
+      // 4. Block ACK
+      s += '<rect x="680" y="96" width="140" height="32" rx="7" fill="var(--secondary-soft)" stroke="var(--secondary)" stroke-width="2"/>';
+      s += '<text x="750" y="116" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--secondary)">④ Block Ack</text>';
+    } else {
+      // RTS/CTS OFF: Direct A-MPDU + Hidden Station Collision risk
+      s += '<text x="440" y="22" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--primary)">📡 Wireshark 캡처 흐름 (Assignment ' + currentAssign + ': RTS/CTS OFF — 바로 A-MPDU 전송)</text>';
+      const lanes = [
+        { y: 60, name: 'STA1 (.1.1)', col: 'var(--primary)' },
+        { y: 114, name: 'AP (.1.3)', col: 'var(--success)' },
+        { y: 168, name: 'STA2 (.1.2)', col: 'var(--secondary)' }
+      ];
+      lanes.forEach(function (l) {
+        s += '<rect x="16" y="' + (l.y - 16) + '" width="96" height="32" rx="8" fill="var(--surface)" stroke="' + l.col + '" stroke-width="2"/>';
+        s += '<text x="64" y="' + (l.y + 4) + '" text-anchor="middle" font-size="11.5" font-weight="800" fill="' + l.col + '">' + l.name + '</text>';
+        s += '<line x1="112" y1="' + l.y + '" x2="860" y2="' + l.y + '" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="4 3"/>';
+      });
+      // Successful A-MPDU burst
+      const burstW = d.nMpdus === 4 ? 260 : 165;
+      s += '<rect x="135" y="42" width="' + burstW + '" height="36" rx="8" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>';
+      s += '<text x="' + (135 + burstW / 2) + '" y="58" text-anchor="middle" font-size="11" font-weight="800" fill="var(--primary)">A-MPDU (' + d.nMpdus + '개 × ' + d.payload + 'B)</text>';
+      s += '<text x="' + (135 + burstW / 2) + '" y="72" text-anchor="middle" font-size="10" fill="var(--text-muted)">RTS/CTS 없이 즉시 송신!</text>';
+
+      const ackX = 135 + burstW + 18;
+      s += '<rect x="' + ackX + '" y="98" width="110" height="32" rx="7" fill="var(--success-soft)" stroke="var(--success)" stroke-width="2"/>';
+      s += '<text x="' + (ackX + 55) + '" y="118" text-anchor="middle" font-size="11" font-weight="800" fill="var(--success)">Block Ack</text>';
+
+      // Hidden collision illustration on right side
+      const colX = 565;
+      s += '<rect x="' + colX + '" y="44" width="130" height="30" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="2"/>';
+      s += '<text x="' + (colX + 65) + '" y="63" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--danger)">STA1 동시 송신</text>';
+
+      s += '<rect x="' + (colX + 35) + '" y="152" width="130" height="30" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="2"/>';
+      s += '<text x="' + (colX + 100) + '" y="171" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--danger)">STA2 동시 송신</text>';
+
+      s += '<rect x="' + (colX + 20) + '" y="96" width="235" height="36" rx="8" fill="var(--danger)" />';
+      s += '<text x="' + (colX + 137) + '" y="119" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">💥 AP에서 충돌 (Hidden Station!)</text>';
+    }
+    wiresharkSvg.innerHTML = s;
+  }
+
+  let currentAssign = '1';
+  function selectAssign(id) {
+    currentAssign = id;
+    const d = assignData[id];
+    assignCmd.textContent = d.cmd;
+    assignDetailTitle.textContent = d.title;
+    assignParamBadges.innerHTML =
+      '<span class="tag">nMpdus=' + d.nMpdus + '</span>' +
+      '<span class="tag sec">payloadSize=' + d.payload + 'B</span>' +
+      '<span class="tag warn">maxAmpduSize=' + d.ampdu + 'B</span>' +
+      '<span class="tag ' + (d.rts ? 'err' : 'ok') + '">RtsCtsThreshold=' + d.threshold + '</span>' +
+      '<span class="tag ok">실측: ' + d.thr + '</span>';
+    assignExplanation.textContent = d.explain;
+
+    document.querySelectorAll('#assignBtnGroup .action-btn').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-assign') === id);
+    });
+    document.querySelectorAll('#assignBars .bar-row').forEach(function (r) {
+      r.classList.toggle('selected', r.getAttribute('data-bar') === id);
+    });
+    renderWiresharkSvg(d);
+  }
+  document.querySelectorAll('#assignBtnGroup .action-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () { selectAssign(btn.getAttribute('data-assign')); });
+  });
+  selectAssign('1');
+
+  /* ===== Slide 10: Quiz Accordion ===== */
+  const quizCards = Array.from(document.querySelectorAll('.quiz-card'));
+  quizCards.forEach(function (card) {
+    const qBtn = card.querySelector('.quiz-q');
+    qBtn.addEventListener('click', function () { card.classList.toggle('open'); });
+  });
+  const btnToggleAllQuiz = document.getElementById('btnToggleAllQuiz');
+  let allOpen = false;
+  btnToggleAllQuiz.addEventListener('click', function () {
+    allOpen = !allOpen;
+    quizCards.forEach(function (c) { c.classList.toggle('open', allOpen); });
+    btnToggleAllQuiz.textContent = allOpen ? '📕 전체 정답 접기' : '📖 전체 정답 펼치기';
+  });
+})();
+</script>
+</body>
+</html>
